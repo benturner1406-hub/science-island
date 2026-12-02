@@ -1330,6 +1330,16 @@ function stationBase(o){const S=Object.assign({dirty:true,labels:[],sprites:[]},
   head:["Height","Mass (kg)","Trial 1","Trial 2","Trial 3","Average"],rows:trials().map(g=>[g.h+" cm",g.m,g.t[0]??"",g.t[1]??"",g.t[2]??"",Math.round(g.t.reduce((a,b)=>a+b,0)/g.t.length)]),max:8,
   extra:c=>{c.fillStyle="#3b4a5a";c.font="500 21px "+FONT;c.textAlign="left";c.fillText("Distances in cm. Average = add the trials",28,400);c.fillText("and divide by how many there are.",28,430);c.fillText("Kept the same: ramp, floor, no pushing.",28,470)}});
  Object.defineProperty(S,"report",{get:()=>EXPS.find(e=>e.id==="ramp").report});
+ const roll=(h,m)=>{if(st.mass!==m){st.mass=m;buildCar()}st.h=h;reset();st.ph="down";st.u=0;st.d=Math.round(5*h+(Math.random()-.5)*6);flag.visible=false;lab1.userData.set("")};
+ const R=(t,say,h,m)=>({t,say,run:()=>roll(h,m),until:()=>st.ph==="done"});
+ makeDemo(S,[
+  R("Let go from 10 cm","We let go of the car from a 10 cm high ramp. We do not push it. At the top, the car has gravitational potential energy. As it rolls down, this changes into kinetic energy.",10,1),
+  R("Let go from 20 cm","Now the ramp is 20 cm high. The car starts with more potential energy, so it goes faster and rolls further.",20,1),
+  R("Let go from 30 cm","Now the ramp is 30 cm high. Even more potential energy means even more kinetic energy at the bottom.",30,1),
+  R("Repeat from 30 cm","We repeat the 30 cm test. Doing more than one trial and finding the average makes the results more reliable.",30,1),
+  R("Try the light car","Now we use the light car (0.5 kg) on the same 30 cm ramp. Only one thing changes: the mass of the car.",30,.5),
+  {t:"Compare",say:"The higher the ramp, the further the car rolled. A higher ramp gives more potential energy, which changes into more kinetic energy. The light and heavy cars rolled about the same distance. On the floor, friction changes the kinetic energy into thermal energy, so the car stops."}],
+  {reset:()=>{st.rows=[];if(st.mass!==1){st.mass=1;buildCar()}st.h=10;reset()}});
  buildCar();reset();STN.push(S)}
 
 /* --- Bench: Conduction Race (Unit 2) --- */
@@ -1357,6 +1367,11 @@ function stationBase(o){const S=Object.assign({dirty:true,labels:[],sprites:[]},
  S.report=[{q:"Rank the rods from the best conductor to the worst.",o:["Copper, aluminum, iron, glass","Glass, iron, aluminum, copper","Iron, copper, glass, aluminum","They are all the same"],a:0,e:"The sooner the pin falls, the faster thermal energy moved along the rod: copper (20 s), aluminum (32 s), iron (75 s), glass (did not fall)."},
   {q:"Why did the pin on the glass rod not fall?",o:["Glass is an insulator, so thermal energy moves through it very slowly","Glass is a metal","The heater was off for the glass rod","Glass has no particles"],a:0,e:"Insulators slow down conduction. Metals are good conductors."},
   {spot:1,q:"Bao used a LONG copper rod and a SHORT iron rod. The iron pin fell first, so he says iron is the better conductor. What is the problem?",o:["The rods were different lengths, so it was not a fair test","Copper is not a metal","He should have used more wax","Nothing – his conclusion is fair"],a:0,e:"Only the material should change. Rod length must be a controlled variable."}];
+ makeDemo(S,[
+  {t:"Stick a pin to each rod",say:"We stick a pin to the end of each rod with wax. The rods are copper, aluminum, iron and glass. They are all the same length and thickness.",run:()=>{st.wax=true;rods.forEach(o=>{o.wax.visible=true;o.pin.visible=true})}},
+  {t:"Heat one end of the rods",say:"The heater warms one end of every rod. Thermal energy moves along each rod by conduction. When the wax melts, the pin falls. (1 second here = 10 seconds in real life.)",run:()=>{st.on=true;st.t=0;hot.material=M(0xff7a1a,{emissive:0xaa3300})},until:()=>st.done},
+  {t:"Compare",say:"The copper pin fell first (20 s), then aluminum (32 s), then iron (75 s). The glass pin did not fall. Metals are good conductors. Glass is an insulator."}],
+  {reset:()=>{st.rows=[];reset()}});
  reset();STN.push(S)}
 
 addPad({kind:"safety",x:LB.x0+3.4,z:LZ+11,color:"#2fb36b",flat:true,r:1.9});
