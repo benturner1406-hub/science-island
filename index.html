@@ -223,7 +223,7 @@ body.riding #toast{top:max(6px,env(safe-area-inset-top))!important;bottom:auto!i
 #lab2d .l2{position:absolute;left:0;top:0;background:#fffdf7;color:var(--ink);border:2px solid var(--ink);border-radius:9px;padding:2px 8px;font-family:Fredoka,"Trebuchet MS",sans-serif;font-weight:600;font-size:15px;line-height:1.25;white-space:nowrap;box-shadow:0 2px 0 var(--ink)}
 #lab2d .l2.rd{background:#1d2b3a;color:#ffe066;font-size:16px}
 body.closeup #map,body.closeup #goal{display:none!important}body.closeup #ghud{max-width:min(420px,calc(100vw - 24px))}
-#ghud .nx{font-size:16px;font-weight:600;line-height:1.3;margin-top:4px}#ghud .nx small{display:block;font-weight:500;color:var(--soft);font-size:13px}#ghud .dots2{display:flex;gap:5px;margin-top:5px}#ghud .dots2 i{width:12px;height:12px;border-radius:50%;background:#d5d9e0;border:2px solid var(--ink)}#ghud .dots2 i.on{background:#2fb36b}#ghud .dots2 i.cur{background:#ffc93c}
+#ghud .say2{font-size:16px;line-height:1.38;margin:6px 0 2px;font-weight:500}#ghud .nx{font-size:16px;font-weight:600;line-height:1.3;margin-top:4px}#ghud .nx small{display:block;font-weight:500;color:var(--soft);font-size:13px}#ghud .dots2{display:flex;gap:5px;margin-top:5px}#ghud .dots2 i{width:12px;height:12px;border-radius:50%;background:#d5d9e0;border:2px solid var(--ink)}#ghud .dots2 i.on{background:#2fb36b}#ghud .dots2 i.cur{background:#ffc93c}
 body.ov #toast{top:max(6px,env(safe-area-inset-top))!important;bottom:auto!important;font-size:14px;padding:5px 12px;max-width:80vw;opacity:.96}
 table.lbt td,table.lbt th{text-align:start!important;white-space:nowrap}@media (max-width:600px){table.lbt td,table.lbt th{padding:4px 6px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -1083,7 +1083,7 @@ function bench(x,z,w){mesh(B(w,.25,2.6),M(0x2f3e4d),x,1.3,z);mesh(B(w-.3,1.18,2.
 const LIVE=[];function liveLabel(scale,x,y,z){const c=document.createElement("canvas");c.width=420;c.height=120;const t=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false,fog:false}));sp.scale.set(scale,scale*120/420,1);sp.position.set(x,y,z);sp.visible=false;scene.add(sp);let last=null;LIVE.push(sp);
  sp.userData.set=txt=>{sp.userData.txt=txt;if(txt===last)return;last=txt;sp.visible=!!txt;if(!txt)return;const g=c.getContext("2d");g.clearRect(0,0,420,120);rr(g,6,6,408,108,30);g.fillStyle="#fffdf7";g.fill();g.lineWidth=7;g.strokeStyle="#1d2b3a";g.stroke();g.fillStyle="#1d2b3a";g.textAlign="center";g.textBaseline="middle";g.font="600 48px "+FONT;g.fillText(txt,210,63,390);t.needsUpdate=true};return sp}
 function makeBoard(x){const c=document.createElement("canvas");c.width=1024;c.height=600;const t=new THREE.CanvasTexture(c);mesh(new THREE.PlaneGeometry(7.4,4.34),new THREE.MeshBasicMaterial({map:t}),x,4.6,LB.z0+.26,scene,false);mesh(B(7.8,4.74,.2),M(0x1d2b3a),x,4.6,LB.z0+.12,scene,false);return {c,t}}
-function paintBoard(S,o){S.lastO=o;const c=S.board.c.getContext("2d"),W=1024,H=600;c.fillStyle="#fff";c.fillRect(0,0,W,H);c.fillStyle=S.color;c.fillRect(0,0,W,84);
+function paintBoard(S,o){if(S.demo){const D=S.demo;o.steps=D.beats.map((b,k)=>[b.t,k<D.i||(k===D.i&&!D.busy)])}S.lastO=o;const c=S.board.c.getContext("2d"),W=1024,H=600;c.fillStyle="#fff";c.fillRect(0,0,W,H);c.fillStyle=S.color;c.fillRect(0,0,W,84);
  c.textBaseline="middle";c.fillStyle="#fff";c.textAlign="left";c.font="600 40px "+FONT;c.fillText(S.name,28,44,600);c.textAlign="right";c.font="500 26px "+FONT;c.fillText(S.unit,W-28,44,360);
  c.textAlign="left";c.fillStyle="#1d2b3a";c.font="600 26px "+FONT;c.fillText("Steps",28,118);
  o.steps.forEach((st,i)=>{const y=156+i*38;c.fillStyle=st[1]?"#1f8a4c":"#b9c0c9";c.beginPath();c.arc(42,y,14,0,7);c.fill();c.fillStyle="#fff";c.textAlign="center";c.font="700 18px "+FONT;c.fillText(st[1]?"✓":String(i+1),42,y+1);c.textAlign="left";c.fillStyle="#1d2b3a";c.font="500 22px "+FONT;c.fillText(st[0],66,y,410)});
@@ -1099,6 +1099,16 @@ let promptHook=null;
 function stRefresh(S){S.dirty=true;if(promptHook)promptHook(S)}
 const GLASS=new THREE.MeshPhongMaterial({color:0xd8f4ff,transparent:true,opacity:.35,shininess:100,depthWrite:false});
 const lerp3=(m,t,k)=>{const p=m.position;p.x+=(t[0]-p.x)*k;p.y+=(t[1]-p.y)*k;p.z+=(t[2]-p.z)*k};
+function makeDemo(S,beats,o){o=o||{};const D=S.demo={beats,i:-1,busy:false,done:false};
+ const cur=()=>D.beats[D.i],say=()=>{const b=cur();return b?(typeof b.say==="function"?b.say():b.say):""};D.say=say;
+ const next=()=>{D.i++;const b=cur();if(!b)return;if(b.run)b.run();D.busy=!!b.until;if(!D.busy&&D.i===D.beats.length-1)D.done=true;sfx.pop();stRefresh(S)};
+ const start=()=>{if(o.reset)o.reset();D.i=-1;D.busy=false;next()};
+ S.prompts=()=>{if(D.i<0)return [{key:"E",label:"▶ Watch the demo",fn:start}].concat(D.done?[{key:"F",label:"Write the lab report",fn:()=>openReport(S)}]:[]);
+  if(D.busy)return [{key:"E",label:"Watch…",dis:1}];
+  if(D.i>=D.beats.length-1)return [{key:"E",label:"Write the lab report",fn:()=>openReport(S)},{key:"Q",label:"Watch again",fn:start}];
+  return [{key:"E",label:"Next step ▶",fn:next}]};
+ const t0=S.tick;S.tick=dt=>{t0(o.slow&&o.slow()?dt*o.slow():dt);if(o.extra)o.extra(dt);
+  if(D.busy){const b=cur();if(b&&b.until()){D.busy=false;if(D.i===D.beats.length-1)D.done=true;if(b.auto)next();else stRefresh(S)}}}}
 function stationBase(o){const S=Object.assign({dirty:true,labels:[],sprites:[]},o);S.cam=S.cam||{pos:[S.px,3.9,ZB+5.4],look:[S.px,TOP+.55,ZB]};return S}
 
 /* --- Bench: Fizz Reaction (Unit 1, chemical change + conservation of mass) --- */
@@ -1138,6 +1148,15 @@ function stationBase(o){const S=Object.assign({dirty:true,labels:[],sprites:[]},
  S.report=[{q:"Which observations show that a chemical change happened?",o:["Gas bubbles formed and the temperature dropped","The liquid was in a glass flask","The balance showed a number","The vinegar was measured in mL"],a:0,e:"A new gas (carbon dioxide) was made and the temperature changed. These are signs of a chemical change."},
   {q:"The SEALED flask stayed at 155.0 g, but the OPEN flask went down to 153.2 g. Why?",o:["In the open flask, the gas escaped into the air","Mass was destroyed in the open flask","The sealed flask made extra mass","The balance was broken"],a:0,e:"Mass is conserved. In the open flask, the carbon dioxide gas left the flask, so the balance could not measure it."},
   {spot:1,q:"Duc forgot to zero the balance. It showed 3.0 g with nothing on it. What is wrong with his results?",o:["Every mass he wrote down is 3.0 g too big","His results are perfect","Only the mass after the reaction is wrong","Zeroing only matters for liquids"],a:0,e:"Always zero (tare) the balance first, or every reading will be wrong by the same amount."}];
+ makeDemo(S,[
+  {t:"Zero the balance",say:"We turn on the balance and press zero (tare). Now it reads 0.0 g.",run:()=>{st.zero=true}},
+  {t:"Add vinegar",say:"We pour 50 mL of vinegar into the flask. The pink balloon holds the baking soda and seals the flask.",run:()=>{st.mode="Sealed";st.vin=true;vin.visible=true;balloon.visible=true;cupS.visible=false}},
+  {t:"Mix (sealed flask)",say:"Watch! Gas bubbles form, the balloon fills with gas and the temperature drops. These are signs of a chemical change.",run:()=>{st.added=true;st.t=0},until:()=>st.done},
+  {t:"Check the mass",say:"The sealed flask still has a mass of 155.0 g. No gas escaped, so the mass stayed the same. Mass is conserved."},
+  {t:"Try an open flask",say:"Now we wash the flask and try again with NO balloon. This time the flask is open.",run:()=>{reset();st.zero=true;st.mode="Open";st.vin=true;vin.visible=true;cupS.visible=true}},
+  {t:"Mix (open flask)",say:"The same bubbles form, but now the gas escapes into the air. Watch the balance.",run:()=>{st.added=true;st.t=0;cupS.visible=false},until:()=>st.done},
+  {t:"Compare",say:"The open flask went down to 153.2 g because the carbon dioxide gas escaped into the air. The atoms were not destroyed."}],
+  {reset:()=>{st.rows=[];reset()}});
  reset();STN.push(S)}
 
 /* --- Bench: Density Detectives (Unit 0) --- */
@@ -1173,6 +1192,16 @@ function stationBase(o){const S=Object.assign({dirty:true,labels:[],sprites:[]},
  S.report=[{q:"Block A has a mass of 18 g and a volume of 24 cm³. What is its density?",o:["0.75 g/cm³","1.33 g/cm³","432 g/cm³","6 g/cm³"],a:0,e:"Density = mass ÷ volume = 18 ÷ 24 = 0.75 g/cm³."},
   {q:"Block A has MORE mass than block B, but A floats and B sinks. What does this show?",o:["Floating depends on density, not just on mass","Heavier things always float","The water tank was broken","Mass and density are the same thing"],a:0,e:"A: 18 ÷ 24 = 0.75 g/cm³, less than water, so it floats. B: 15 ÷ 10 = 1.5 g/cm³, more than water, so it sinks."},
   {spot:1,q:"Kai forgot to write down the water level BEFORE he put his block into the cylinder. Can he find the block's volume?",o:["No – he needs the level before and after to work out the change","Yes – the level after is the volume","Yes – he can use the mass instead","Yes – every block is 10 cm³"],a:0,e:"Volume of the block = level after − level before. Without the 'before' reading, he cannot work it out."}];
+ let dBusy=false;
+ const runBlock=i=>{if(i>0){const p=st.d[i-1];BL[i-1].to=BL[i-1].home.slice();p.stage=4;lTank.userData.set("")}st.sel=i;dBusy=true;let n=0;const go=()=>{if(!S.demo||S.demo.i<0){dBusy=false;return}act();n++;if(n<3)setTimeout(go,1600);else dBusy=false};go()};
+ const blk=(i,txt)=>({t:"Test block "+BL[i].n+" ("+BL[i].mat+")",say:txt,run:()=>runBlock(i),until:()=>!dBusy});
+ makeDemo(S,[
+  {t:"Zero the balance",say:"We turn on the balance and press zero (tare). Now it reads 0.0 g.",run:()=>{st.zero=true;lBal.userData.set("0.0 g")}},
+  blk(0,"Block A is wood. Mass = 18 g. Volume = 74 − 50 = 24 cm³. Density = 18 ÷ 24 = 0.75 g/cm³. That is less than water (1 g/cm³), so it floats."),
+  blk(1,"Block B is rubber. Mass = 15 g. Volume = 60 − 50 = 10 cm³. Density = 15 ÷ 10 = 1.5 g/cm³. That is more than water, so it sinks."),
+  blk(2,"Block C is plastic. Mass = 9 g. Volume = 60 − 50 = 10 cm³. Density = 9 ÷ 10 = 0.9 g/cm³. That is less than water, so it floats."),
+  {t:"Compare",say:"Block A has MORE mass than block B, but A floats and B sinks. Floating depends on density, not just on mass."}],
+  {reset:()=>{dBusy=false;st.zero=false;st.sel=0;st.d=BL.map(()=>({m:null,v:null,f:null,stage:0}));BL.forEach(k=>k.to=k.home.slice());st.levTo=50;lBal.userData.set("Off");lCyl.userData.set("50 mL");lTank.userData.set("")}});
  STN.push(S)}
 
 /* --- Bench: Heating Ice (Unit 1) --- */
@@ -1221,6 +1250,15 @@ function stationBase(o){const S=Object.assign({dirty:true,labels:[],sprites:[]},
    c.fillStyle="#1d2b3a";st.rows.forEach(r=>{c.beginPath();c.arc(X(r[0]),Y(r[1]),6,0,7);c.fill()});
    c.font="700 40px "+FONT;c.textAlign="left";c.fillText(st.th?`${Math.round(temp(st.t))} °C`:"– °C",520,520);c.font="500 24px "+FONT;c.fillText(st.th?stName(st.t):"",520,560)}});
  Object.defineProperty(S,"report",{get:()=>EXPS.find(e=>e.id==="ice").report});
+ makeDemo(S,[
+  {t:"Put ice in the beaker",say:"We put 3 ice cubes in the beaker. Ice is a solid.",run:()=>{st.ice=true;cubes.forEach(c=>c.userData.to=c.userData.in.slice())}},
+  {t:"Put the thermometer in",say:"The thermometer measures the temperature. The ice starts at −20 °C.",run:()=>{st.th=true;thIn()}},
+  {t:"Heat the solid ice",say:"The teacher takes the cap off and lights the alcohol burner. The solid ice warms up to 0 °C.",run:()=>{st.fl=1;setFlame()},until:()=>st.t>=4,auto:1},
+  {t:"Melting at 0 °C",say:"The ice is melting. The temperature stays at 0 °C, because the energy is used to change the state, not to make it hotter.",until:()=>st.t>=10,auto:1},
+  {t:"The liquid warms up",say:"All the ice has melted. Now the liquid water gets hotter, from 0 °C up to 100 °C.",until:()=>st.t>=20,auto:1},
+  {t:"Boiling at 100 °C",say:"The water is boiling. The temperature stays at 100 °C while the liquid turns into a gas (water vapor).",until:()=>st.t>=30},
+  {t:"Put out the flame",say:"The teacher puts the cap on to put out the flame. Never blow out an alcohol burner – always use the cap. Look at the graph: it is flat while the state changes."}],
+  {reset,slow:()=>S.demo&&S.demo.i>=2&&S.demo.busy?.5:0,extra:()=>{if(!st.th||!S.demo||S.demo.i<2)return;const m=Math.min(28,Math.floor(st.t/4)*4);if(!st.rows.some(r=>r[0]===m)){st.rows.push([m,Math.round(temp(m)),stName(m)]);S.dirty=true}}});
  reset();STN.push(S)}
 
 /* --- Bench: Keep It Hot (Unit 2) --- */
@@ -1254,6 +1292,14 @@ function stationBase(o){const S=Object.assign({dirty:true,labels:[],sprites:[]},
    st.curves.concat(st.cur?[st.cur]:[]).slice(-6).forEach(cv=>{c.strokeStyle=MATS[cv.m][3];c.lineWidth=4;c.setLineDash(cv.lid?[10,6]:[]);c.beginPath();cv.p.forEach(([t,v],i)=>i?c.lineTo(X(t),Y(v)):c.moveTo(X(t),Y(v)));c.stroke();c.setLineDash([])});
    c.textAlign="left";c.font="500 19px "+FONT;MATS.forEach((m,i)=>{c.fillStyle=m[3];c.fillRect(520,430+i*30,26,8);c.fillStyle="#1d2b3a";c.fillText(m[0],556,436+i*30)});c.fillText("Dashed line = lid on",520,530);c.fillStyle="#3b4a5a";c.fillText("Kept the same: 200 mL, 80 °C start, room 30 °C",520,565,480)}});
  Object.defineProperty(S,"report",{get:()=>EXPS.find(e=>e.id==="cups").report});
+ const go=(i,lid)=>{st.sel=i;st.lid=lid;place();st.run=true;st.t=0;st.temp=80;st.cur={m:i,lid,p:[[0,80]]};cups.forEach(c=>c.w.visible=false);cups[i].w.visible=true;th.visible=true};
+ makeDemo(S,[
+  {t:"Test the metal cup",say:"We pour 200 mL of 80 °C water into the metal cup and measure the temperature for 10 minutes.",run:()=>go(0,false),until:()=>!st.run},
+  {t:"Test the plastic cup",say:"Metal is a good conductor, so thermal energy left the water quickly. Now we test the plastic cup.",run:()=>go(1,false),until:()=>!st.run},
+  {t:"Test the foam cup",say:"Now the foam cup. Foam is an insulator: it slows down the transfer of thermal energy.",run:()=>go(2,false),until:()=>!st.run},
+  {t:"Foam cup with a lid",say:"Last test: the foam cup with a lid. The lid stops hot air and steam escaping from the top.",run:()=>go(2,true),until:()=>!st.run},
+  {t:"Compare",say:"The foam cup with a lid stayed the hottest. The metal cup cooled the fastest. Insulators keep drinks hot. Look at the graph and the table."}],
+  {reset:()=>{st.rows=[];st.curves=[];st.cur=null;st.run=false;st.sel=0;st.lid=false;cups.forEach(c=>c.w.visible=false);th.visible=false;lab1.userData.set("");place()}});
  place();STN.push(S)}
 
 /* --- Bench: Ramp Racer (Unit 3) --- */
@@ -1327,17 +1373,19 @@ function lab2dTick(){document.body.classList.toggle("closeup",!!closeSt);
  if(!closeSt){if(l2on){l2on=false;l2pool.forEach(e=>e.hidden=true);l2svg.innerHTML=""}return}
  l2on=true;const S=closeSt,W=innerWidth,H=innerHeight;
  const items=S.labels.map(([t,x,y,z])=>({t,x,y,z,rd:0})).concat(LIVE.filter(sp=>sp.userData.txt&&Math.abs(sp.position.x-S.px)<(S.hw||3.7)&&Math.abs(sp.position.z-ZB)<4).map(sp=>{sp.visible=false;return {t:sp.userData.txt,x:sp.position.x,y:sp.position.y-.6,z:sp.position.z,rd:1}}));
- const avoid=["#tl","#tools","#prompts"].map(q=>{const e=$(q);if(!e||e.hidden)return null;const r=e.getBoundingClientRect();return r.width?{x:r.left-4,y:r.top-4,w:r.width+8,h:r.height+8}:null}).filter(Boolean);
+ const avoid=["#me","#ghud","#tools","#prompts","#joy","#jump"].map(q=>{const e=$(q);if(!e||e.hidden)return null;const r=e.getBoundingClientRect();return r.width?{x:r.left-4,y:r.top-4,w:r.width+8,h:r.height+8}:null}).filter(Boolean);
  const ov=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y,placed=[];let lines="";
  items.forEach((it,i)=>{let e=l2pool[i];if(!e){e=document.createElement("div");l2d.appendChild(e);l2pool[i]=e}
   if(e.dataset.t!==it.t||e.dataset.r!==String(it.rd)){e.textContent=it.t;e.className="l2"+(it.rd?" rd":"");e.dataset.t=it.t;e.dataset.r=String(it.rd);e._w=0}
   l2v.set(it.x,it.y,it.z).project(camera);const ax=(l2v.x+1)/2*W,ay=(1-l2v.y)/2*H;
-  if(l2v.z>1||ax<-40||ax>W+40||ay<-40||ay>H+40){e.hidden=true;return}e.hidden=false;
+  const inUI=avoid.some(q=>ax>q.x&&ax<q.x+q.w&&ay>q.y&&ay<q.y+q.h);
+  if(l2v.z>1||ax<-40||ax>W+40||ay<-40||ay>H+40||inUI){e.hidden=true;return}e.hidden=false;
   if(!e._w){e._w=e.offsetWidth;e._h=e.offsetHeight}const w=e._w,h=e._h,g=6;
   const C=[[0,-1],[0,1],[-1,0],[1,0],[0,-2],[0,2],[-1,-1],[1,-1],[-1,1],[1,1],[0,-3],[0,3],[-2,0],[2,0]];let best=null;
   for(const [cx,cy] of C){const bx=ax-w/2+cx*(w/2+12),by=cy<0?ay-h-g+(cy+1)*(h+g):cy>0?ay+g+(cy-1)*(h+g):ay-h/2,b={x:bx,y:by,w,h};
    if(b.x<4||b.y<4||b.x+w>W-4||b.y+h>H-4)continue;if(placed.some(q=>ov(b,q))||avoid.some(q=>ov(b,q)))continue;best=b;break}
-  if(!best)best={x:clamp(ax-w/2,4,W-w-4),y:clamp(ay-h-g,4,H-h-4),w,h};placed.push(best);
+  if(!best)for(const [cx,cy] of C.concat([[0,-4],[0,4],[-2,-1],[2,-1],[-2,1],[2,1]])){const bx=ax-w/2+cx*(w/2+12),by=cy<0?ay-h-g+(cy+1)*(h+g):cy>0?ay+g+(cy-1)*(h+g):ay-h/2,b={x:bx,y:by,w,h};if(b.x<4||b.y<4||b.x+w>W-4||b.y+h>H-4)continue;if(avoid.some(q=>ov(b,q)))continue;best=b;break}
+  if(!best){e.hidden=true;return}placed.push(best);
   e.style.transform=`translate(${Math.round(best.x)}px,${Math.round(best.y)}px)`;
   const mx2=clamp(ax,best.x,best.x+w),my2=clamp(ay,best.y,best.y+h);
   lines+=`<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="4" fill="${it.rd?"#ffe066":"#fff"}" stroke="#1d2b3a" stroke-width="2"/>`+(Math.hypot(mx2-ax,my2-ay)>7?`<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${mx2.toFixed(1)}" y2="${my2.toFixed(1)}" stroke="#1d2b3a" stroke-width="2"/>`:"")});
@@ -1631,7 +1679,7 @@ let sparkT=0,sparkI=0;
 /* ================= input ================= */
 const keys={};let jx=0,jy=0,yaw=0,pitch=.42,camDist=13,state="title";
 addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;const k=e.key.toLowerCase();
- if(state==="play"){if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();keys[k]=true;if(k===" "&&!e.repeat)jump();const pk=k==="enter"?"e":k;if("eqrf".includes(pk)&&pk.length===1&&!e.repeat){const p=PL.find(x=>x.key.toLowerCase()===pk&&!x.dis);if(p)p.fn()}}
+ if(state==="play"){if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();keys[k]=true;if(k===" "&&!e.repeat)jump();const pk=k==="enter"?"e":k;if("eqrfm".includes(pk)&&pk.length===1&&!e.repeat){const p=PL.find(x=>x.key.toLowerCase()===pk&&!x.dis);if(p)p.fn()}}
  if(state==="mg"&&MG&&MG.key)MG.key(k,e);
  if(state==="ride"&&k==="e"&&!e.repeat){const b=$("#rNext");if(b&&!b.disabled)b.click()}
  if(k==="escape"&&state!=="play"&&state!=="title"&&state!=="ride")closeOverlay()});
@@ -1660,9 +1708,9 @@ let infoOpen=!(touch&&Math.min(innerWidth,innerHeight)<520&&innerHeight<520),lab
 function graphHud(){const el=$("#ghud");let title=null,body="";
  if(!inLab&&state==="play"&&Math.hypot(P.pos.x-GX,P.pos.z-(GZ+3))<24){const t=G.task,unit=t.y.match(/\((.*)\)/)[1];title=t.title;
   body=`<span class="small">${t.type==="bar"?"Bar graph":"Line graph"} · each block = ${fmt(t.step)} ${esc(unit)}</span><table class="t"><thead><tr><th>${esc(t.x)}</th><th>Data</th><th>Your graph</th></tr></thead><tbody>${t.cols.map((c,i)=>`<tr><td>${esc(c[0])}</td><td>${fmt(c[1])}</td><td>${G.h[i]} = ${fmt(G.h[i]*t.step)}</td></tr>`).join("")}</tbody></table><span class="small">Your graph: blocks = value. Check at the yellow pad.</span>`}
- else if(closeSt&&closeSt.lastO){const o=closeSt.lastO,rows=o.rows.slice(-5);title=closeSt.name;
-  const ni=o.steps.findIndex(x=>!x[1]),nxt=ni<0?`<div class="nx">All steps done!<small>Write the lab report to finish.</small></div>`:`<div class="nx"><small>Step ${ni+1} of ${o.steps.length}</small>${esc(o.steps[ni][0])}</div>`;
-  const dots=`<div class="dots2">${o.steps.map((x,i)=>`<i class="${x[1]?"on":i===ni?"cur":""}"></i>`).join("")}</div>`;
+ else if(closeSt&&closeSt.lastO){const o=closeSt.lastO,rows=o.rows.slice(closeSt.demo?-3:-5);title=closeSt.name;
+  const DM=closeSt.demo;const ni=o.steps.findIndex(x=>!x[1]),nxt=DM?(DM.i<0?`<div class="nx">Teacher demo<small>Press ▶ Watch the demo below.</small></div>`:`<div class="nx"><small>Step ${DM.i+1} of ${DM.beats.length}</small>${esc(DM.beats[DM.i].t)}</div><p class="say2">${esc(DM.say())}</p>`):ni<0?`<div class="nx">All steps done!<small>Write the lab report to finish.</small></div>`:`<div class="nx"><small>Step ${ni+1} of ${o.steps.length}</small>${esc(o.steps[ni][0])}</div>`;
+  const dots=`<div class="dots2">${o.steps.map((x,i)=>`<i class="${x[1]?"on":(DM?i===DM.i:i===ni)?"cur":""}"></i>`).join("")}</div>`;
   body=(labFull?`<div class="small" style="line-height:1.45">${o.steps.map((x,i)=>`${x[1]?'<span class="ok">✓</span>':(i+1)+"."} ${esc(x[0])}`).join("<br>")}</div>`:nxt+dots)+(rows.length?`<table class="t"><thead><tr>${o.head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<div class="small" style="margin-top:4px">No results yet.</div>`)}
  if(title===null){el.hidden=true;return}el.hidden=false;
  const lab=!!(closeSt&&closeSt.lastO&&!(!inLab&&state==="play"&&Math.hypot(P.pos.x-GX,P.pos.z-(GZ+3))<24));
@@ -1724,7 +1772,7 @@ function padPrompts(p){const z=p.zone;switch(p.kind){
  case"exit":return [{key:"E",label:"Leave the lab",fn:exitLab}];
  case"safety":return [{key:"E",label:labSafe?"Take off goggles and lab coat":"Put on goggles and lab coat",fn:toggleSafe}];
  case"computer":return [{key:"E",label:"Lab computer: spot-the-problem labs",fn:()=>openLab()}];
- case"station":return p.st.prompts();
+ case"station":return p.st.prompts().concat([{key:"M",label:"Other benches",fn:openLabTravel}]);
  case"sci":return p.sci.id==="boyle"?[{key:"E",label:`Talk to ${p.sci.name}`,fn:()=>openSci(p.sci)},{key:"Q",label:"Fly in his hot air balloon",fn:startRide}]:[{key:"E",label:`Talk to ${p.sci.name}`,fn:()=>openSci(p.sci)}];
  case"balloon":return [{key:"E",label:"Fly in Robert Boyle's hot air balloon",fn:startRide}];
  case"hall":return [{key:"E",label:"Look at my scientist cards",fn:openHall}];
