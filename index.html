@@ -1029,7 +1029,7 @@ const pzBoxes=PZB.map(([dx,kind,colr])=>{const cx=PZX+dx,cz=PZZ;
  mesh(B(6,6,6),new THREE.MeshPhongMaterial({color:0xdff4ff,transparent:true,opacity:.16,shininess:100,depthWrite:false}),cx,PZY+3,cz,scene,false);
  const fm=M(0x1d2b3a);[[-3,-3],[3,-3],[-3,3],[3,3]].forEach(([a,b])=>mesh(B(.16,6,.16),fm,cx+a,PZY+3,cz+b,scene,false));
  [PZY,PZY+6].forEach(y=>{[-3,3].forEach(b=>mesh(B(6.16,.16,.16),fm,cx,y,cz+b,scene,false));[-3,3].forEach(a=>mesh(B(.16,.16,6.16),fm,cx+a,y,cz,scene,false))});
- const n=kind==="gas"?24:64,im=new THREE.InstancedMesh(new THREE.SphereGeometry(.42,12,8),new THREE.MeshPhongMaterial({color:colr,shininess:60}),n);scene.add(im);
+ const n=kind==="gas"?24:64,im=new THREE.InstancedMesh(new THREE.SphereGeometry(.42,12,8),new THREE.MeshPhongMaterial({color:colr,shininess:60}),n);im.frustumCulled=false;scene.add(im);
  const PP=[];for(let i=0;i<n;i++){const a=rnd()*6.28,u=rnd()*2-1,b=rnd()*6.28,q=Math.sqrt(1-u*u);
   PP.push({ph:rnd()*6.28,lx:(rnd()-.5)*5,lz:(rnd()-.5)*5,lvx:Math.cos(a),lvz:Math.sin(a),gx:(rnd()-.5)*5,gy:PZY+.5+rnd()*5,gz:(rnd()-.5)*5,vx:q*Math.cos(b),vy:u,vz:q*Math.sin(b)})}
  col(cx,cz,4.1);return {cx,cz,kind,im,n,P:PP}});
@@ -1694,7 +1694,7 @@ const CSTEPS=[
   q:{q:"Where did the car's KE go when the brakes stopped it?",o:["It changed into thermal energy (and some sound) in the brakes","It was destroyed","It changed back into GPE","It went back into the motor"],a:0,e:"Energy is conserved. The brakes change KE into thermal energy, so the brakes get warm."}},
  {end:1,say:"Thanks for riding! Remember: going up, KE changes into GPE. Going down, GPE changes into KE. Friction and brakes change energy into thermal energy. The total stays the same."}];
 let coast=null,coastCam=13;
-function coastSeat(){P.pos.set(cCar.position.x,cCar.position.y+.25,cCar.position.z);P.head=coast.dir;P.vy=0;P.moving=0}
+function coastSeat(){P.pos.set(cCar.position.x,cCar.position.y-.1,cCar.position.z);P.head=coast.dir;P.vy=0;P.moving=0}
 function startCoast(){if(state!=="play"||inLab||ride||coast)return;
  coast={i:0,d:0,v:0,th:0,E0:null,vb:null,arr:true,done:{},got:0,dir:0,q:null};
  state="ride";document.body.classList.add("riding","coasting");for(const k in keys)keys[k]=false;jx=jy=0;setPL([]);curPad=null;
