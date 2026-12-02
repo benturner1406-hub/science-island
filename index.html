@@ -269,7 +269,7 @@ table.lbt td,table.lbt th{text-align:start!important;white-space:nowrap}@media (
     <label for="nm">Your name</label>
     <input id="nm" maxlength="16" autocomplete="off" placeholder="Type your first name">
     <label for="cls">Your class</label>
-    <input id="cls" class="nmlike" maxlength="6" autocomplete="off" placeholder="For example: 6A">
+    <select id="cls" class="nmlike"><option value="">Choose your class</option><option value="6.3">6.3</option><option value="6.4">6.4</option><option value="6.5">6.5</option><option value="6.7">6.7</option><option value="VISIT">Visitor (not in a class)</option></select>
     <div class="lbl">Pick your shirt</div>
     <div id="shirts"></div>
     <div class="row"><button id="play" class="big">Play</button><span id="saved" class="small"></span></div>
@@ -710,6 +710,7 @@ const fresh=()=>({uid:"",cls:"",name:"",shirt:"#ff6b4a",tiers:{},best:{},found:[
 let save=fresh();
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")save=Object.assign(fresh(),s);
  else{const o=JSON.parse(localStorage.getItem("scienceIsland.g6.v1")||"null");if(o){save.name=o.name||"";save.shirt=o.shirt||save.shirt;for(const k in(o.crystals||{}))if(o.crystals[k]){save.tiers[k]=1;save.best[k]=[(o.best||{})[k]||4,0,0]}}}}catch(e){}
+save.cls=clsNorm(save.cls);
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 const tier=id=>save.tiers[id]||0;
 const nCrystals=()=>ZONES.filter(z=>tier(z.id)>=1).length;
@@ -1078,6 +1079,16 @@ function cPlace(d){const [x,z]=cXZ(d),[h]=cH(d),[x2,z2]=cXZ(d+.6),[h2]=cH(d+.6);
 cPlace(0);
 addPad({kind:"coaster",x:CX-15,z:CZ-16,color:"#e5484d"});
 keepOut.push({x:CX,z:CZ,r:27});
+// --- Grade 6 class leaderboard board (near the start)
+const CBX=-13,CBZ=7,CBR=Math.atan2(-CBX,19-CBZ);
+const cbCv=document.createElement("canvas");cbCv.width=1024;cbCv.height=640;const cbTex=new THREE.CanvasTexture(cbCv);
+{const g=new THREE.Group();g.position.set(CBX,0,CBZ);g.rotation.y=CBR;scene.add(g);
+ [-5.3,5.3].forEach(x=>mesh(B(.45,10.2,.45),M(0x3b4a5a),x,5.1,-.2,g));
+ mesh(B(11.2,7.1,.3),M(0x1d2b3a),0,6.6,-.08,g);
+ mesh(new THREE.PlaneGeometry(10.6,6.625),new THREE.MeshBasicMaterial({map:cbTex}),0,6.6,.09,g,false);
+ const c=Math.cos(CBR),sn=Math.sin(CBR);[-5.3,5.3].forEach(x=>col(CBX+x*c,CBZ-x*sn,.5))}
+keepOut.push({x:CBX,z:CBZ,r:7});
+addPad({kind:"cboard",x:CBX+Math.sin(CBR)*4.6,z:CBZ+Math.cos(CBR)*4.6,color:"#ffc93c"});
 // --- trees, rocks, flowers, clouds
 {const TP=[];for(let n=0,tries=0;n<470&&tries<14000;tries++){const fo=n<80,a=rnd()*Math.PI*2,r=fo?rnd()*26:14+rnd()*(R-18),x=fo?FOX+Math.cos(a)*r:Math.cos(a)*r,z=fo?FOZ+Math.sin(a)*r:Math.sin(a)*r;if(Math.hypot(x,z)>R-6)continue;
  if(onPath(x,z)||blocked(x,z,3)||TP.some(t=>Math.hypot(t[0]-x,t[1]-z)<3))continue;const s=.8+rnd()*.8;TP.push([x,z,s,n%3]);col(x,z,.8*s);n++}
@@ -1676,7 +1687,7 @@ function pzChange(dir){const from=pzLevel,to=clamp(from+dir,0,6);if(to===from)re
  if(["melt","boil","cond","freeze"].every(k=>save.particles.ch[k])&&!save.particles.bonus){save.particles.bonus=true;award(30);persist();sfx.win();toast("You saw all 4 changes of state: melting, boiling, condensing and freezing! +30 coins");return}
  toast(msg)}
 function pzSignUpdate(){if(pzSign)scene.remove(pzSign);pzSign=textSprite("Heat & Cool",PZST[pzLevel],"#c2410c",3.6);pzSign.position.set(PZX+15,PZY+7.6,PZZ);scene.add(pzSign)}
-function buildNewSigns(){const z=textSprite("Particle Zone","Solids · Liquids · Gases","#1f6fa6",6.4);z.position.set(PZX,11.4,PZZ-1);scene.add(z);
+function buildNewSigns(){paintCB();const z=textSprite("Particle Zone","Solids · Liquids · Gases","#1f6fa6",6.4);z.position.set(PZX,11.4,PZZ-1);scene.add(z);
  [["Solid","Wobble in place"],["Liquid","Tumble over each other"],["Gas","Zoom everywhere"]].forEach(([a,b],i)=>{const sp=textSprite(a,b,PZINFO[i].col,3.6);sp.position.set(PZX+PZB[i][0],PZY+7.6,PZZ);scene.add(sp)});
  pzSignUpdate();const c=textSprite("Energy Coaster","GPE · KE · thermal energy","#c43a1c",6);c.position.set(CX-15,7.6,CZ-13);scene.add(c)}
 
@@ -1912,7 +1923,7 @@ function drawMap(){if(inLab)return drawLabMap();const W=248,s=W/2/(R+7);mx.clear
  mx.restore();mx.save();mx.translate(W/2+P.pos.x*s,W/2+P.pos.z*s);mx.rotate(Math.PI-P.head);mx.fillStyle="#fff";mx.strokeStyle="#1d2b3a";mx.lineWidth=3;mx.beginPath();mx.moveTo(0,-13);mx.lineTo(9,9);mx.lineTo(0,4);mx.lineTo(-9,9);mx.closePath();mx.fill();mx.stroke();mx.restore()}
 
 /* ================= fast travel ================= */
-const PLACES=[["Start (middle of the island)",0,18],["Skills Lab · Unit 0",-36,0],["Matter Mountain · Unit 1",0,-36],["Heat Volcano · Unit 2",36,0],["Energy Park · Unit 3",0,36],["Lab Shop",-16,16],["Science Lab (glass dome)",22.3,20.3],["Graph Yard",-38,-27],["Sky Steps",25,-21],["Hall of Scientists",-72,72],["Boyle's Balloon",BLX-5,BLZ+5],["Particle Zone · Unit 1",PZX,PZZ+12],["Energy Coaster · Unit 3",CX-15,CZ-19],["Science Arcade",0,118],["Farm",112,45],["Duck Pond",-112,25],["Forest",-95,-100],["Meadow",100,-96]];
+const PLACES=[["Start (middle of the island)",0,18],["Skills Lab · Unit 0",-36,0],["Matter Mountain · Unit 1",0,-36],["Heat Volcano · Unit 2",36,0],["Energy Park · Unit 3",0,36],["Lab Shop",-16,16],["Science Lab (glass dome)",22.3,20.3],["Graph Yard",-38,-27],["Sky Steps",25,-21],["Hall of Scientists",-72,72],["Boyle's Balloon",BLX-5,BLZ+5],["Class Leaderboard",CBX+Math.sin(CBR)*7,CBZ+Math.cos(CBR)*7],["Particle Zone · Unit 1",PZX,PZZ+12],["Energy Coaster · Unit 3",CX-15,CZ-19],["Science Arcade",0,118],["Farm",112,45],["Duck Pond",-112,25],["Forest",-95,-100],["Meadow",100,-96]];
 function openLabTravel(){openOverlay("travel");const L=[["Safety station: goggles + lab coat",LB.x0+3.4,LZ+11,-Math.PI/2],...STN.map(S=>[S.name+" · "+S.unit,S.px,ZP,Math.PI]),["Lab computer",LB.x1-4,LZ+11,Math.PI/2],["EXIT: back to the island",LX,LB.z1-2.4,0]];
  card.innerHTML=`<div class="ch-head"><div><div class="ch-unit" style="--z:#2f8fd0"><i></i>Science Lab</div><h2>Go to a bench</h2></div>${quitBtn}</div><div class="levels">${L.map((p,i)=>`<button class="lvb" data-p="${i}" style="min-height:56px"><b>${esc(p[0])}</b></button>`).join("")}</div>`;
  bindQuit();card.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const p=L[+b.dataset.p];P.pos.set(p[1],0,p[2]);P.vy=0;P.head=p[3];yaw=p[3]+Math.PI;camera.position.set(p[1]+Math.sin(yaw)*5,5,p[2]+Math.cos(yaw)*5);if(pet)pet.position.copy(P.pos);closeOverlay();checkPad(true)})}
@@ -1946,6 +1957,7 @@ function padPrompts(p){const z=p.zone;switch(p.kind){
  case"station":return p.st.prompts().concat([{key:"M",label:"Other benches",fn:openLabTravel}]);
  case"sci":return p.sci.id==="boyle"?[{key:"E",label:`Talk to ${p.sci.name}`,fn:()=>openSci(p.sci)},{key:"Q",label:"Fly in his hot air balloon",fn:startRide}]:[{key:"E",label:`Talk to ${p.sci.name}`,fn:()=>openSci(p.sci)}];
  case"balloon":return [{key:"E",label:"Fly in Robert Boyle's hot air balloon",fn:startRide}];
+ case"cboard":return [{key:"E",label:"Open the class leaderboard",fn:()=>{lbTab="classes";openBoard()}}];
  case"coaster":return [{key:"E",label:"Ride the Energy Coaster",fn:startCoast}];
  case"pbox":return [{key:"E",label:`Learn: ${PZINFO[p.box].name} particles`,fn:()=>openPBox(p.box)}];
  case"pchamber":return [{key:"E",label:pzLevel<6?"Heat it up":"Hottest: it is all gas",dis:pzLevel>=6,fn:()=>{pzChange(1);refreshPrompts()}},{key:"Q",label:pzLevel>0?"Cool it down":"Coldest: it is all solid",dis:pzLevel<=0,fn:()=>{pzChange(-1);refreshPrompts()}}];
@@ -2245,17 +2257,43 @@ const lbStats=()=>({id:save.uid,name:save.name,cls:save.cls,level:plevel(),rank:
 function lbSend(force){if(!GAS||!save.uid||!save.name)return;const d=lbStats(),sig=[d.level,d.crystals,d.medals,d.labs,d.cards,d.graphs,d.cls,d.name].join("|"),now=Date.now();
  if(!force&&sig===lbSig&&now-lbLast<180000)return;if(!force&&now-lbLast<8000)return;lbSig=sig;lbLast=now;try{GAS.withFailureHandler(()=>{lbSig=""}).submitScore(d)}catch(e){}}
 const lbSort=(a,b)=>b.level-a.level||b.medals-a.medals||b.labs-a.labs||b.cards-a.cards||b.graphs-a.graphs||b.crystals-a.crystals;
-let lbTab="class",lbRows=null;
+let lbTab="classes",lbRows=null;
+const G6=["6.3","6.4","6.5","6.7"],G6C=["#2f8fd0","#18a999","#ef5da8","#ff6b4a"];
+function clsNorm(x){x=String(x||"").toUpperCase().replace(/\s+/g,"");if(x==="VISIT")return x;const d=x.replace(/[^0-9]/g,"");return /^6?[3457]$/.test(d)?"6."+d.slice(-1):x.slice(0,6)}
+const lbPts=r=>(+r.medals||0)*10+(+r.labs||0)*5+(+r.cards||0)*5+(+r.graphs||0)*5;
+function classTable(){const m={};G6.forEach(c=>m[c]={cls:c,n:0,pts:0,medals:0,labs:0,cards:0,graphs:0});
+ (lbRows||[]).forEach(r=>{const o=m[clsNorm(r.cls)];if(!o)return;o.n++;o.pts+=lbPts(r);o.medals+=+r.medals||0;o.labs+=+r.labs||0;o.cards+=+r.cards||0;o.graphs+=+r.graphs||0});
+ const L=Object.values(m);L.forEach(o=>o.avg=o.n?Math.round(o.pts/o.n):0);L.sort((a,b)=>(b.n>0)-(a.n>0)||b.avg-a.avg||b.n-a.n||a.cls.localeCompare(b.cls));return L}
+let cbNext=0;
+function cbFetch(){if(!GAS){paintCB();return}GAS.withSuccessHandler(rows=>{lbRows=Array.isArray(rows)?rows:[];paintCB();if(state==="board")renderBoard()}).withFailureHandler(()=>{}).getBoard()}
+function cbTick(){const now=performance.now();if(!GAS||state==="title"||now<cbNext)return;const near=Math.hypot(P.pos.x-CBX,P.pos.z-CBZ)<45;cbNext=now+(near?45000:180000);cbFetch()}
+function paintCB(){const c=cbCv.getContext("2d"),W=1024,H=640;if(!c)return;c.fillStyle="#fffdf7";c.fillRect(0,0,W,H);c.fillStyle="#ffc93c";c.fillRect(0,0,W,112);c.fillStyle="#1d2b3a";c.fillRect(0,112,W,6);
+ c.textAlign="center";c.textBaseline="middle";c.font="700 56px "+FONT;c.fillText("Grade 6 Class Leaderboard",W/2,48);c.font="500 26px "+FONT;c.fillText("Class score = average points per player",W/2,94);
+ if(!GAS||lbRows===null){c.font="600 36px "+FONT;c.fillText(!GAS?"Open the game from your class link":"Loading class scores…",W/2,320);if(!GAS){c.font="500 28px "+FONT;c.fillText("to see how the classes are doing.",W/2,372)}cbTex.needsUpdate=true;return}
+ const L=classTable(),mx=Math.max(1,...L.map(o=>o.avg)),my=clsNorm(save.cls);
+ L.forEach((o,i)=>{const y=142+i*100,has=o.n>0;if(o.cls===my){c.fillStyle="#fff1c2";c.fillRect(16,y,W-32,90);c.strokeStyle="#e5a800";c.lineWidth=4;c.strokeRect(16,y,W-32,90)}
+  c.fillStyle=has&&i<3?["#ffc93c","#c8ccd2","#d9822b"][i]:"#ffffff";c.beginPath();c.arc(70,y+45,30,0,7);c.fill();c.lineWidth=5;c.strokeStyle="#1d2b3a";c.stroke();
+  c.fillStyle="#1d2b3a";c.textAlign="center";c.font="700 32px "+FONT;c.fillText(has?String(i+1):"–",70,y+47);
+  c.textAlign="left";c.font="700 46px "+FONT;c.fillText(o.cls,122,y+34);c.font="500 22px "+FONT;c.fillStyle="#3b4a5a";c.fillText((o.n===1?"1 player":o.n+" players")+(o.cls===my?" · your class":""),122,y+70);
+  const bx=330,bw=470;c.fillStyle="#e3e7ec";c.fillRect(bx,y+26,bw,38);c.fillStyle=G6C[G6.indexOf(o.cls)];c.fillRect(bx,y+26,bw*o.avg/mx,38);c.strokeStyle="#1d2b3a";c.lineWidth=4;c.strokeRect(bx,y+26,bw,38);
+  c.fillStyle="#1d2b3a";c.textAlign="right";c.font=has?"700 36px "+FONT:"500 26px "+FONT;c.fillText(has?o.avg+" pts":"no players yet",W-34,y+46)});
+ c.textAlign="center";c.font="500 22px "+FONT;c.fillStyle="#3b4a5a";c.fillText("Points: medal 10 · lab report 5 · scientist card 5 · graph 5",W/2,H-24);cbTex.needsUpdate=true}
 function openBoard(){if(state!=="play")return;openOverlay("board");
  if(!GAS){card.innerHTML=`<div class="ch-head"><div><div class="ch-unit" style="--z:#ffc93c"><i></i>Class leaderboard</div><h2>Leaderboard</h2></div>${quitBtn}</div><p style="font-size:18px">The online class leaderboard works when you open the game from your class link. Ask your teacher for the link.</p><p class="small">Your progress is still saved on this device.</p>`;bindQuit();return}
- lbSend(true);renderBoard();GAS.withSuccessHandler(rows=>{lbRows=Array.isArray(rows)?rows:[];if(state==="board")renderBoard()}).withFailureHandler(()=>{lbRows=[];if(state==="board")renderBoard("Could not load the leaderboard. Check the internet and try again.")}).getBoard()}
-function renderBoard(err){const me=lbStats();let rows=(lbRows||[]).slice();if(lbTab==="class")rows=rows.filter(r=>String(r.cls).toUpperCase()===String(save.cls).toUpperCase());rows.sort(lbSort);
- const isMe=r=>r.name===save.name&&String(r.cls).toUpperCase()===String(save.cls).toUpperCase();const myPos=rows.findIndex(isMe);
+ lbSend(true);renderBoard();GAS.withSuccessHandler(rows=>{lbRows=Array.isArray(rows)?rows:[];paintCB();if(state==="board")renderBoard()}).withFailureHandler(()=>{lbRows=[];if(state==="board")renderBoard("Could not load the leaderboard. Check the internet and try again.")}).getBoard()}
+function renderBoard(err){const me=lbStats();let rows=(lbRows||[]).slice();if(lbTab==="classes")return renderClasses(err);if(lbTab==="class")rows=rows.filter(r=>clsNorm(r.cls)===clsNorm(save.cls));rows.sort(lbSort);
+ const isMe=r=>r.name===save.name&&clsNorm(r.cls)===clsNorm(save.cls);const myPos=rows.findIndex(isMe);
  const top=rows.slice(0,50);
- card.innerHTML=`<div class="ch-head"><div><div class="ch-unit" style="--z:#ffc93c"><i></i>${lbTab==="class"?"Class "+esc(save.cls||"?"):"All classes"}</div><h2>Leaderboard</h2></div>${quitBtn}</div>
- <div class="tabs"><button class="tab${lbTab==="class"?" on":""}" data-t="class">My class</button><button class="tab${lbTab==="all"?" on":""}" data-t="all">All classes</button><button class="tab" id="lbR">Refresh</button></div>
+ card.innerHTML=`<div class="ch-head"><div><div class="ch-unit" style="--z:#ffc93c"><i></i>${lbTab==="class"?"Class "+esc(clsNorm(save.cls)||"?"):"All players"}</div><h2>Leaderboard</h2></div>${quitBtn}</div>
+ ${lbTabs()}
  <p class="small" style="margin:0 0 10px">Ranked by player level, then medals, lab reports and scientist cards. You: Level ${me.level} · ${esc(me.rank)}${myPos>=0?` · #${myPos+1}`:""}</p>
  ${err?`<p class="fb bad">${esc(err)}</p>`:lbRows===null?'<p style="font-size:18px">Loading…</p>':!top.length?'<p style="font-size:18px">No scores yet. Play to get on the board!</p>':`<div class="scroll"><table class="t lbt" style="max-width:none"><thead><tr><th>#</th><th>Name</th>${lbTab==="all"?"<th>Class</th>":""}<th>Level</th><th>Crystals</th><th>Medals</th><th>Labs</th><th>Cards</th></tr></thead><tbody>${top.map((r,i)=>`<tr style="${isMe(r)?"background:#fff7d6;font-weight:600":""}"><td>${i<3?`<span style="display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid #1d2b3a;font-weight:700;background:${["#ffc93c","#c8ccd2","#d9822b"][i]}">${i+1}</span>`:i+1}</td><td>${esc(r.name)}</td>${lbTab==="all"?`<td>${esc(r.cls)}</td>`:""}<td>${esc(r.level)} · ${esc(r.rank)}</td><td>${esc(r.crystals)}/4</td><td>${esc(r.medals)}/12</td><td>${esc(r.labs)}</td><td>${esc(r.cards)}/8</td></tr>`).join("")}</tbody></table></div>`}`;
+ bindQuit();card.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{lbTab=b.dataset.t;renderBoard()});$("#lbR").onclick=()=>{lbRows=null;openBoard()}}
+function lbTabs(){return `<div class="tabs"><button class="tab${lbTab==="classes"?" on":""}" data-t="classes">Classes</button><button class="tab${lbTab==="class"?" on":""}" data-t="class">My class</button><button class="tab${lbTab==="all"?" on":""}" data-t="all">All players</button><button class="tab" id="lbR">Refresh</button></div>`}
+function renderClasses(err){const L=classTable(),my=clsNorm(save.cls);
+ card.innerHTML=`<div class="ch-head"><div><div class="ch-unit" style="--z:#ffc93c"><i></i>Grade 6 · 6.3, 6.4, 6.5, 6.7</div><h2>Class Leaderboard</h2></div>${quitBtn}</div>${lbTabs()}
+ <p class="small" style="margin:0 0 10px">Class score = average points per player, so big and small classes are fair. Points: medal 10 · lab report 5 · scientist card 5 · graph 5.${G6.includes(my)?` Your class: <b>${my}</b>.`:""}</p>
+ ${err?`<p class="fb bad">${esc(err)}</p>`:lbRows===null?'<p style="font-size:18px">Loading…</p>':`<div class="scroll"><table class="t lbt" style="max-width:none"><thead><tr><th>#</th><th>Class</th><th>Players</th><th>Class score</th><th>Medals</th><th>Labs</th><th>Cards</th><th>Graphs</th></tr></thead><tbody>${L.map((o,i)=>`<tr style="${o.cls===my?"background:#fff7d6;font-weight:600":""}"><td>${o.n?(i<3?`<span style="display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid #1d2b3a;font-weight:700;background:${["#ffc93c","#c8ccd2","#d9822b"][i]}">${i+1}</span>`:i+1):"–"}</td><td><b>${o.cls}</b></td><td>${o.n}</td><td>${o.n?o.avg+" pts":"no players yet"}</td><td>${o.medals}</td><td>${o.labs}</td><td>${o.cards}</td><td>${o.graphs}</td></tr>`).join("")}</tbody></table></div>`}`;
  bindQuit();card.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{lbTab=b.dataset.t;renderBoard()});$("#lbR").onclick=()=>{lbRows=null;openBoard()}}
 $("#lbBtn").addEventListener("click",openBoard);
 
@@ -2264,7 +2302,7 @@ function openHelp(){if(state!=="play")return;openOverlay("help");
  card.innerHTML=`<div class="help"><div class="ch-head"><h2>How to play</h2>${quitBtn}</div>
  <h3>Controls</h3><p style="margin:0">${CTRL}</p>
  <h3>Places on the island</h3><ul>${ZONES.map(z=>`<li><b>${esc(z.name)}</b> – ${esc(z.unit)} · ${tier(z.id)?LV[tier(z.id)-1].medal+" won":"not started"}</li>`).join("")}
- <li><b>Final Tower</b> (middle) – a CER challenge. Opens with all 4 crystals.</li><li><b>Graph Yard</b> (north-west) – build bar and line graphs with blocks.</li><li><b>Science Lab</b> (south-east, glass dome) – walk inside. Put on goggles and a lab coat, then do a real experiment at each bench (one per unit). Use the lab computer for spot-the-problem labs.</li><li><b>Mr. Ben</b> walks around the island. Walk up to him and ask him a science question.</li><li><b>Famous scientists</b> walk around the island talking about their discoveries. Talk to them to collect scientist cards. See your cards at the <b>Hall of Scientists</b> (far south-west).</li><li><b>Fast travel:</b> tap or click the round map (top right).</li><li><b>Class leaderboard:</b> tap the trophy button. It works when you open the game from your class link.</li><li><b>Science Arcade</b> (far south) – play Sort Rush and Memory Match, and spend coins at the Capsule Prize Machine to win squishies and creature pets.</li><li><b>Mr. Travis</b> walks around the island in his Florida Man T-shirt. Talk to him for the Quick-Fire True or False challenge.</li><li><b>Particle Zone</b> (north, past Matter Mountain) – see the particles in a solid, a liquid and a gas. Heat and cool the chamber to watch them change state.</li><li><b>Energy Coaster</b> (south-east) – ride it and watch GPE, KE and thermal energy change.</li><li>Explore the <b>Farm</b>, <b>Duck Pond</b>, <b>Forest</b> and <b>Meadow</b> to find animals.</li><li><b>Lab Shop</b> (south-west) – buy upgrades, hats, outfits and pets.</li><li><b>Sky Steps</b> (north-east) – jump to the bonus chest. You need Super Jump or Double Jump for the last step.</li></ul>
+ <li><b>Final Tower</b> (middle) – a CER challenge. Opens with all 4 crystals.</li><li><b>Graph Yard</b> (north-west) – build bar and line graphs with blocks.</li><li><b>Science Lab</b> (south-east, glass dome) – walk inside. Put on goggles and a lab coat, then do a real experiment at each bench (one per unit). Use the lab computer for spot-the-problem labs.</li><li><b>Mr. Ben</b> walks around the island. Walk up to him and ask him a science question.</li><li><b>Famous scientists</b> walk around the island talking about their discoveries. Talk to them to collect scientist cards. See your cards at the <b>Hall of Scientists</b> (far south-west).</li><li><b>Fast travel:</b> tap or click the round map (top right).</li><li><b>Class leaderboard:</b> the big yellow board near the start shows how 6.3, 6.4, 6.5 and 6.7 are doing. Tap the trophy button to see every player. It works when you open the game from your class link.</li><li><b>Science Arcade</b> (far south) – play Sort Rush and Memory Match, and spend coins at the Capsule Prize Machine to win squishies and creature pets.</li><li><b>Mr. Travis</b> walks around the island in his Florida Man T-shirt. Talk to him for the Quick-Fire True or False challenge.</li><li><b>Particle Zone</b> (north, past Matter Mountain) – see the particles in a solid, a liquid and a gas. Heat and cool the chamber to watch them change state.</li><li><b>Energy Coaster</b> (south-east) – ride it and watch GPE, KE and thermal energy change.</li><li>Explore the <b>Farm</b>, <b>Duck Pond</b>, <b>Forest</b> and <b>Meadow</b> to find animals.</li><li><b>Lab Shop</b> (south-west) – buy upgrades, hats, outfits and pets.</li><li><b>Sky Steps</b> (north-east) – jump to the bonus chest. You need Super Jump or Double Jump for the last step.</li></ul>
  <h3>Coins and levels</h3><ul><li>Correct answers: Level 1 = 5 coins, Level 2 = 10, Level 3 = 15. Winning a level for the first time gives a bonus.</li><li>Gold coins on the island = ${COINVAL} each. Graphs = 30 coins. Lab reports = 40 coins.</li><li>Your player level goes up each time you win a new zone level. Some shop items need a higher level.</li><li>Tap the speaker button to hear a question read aloud.</li><li>Your progress is saved on this device.</li></ul>
  <h3>Start again</h3><p class="small" style="margin:0 0 8px">This deletes all progress, coins and items on this device.</p><button class="big alt" id="reset">Reset my progress</button></div>`;
  bindQuit();
@@ -2276,13 +2314,13 @@ fontsReady.then(buildLabels,buildLabels);
 loadGraph(G.ti);
 $("#play").addEventListener("click",()=>{const nm=$("#nm").value.trim().replace(/\s+/g," ");
  if(!nm){$("#err").textContent="Type your name first.";$("#nm").focus();return}
- const cl=$("#cls").value.trim().toUpperCase().replace(/[^A-Z0-9 ]/g,"").slice(0,6);
- if(GAS&&!cl){$("#err").textContent="Type your class first (for example 6A).";$("#cls").focus();return}
- save.name=nm.slice(0,16);save.cls=cl;if(!save.uid)save.uid=Math.random().toString(36).slice(2,10)+Date.now().toString(36);persist();setTimeout(()=>lbSend(true),1500);
+ const cl=clsNorm($("#cls").value);
+ if(GAS&&!cl){$("#err").textContent="Choose your class first.";$("#cls").focus();return}
+ save.name=nm.slice(0,16);save.cls=cl;if(!save.uid)save.uid=Math.random().toString(36).slice(2,10)+Date.now().toString(36);persist();setTimeout(()=>lbSend(true),1500);setTimeout(cbFetch,3500);cbNext=performance.now()+45000;
  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}
  setAvatar();$("#title").hidden=true;$("#hud").hidden=false;if(touch){$("#joy").hidden=false;$("#jump").hidden=false}
  state="play";yaw=0;lastLevel=plevel();hud();toast(`Welcome, ${save.name}! Walk to a glowing pad.`)});
-$("#nm").addEventListener("keydown",e=>{if(e.key==="Enter")$("#play").click()});$("#cls").value=save.cls||"";$("#cls").addEventListener("keydown",e=>{if(e.key==="Enter")$("#play").click()});
+$("#nm").addEventListener("keydown",e=>{if(e.key==="Enter")$("#play").click()});$("#cls").value=[...G6,"VISIT"].includes(clsNorm(save.cls))?clsNorm(save.cls):"";$("#cls").addEventListener("keydown",e=>{if(e.key==="Enter")$("#play").click()});
 
 /* ================= loop ================= */
 const clock=new THREE.Clock();let T=0,saveT=0,frame=0;
@@ -2342,7 +2380,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
   if(closeSt){const c=closeSt.cam,d0=Math.hypot(c.pos[0]-c.look[0],c.pos[1]-c.look[1],c.pos[2]-c.look[2]),need=(closeSt.hw||3.7)/(Math.tan(camera.fov*Math.PI/360)*Math.min(camera.aspect,1.7)),bk=Math.max(.9,need/d0);want.set(c.look[0]+(c.pos[0]-c.look[0])*bk,c.look[1]+(c.pos[1]-c.look[1])*bk,c.look[2]+(c.pos[2]-c.look[2])*bk);lookTo.set(...c.look);yaw+=(0-yaw)*Math.min(1,dt*4)}else lookTo.copy(tgt);
   avatar.visible=!closeSt;nameTag.visible=!closeSt;if(pet)pet.visible=!closeSt&&!ride&&!coast;
   camera.position.lerp(want,1-Math.exp(-dt*(closeSt?4:9)));lookV.lerp(lookTo,1-Math.exp(-dt*6));if(inLab){camera.position.x=clamp(camera.position.x,LB.x0+.5,LB.x1-.5);camera.position.z=clamp(camera.position.z,LB.z0+.5,LB.z1-.5);camera.position.y=clamp(camera.position.y,.6,7.5)}camera.lookAt(lookV);
-  if(frame%3===0)drawMap();if(frame%30===0&&state==="play")goal();if(frame%8===0)graphHud();if(frame%120===0&&state!=="title")lbSend(false)}
+  if(frame%3===0)drawMap();if(frame%60===0)cbTick();if(frame%30===0&&state==="play")goal();if(frame%8===0)graphHud();if(frame%120===0&&state!=="title")lbSend(false)}
  if(inLab||l2on)lab2dTick();renderer.render(scene,camera)}
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?72:60;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 refreshWorld();loop();
