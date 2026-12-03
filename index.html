@@ -219,6 +219,7 @@ body.riding #map,body.riding #prompts,body.riding #joy,body.riding #jump,body.ri
 body.riding #toast{top:max(6px,env(safe-area-inset-top))!important;bottom:auto!important}
 @media (max-width:760px){#ride{max-height:44vh}#ride .rh svg{width:34px;height:34px}#ride.mini .rh svg{display:none}body.riding #goal{display:none}#ride .say,#ride .q{font-size:16px}#ride .gauges{grid-template-columns:repeat(2,1fr)}#ride .g b{font-size:15px}#ride .pic{max-height:120px}}
 @media (max-height:500px){#ride{left:auto;right:max(8px,env(safe-area-inset-right));transform:none;width:min(400px,44vw);max-height:calc(100dvh - 16px);bottom:8px;padding:8px 10px}#ride .say,#ride .q{font-size:15px}#ride .pic{max-height:86px}#ride .rbtns{bottom:-8px;margin:6px -10px -8px;padding:6px 10px 8px}#ride .gauges{grid-template-columns:repeat(4,1fr)}#ride .g{font-size:11px}#ride .g b{font-size:14px}}
+#tabLock{position:fixed;inset:0;z-index:100;background:rgba(29,43,58,.55);display:grid;place-items:center;padding:20px}#tabLock[hidden]{display:none}#tabLockBtn{font:inherit;cursor:pointer;padding:24px 28px;max-width:420px;display:grid;gap:8px;text-align:center;font-size:20px;color:var(--ink)}#tabLockBtn span{font-size:17px;color:var(--soft)}
 #ebars{position:fixed;z-index:15;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(380px,calc(100vw - 16px));padding:8px 12px;font-size:14px;pointer-events:none}
 #ebars .ehd{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:4px}#ebars .ehd span{font-size:13px;color:var(--soft)}
 #ebars .eb{display:grid;grid-template-columns:94px 1fr 64px;align-items:center;gap:6px;margin:3px 0}#ebars .en{font-weight:700;line-height:1}#ebars .en small{display:block;font-weight:500;font-size:10px;color:var(--soft)}
@@ -258,6 +259,7 @@ table.lbt td,table.lbt th{text-align:start!important;white-space:nowrap}@media (
 </div>
 <div id="lab2d" aria-hidden="true"><svg></svg></div>
 <div id="toast" class="panel" hidden></div>
+<div id="tabLock" hidden role="alertdialog" aria-label="Game open in another tab"><button id="tabLockBtn" class="panel"><b>Science Island is open in another tab.</b><span>Tap here to play in this tab.</span></button></div>
 <div id="ebars" class="panel" hidden aria-live="off"></div>
 <div id="ride" class="panel" hidden aria-live="polite"></div>
 
@@ -711,7 +713,21 @@ let save=fresh();
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")save=Object.assign(fresh(),s);
  else{const o=JSON.parse(localStorage.getItem("scienceIsland.g6.v1")||"null");if(o){save.name=o.name||"";save.shirt=o.shirt||save.shirt;for(const k in(o.crystals||{}))if(o.crystals[k]){save.tiers[k]=1;save.best[k]=[(o.best||{})[k]||4,0,0]}}}}catch(e){}
 save.cls=clsNorm(save.cls);
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+/* --- never lose progress: merge saves, and only one tab may save --- */
+const SAVE_NEWER=["bank","equip","shirt","name","cls","uid","shopHint"];
+function deepMax(a,b,key){if(a===undefined||a===null)return b;if(b===undefined||b===null)return a;
+ if(Array.isArray(a)&&Array.isArray(b)){if(key==="bestArr"){const o=a.slice();b.forEach((x,i)=>{o[i]=Math.max(+o[i]||0,+x||0)});return o}const o=a.slice();b.forEach(x=>{if(typeof x!=="object"&&!o.includes(x))o.push(x)});return o}
+ if(typeof a==="object"&&typeof b==="object"){const o=Object.assign({},b,a);for(const k in b)if(k in a)o[k]=deepMax(a[k],b[k],key==="best"?"bestArr":k);return o}
+ if(typeof a==="number"&&typeof b==="number")return Math.max(a,b);
+ if(typeof a==="boolean"&&typeof b==="boolean")return a||b;return a}
+function mergeSave(cur,other){if(!other||typeof other!=="object"||(other.uid&&cur.uid&&other.uid!==cur.uid))return cur;
+ const newer=(other.ts||0)>(cur.ts||0)?other:cur,m=deepMax(cur,other,"");SAVE_NEWER.forEach(k=>{if(k in newer)m[k]=newer[k]});m.ts=Math.max(cur.ts||0,other.ts||0);return m}
+const TABKEY="scienceIsland.g6.tab",myTab=Math.random().toString(36).slice(2,10);let tabLocked=false;
+function claimTab(){tabLocked=false;try{localStorage.setItem(TABKEY,myTab+"|"+Date.now())}catch(e){}}
+function persist(){if(tabLocked)return;try{let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+ if(st&&typeof st==="object")save=mergeSave(save,st);save.ts=Date.now();localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+claimTab();
+addEventListener("storage",e=>{if(e.key===TABKEY&&e.newValue&&e.newValue.split("|")[0]!==myTab&&!tabLocked){tabLocked=true;const d=document.getElementById("tabLock");if(d)d.hidden=false}});
 const tier=id=>save.tiers[id]||0;
 const nCrystals=()=>ZONES.filter(z=>tier(z.id)>=1).length;
 const plevel=()=>1+ZONES.reduce((a,z)=>a+tier(z.id),0)+(save.won?1:0);
@@ -2254,7 +2270,7 @@ const LB_WEB={withSuccessHandler:f=>lbMk().withSuccessHandler(f),withFailureHand
 const GAS=(typeof google!=="undefined"&&google.script&&google.script.run)?google.script.run:(typeof fetch==="function"&&(/github\.io$/i.test(location.hostname)||location.protocol==="file:"))?LB_WEB:null;
 let lbSig="",lbLast=0,lbTimer=0;
 const lbStats=()=>({id:save.uid,name:save.name,cls:save.cls,level:plevel(),rank:rank(plevel()),crystals:nCrystals(),medals:ZONES.reduce((a,z)=>a+tier(z.id),0),labs:Object.keys(save.labs).length,cards:SCIS.filter(o=>save.sciQ[o.id]).length,graphs:save.graph.done.length,coins:save.bank,minutes:Math.round(save.time/60)});
-function lbSend(force){if(!GAS||!save.uid||!save.name)return;const d=lbStats(),sig=[d.level,d.crystals,d.medals,d.labs,d.cards,d.graphs,d.cls,d.name].join("|"),now=Date.now();
+function lbSend(force){if(tabLocked||!GAS||!save.uid||!save.name)return;const d=lbStats(),sig=[d.level,d.crystals,d.medals,d.labs,d.cards,d.graphs,d.cls,d.name].join("|"),now=Date.now();
  if(!force&&sig===lbSig&&now-lbLast<180000)return;if(!force&&now-lbLast<8000)return;lbSig=sig;lbLast=now;try{GAS.withFailureHandler(()=>{lbSig=""}).submitScore(d)}catch(e){}}
 const lbSort=(a,b)=>b.level-a.level||b.medals-a.medals||b.labs-a.labs||b.cards-a.cards||b.graphs-a.graphs||b.crystals-a.crystals;
 let lbTab="classes",lbRows=null;
@@ -2363,7 +2379,8 @@ let tLast=performance.now(),tInput=performance.now(),tSave=0;
 ["pointerdown","pointermove","keydown","touchstart","touchmove","wheel"].forEach(e=>addEventListener(e,()=>{tInput=performance.now()},{capture:true,passive:true}));
 function playClock(){const n=performance.now(),r=Math.min((n-tLast)/1000,1);tLast=n;
  if(state!=="title"&&!document.hidden&&n-tInput<120000){save.time+=r;tSave+=r;if(tSave>15){tSave=0;persist()}}}
-const leaveSave=()=>{if(state==="title")return;persist();lbSend(true)};
+const leaveSave=()=>{if(state==="title"||tabLocked)return;persist();lbSend(true)};
+document.getElementById("tabLockBtn").onclick=()=>location.reload();
 document.addEventListener("visibilitychange",()=>{if(document.hidden)leaveSave()});addEventListener("pagehide",leaveSave);
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);T+=dt;frame++;playClock();
  if(state==="play"&&avatar)step(dt);
