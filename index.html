@@ -221,6 +221,13 @@ body.riding #toast{top:max(6px,env(safe-area-inset-top))!important;bottom:auto!i
 @media (max-height:500px){#ride{left:auto;right:max(8px,env(safe-area-inset-right));transform:none;width:min(400px,44vw);max-height:calc(100dvh - 16px);bottom:8px;padding:8px 10px}#ride .say,#ride .q{font-size:15px}#ride .pic{max-height:86px}#ride .rbtns{bottom:-8px;margin:6px -10px -8px;padding:6px 10px 8px}#ride .gauges{grid-template-columns:repeat(4,1fr)}#ride .g{font-size:11px}#ride .g b{font-size:14px}}
 .readbar{height:6px;border-radius:3px;background:#e3e7ec;overflow:hidden;margin:0 0 8px}.readbar i{display:block;height:100%;width:0;background:#2f8fd0;animation:rb linear forwards}@keyframes rb{to{width:100%}}
 .opt.rl{opacity:.6}.opt.sel{outline:3px solid #2f8fd0;outline-offset:-3px;background:#eaf4ff}
+.fbox{border:2px dashed #e5a800;border-radius:12px;padding:10px 12px;margin:6px 0 10px;font-size:18px;line-height:1.5;background:#fffaf0}
+.think{position:fixed;z-index:25;max-width:240px;background:#fff;border:2.5px solid #1d2b3a;border-radius:20px;padding:8px 12px;font-size:15px;line-height:1.35;box-shadow:0 4px 0 rgba(29,43,58,.25);pointer-events:none;animation:thk 7s ease forwards}
+.think i{position:absolute;background:#fff;border:2.5px solid #1d2b3a;border-radius:50%}.think i:nth-of-type(1){width:14px;height:14px;bottom:-16px;left:30%}.think i:nth-of-type(2){width:8px;height:8px;bottom:-28px;left:24%}.think.r i:nth-of-type(1){left:auto;right:30%}.think.r i:nth-of-type(2){left:auto;right:24%}
+@keyframes thk{0%{opacity:0;transform:scale(.7)}8%{opacity:1;transform:scale(1)}88%{opacity:1}100%{opacity:0}}
+.gchip{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);top:120px;z-index:20;background:#fff;border:2.5px solid #1d2b3a;border-radius:14px;padding:6px 12px;font-size:14px;max-width:min(92vw,520px);text-align:center}
+.wmrow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:8px 0}.wmbox{border:2px solid #e3e7ec;border-radius:14px;padding:8px 12px;text-align:center;min-width:170px}
+ol.mstep{font-size:17px;line-height:1.6;min-height:24px}
 #streak{font-weight:700;margin-left:4px;white-space:nowrap}
 .gymm{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:10px}.gymm .big{min-height:84px;line-height:1.3}
 .wlist{display:grid;gap:6px}.wrow{display:grid;grid-template-columns:38px 170px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border:2px solid #e3e7ec;border-radius:10px}.wi{font-size:24px;text-align:center}
@@ -830,6 +837,14 @@ const ITEMS=[
  {id:"spring",cat:"Upgrades",name:"Super Jump",desc:"Jump twice as high. Try the Sky Steps!",price:200,lvl:2},
  {id:"lens",cat:"Upgrades",name:"Hint Lens",desc:"In every challenge, remove one wrong answer once.",price:250,lvl:3},
  {id:"double",cat:"Upgrades",name:"Double Jump",desc:"Jump again in the air.",price:300,lvl:4},
+ {id:"skate",cat:"Vehicles",slot:"ride",name:"Skateboard",desc:"Roll 20% faster than walking.",price:150,lvl:1},
+ {id:"scooter",cat:"Vehicles",slot:"ride",name:"Kick Scooter",desc:"Zoom 30% faster.",price:280,lvl:2},
+ {id:"bike",cat:"Vehicles",slot:"ride",name:"Bicycle",desc:"Pedal 40% faster.",price:450,lvl:3},
+ {id:"kart",cat:"Vehicles",slot:"ride",name:"Go-Kart",desc:"55% faster, close to the ground.",price:700,lvl:4},
+ {id:"moto",cat:"Vehicles",slot:"ride",name:"Motorbike",desc:"70% faster.",price:1000,lvl:5},
+ {id:"car",cat:"Vehicles",slot:"ride",name:"Family Car",desc:"80% faster. Room for one scientist!",price:1400,lvl:6},
+ {id:"sports",cat:"Vehicles",slot:"ride",name:"Sports Car",desc:"95% faster, with a spoiler.",price:2000,lvl:8},
+ {id:"supercar",cat:"Vehicles",slot:"ride",name:"Super Car",desc:"Over twice as fast, with glowing lights. The fastest ride on the island!",price:3000,lvl:10},
  {id:"goggles",cat:"Hats",slot:"hat",name:"Safety Goggles",desc:"Every scientist needs them.",price:60,lvl:1},
  {id:"party",cat:"Hats",slot:"hat",name:"Party Hat",desc:"Celebrate a crystal.",price:90,lvl:1},
  {id:"tophat",cat:"Hats",slot:"hat",name:"Top Hat",desc:"Very fancy.",price:160,lvl:3},
@@ -918,6 +933,14 @@ const COIN='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" s
 /* item icons */
 const ic=(inner)=>`<svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect x="1.5" y="1.5" width="45" height="45" rx="12" fill="#eef6ff" stroke="#1d2b3a" stroke-width="2.5"/><g stroke="#1d2b3a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${inner}</g></svg>`;
 const ICON={
+ skate:ic('<rect x="8" y="22" width="32" height="5" rx="2.5" fill="#ff6b4a"/><circle cx="15" cy="31" r="3" fill="#1d2b3a"/><circle cx="33" cy="31" r="3" fill="#1d2b3a"/>'),
+ scooter:ic('<path d="M10 32h22l6-18" fill="none"/><path d="M34 12h8" /><circle cx="12" cy="35" r="3.5" fill="#1d2b3a"/><circle cx="36" cy="35" r="3.5" fill="#1d2b3a"/><rect x="12" y="29" width="18" height="3" fill="#18a999"/>'),
+ bike:ic('<circle cx="14" cy="30" r="7" fill="none"/><circle cx="34" cy="30" r="7" fill="none"/><path d="M14 30l8-12h10l2 12M22 18l-2-4h-4M32 18l2-5h4" fill="none" stroke="#2f8fd0"/>'),
+ kart:ic('<rect x="9" y="21" width="30" height="8" rx="3" fill="#22c55e"/><path d="M26 21v-6h5" fill="none"/><circle cx="14" cy="32" r="4" fill="#1d2b3a"/><circle cx="34" cy="32" r="4" fill="#1d2b3a"/>'),
+ moto:ic('<circle cx="13" cy="31" r="6" fill="#1d2b3a"/><circle cx="35" cy="31" r="6" fill="#1d2b3a"/><path d="M15 25h16l4-8h4" fill="#e5484d"/><rect x="17" y="20" width="12" height="6" rx="2" fill="#e5484d"/>'),
+ car:ic('<path d="M7 30v-6l6-8h18l8 8h2v6z" fill="#2f8fd0"/><path d="M15 18h7v6h-11zM25 18h5l5 6H25z" fill="#bfe8ff"/><circle cx="14" cy="32" r="4" fill="#1d2b3a"/><circle cx="34" cy="32" r="4" fill="#1d2b3a"/>'),
+ sports:ic('<path d="M5 30v-4l10-6h16l11 5v5z" fill="#e5484d"/><path d="M5 22h6v4" fill="none"/><circle cx="13" cy="32" r="4" fill="#1d2b3a"/><circle cx="35" cy="32" r="4" fill="#1d2b3a"/>'),
+ supercar:ic('<path d="M4 30v-3l12-7h14l14 6v4z" fill="#ffc93c"/><path d="M4 21h7v5" fill="none"/><path d="M8 37h32" stroke="#7b6cf6" stroke-width="3"/><circle cx="13" cy="32" r="4" fill="#1d2b3a"/><circle cx="35" cy="32" r="4" fill="#1d2b3a"/>'),
  boots:ic('<path d="M14 12h10v16l10 4v6H14z" fill="#ff6b4a"/><path d="M30 10l-4 8h6l-4 8" fill="none" stroke="#e5a800"/>'),
  magnet:ic('<path d="M14 14v10a10 10 0 0 0 20 0V14h-6v10a4 4 0 0 1-8 0V14z" fill="#e5484d"/><path d="M14 14h6v5h-6zM28 14h6v5h-6z" fill="#dfe6ee"/>'),
  spring:ic('<path d="M14 38l20-4-20-4 20-4-20-4 20-4" fill="none"/><path d="M24 14V6M20 10l4-4 4 4" fill="none"/>'),
@@ -1284,6 +1307,23 @@ const AKX=-66,AKZ=40,DKX=12,DKZ=11;
  col(AKX,AKZ-4,5.4);col(AKX,AKZ+4,5.4);keepOut.push({x:AKX,z:AKZ,r:14})}
 addPad({kind:"prep_paper",x:AKX+8.6,z:AKZ-5,color:"#2f8fd0"});addPad({kind:"prep_gym",x:AKX+8.6,z:AKZ,color:"#e5a800"});addPad({kind:"prep_words",x:AKX+8.6,z:AKZ+5,color:"#18a999"});
 mesh(B(1.8,2.2,.9),M(0xff6b4a),DKX,1.1,DKZ-1.6);mesh(B(1.4,.9,.1),M(0xfff4e0),DKX,1.6,DKZ-1.12,scene,false);col(DKX,DKZ-1.6,1.1);addPad({kind:"daily",x:DKX,z:DKZ+.8,color:"#ff6b4a"});keepOut.push({x:DKX,z:DKZ,r:5});
+// --- Weight & Mass Lab (east) and Investigation Yard (south-west)
+const WMX=78,WMZ=-18,IYX=-16,IYZ=76,WMP=[[WMX-4,WMZ+1],[WMX+4,WMZ+1],[WMX-4,WMZ+8],[WMX+4,WMZ+8]];
+{const cols=[0x3f8fd8,0xc9ccd3,0xd2603a,0xd9a066];WMP.forEach((d,i)=>{mesh(new THREE.CylinderGeometry(3.2,3.2,.16,28),M(cols[i]),d[0],.08,d[1]);mesh(new THREE.TorusGeometry(3.2,.12,6,40),M(0x1d2b3a),d[0],.17,d[1]).rotation.x=Math.PI/2});
+ // giant pan balance and spring scale
+ mesh(B(.5,5,.5),M(0x1d2b3a),WMX-3,2.5,WMZ-11);mesh(B(7,.3,.3),M(0x1d2b3a),WMX-3,5,WMZ-11);[-6.4,.4].forEach(x=>{mesh(B(.08,1.6,.08),M(0x1d2b3a),WMX+x,4.2,WMZ-11);mesh(new THREE.CylinderGeometry(1,.8,.25,16),M(0x2f8fd0),WMX+x,3.4,WMZ-11)});mesh(B(3,.4,1.5),M(0x1d2b3a),WMX-3,.2,WMZ-11);col(WMX-3,WMZ-11,1.2);
+ mesh(B(.3,6,.3),M(0x9aa5b1),WMX+5,3,WMZ-11);mesh(B(2,.3,.3),M(0x9aa5b1),WMX+5.8,6,WMZ-11);mesh(new THREE.CylinderGeometry(.35,.35,2,10),M(0xdfe6ee),WMX+6.6,4.9,WMZ-11);mesh(B(1.2,1,1.2),M(0xffc93c),WMX+6.6,3.4,WMZ-11);col(WMX+5,WMZ-11,.8);
+ keepOut.push({x:WMX,z:WMZ,r:13})}
+addPad({kind:"wm_scales",x:WMX-4,z:WMZ-6,color:"#3f8fd8"});addPad({kind:"wm_sort",x:WMX+4,z:WMZ-6,color:"#3f8fd8"});
+const iyPend=new THREE.Group(),iyChute=new THREE.Group();
+{mesh(B(.35,7,.35),M(0x8a5a35),IYX-9,3.5,IYZ+6);mesh(B(.35,7,.35),M(0x8a5a35),IYX-3,3.5,IYZ+6);mesh(B(6.6,.35,.35),M(0x8a5a35),IYX-6,7,IYZ+6);col(IYX-9,IYZ+6,.6);col(IYX-3,IYZ+6,.6);
+ iyPend.position.set(IYX-6,6.9,IYZ+6);scene.add(iyPend);mesh(B(.06,4.6,.06),M(0x1d2b3a),0,-2.3,0,iyPend);mesh(new THREE.SphereGeometry(.55,14,10),M(0xe5484d),0,-4.8,0,iyPend);
+ anims.push(t=>{iyPend.rotation.z=Math.sin(t*1.45)*.5});
+ iyChute.position.set(IYX+6,5,IYZ+6);scene.add(iyChute);const cm=mesh(new THREE.SphereGeometry(1.8,16,8,0,Math.PI*2,0,Math.PI/2),M(0xffc93c,{side:THREE.DoubleSide}),0,1.2,0,iyChute);[[-1.6,0],[1.6,0],[0,-1.6],[0,1.6]].forEach(([x,z])=>{const l=mesh(B(.04,1.9,.04),M(0x1d2b3a),x/2,.3,z/2,iyChute);l.rotation.set(z*.28,0,-x*.28)});mesh(B(.6,.6,.6),M(0x18a999),0,-.7,0,iyChute);
+ anims.push((t,dt)=>{const c=(t*.35)%1;iyChute.position.y=7-c*6;iyChute.rotation.y+=dt*.4});
+ mesh(B(5,.25,2.4),M(0xf4efe6),IYX,1.1,IYZ+9);[[-2.2,-1],[2.2,-1],[-2.2,1],[2.2,1]].forEach(([x,z])=>mesh(B(.2,1.1,.2),M(0x8a5a35),IYX+x,.55,IYZ+9+z));col(IYX,IYZ+9,2.2);
+ keepOut.push({x:IYX,z:IYZ,r:13})}
+addPad({kind:"iy_vars",x:IYX-6,z:IYZ-3,color:"#18a999"});addPad({kind:"iy_method",x:IYX,z:IYZ-5,color:"#18a999"});addPad({kind:"iy_fair",x:IYX+6,z:IYZ-3,color:"#18a999"});
 // --- trees, rocks, flowers, clouds
 {const TP=[];for(let n=0,tries=0;n<470&&tries<14000;tries++){const fo=n<80,a=rnd()*Math.PI*2,r=fo?rnd()*26:14+rnd()*(R-18),x=fo?FOX+Math.cos(a)*r:Math.cos(a)*r,z=fo?FOZ+Math.sin(a)*r:Math.sin(a)*r;if(Math.hypot(x,z)>R-6)continue;
  if(onPath(x,z)||blocked(x,z,3)||TP.some(t=>Math.hypot(t[0]-x,t[1]-z)<3))continue;const s=.8+rnd()*.8;TP.push([x,z,s,n%3]);col(x,z,.8*s);n++}
@@ -1872,7 +1912,11 @@ function pzChange(dir){const from=pzLevel,to=clamp(from+dir,0,6);if(to===from)re
  if(["melt","boil","cond","freeze"].every(k=>save.particles.ch[k])&&!save.particles.bonus){save.particles.bonus=true;award(30);persist();sfx.win();toast("You saw all 4 changes of state: melting, boiling, condensing and freezing! +30 coins");return}
  toast(msg)}
 function pzSignUpdate(){if(pzSign)scene.remove(pzSign);pzSign=textSprite("Heat & Cool",PZST[pzLevel],"#c2410c",3.6);pzSign.position.set(PZX+15,PZY+7.6,PZZ);scene.add(pzSign)}
-function buildNewSigns(){paintCB();{const a=textSprite("Test Prep Academy","Practice Paper · Skills Gym · Word Bank","#2f8fd0",7.2);a.position.set(AKX,11.2,AKZ);scene.add(a);
+function buildNewSigns(){paintCB();{const a=textSprite("Weight & Mass Lab","Unit 0 · Stand on a planet and jump!","#3f8fd8",6.4);a.position.set(WMX,9.5,WMZ-4);scene.add(a);
+ ["Earth · 10 N/kg","Moon · 1.6 N/kg","Mars · 3.7 N/kg","Jupiter · 25 N/kg"].forEach((t,i)=>{const sp=textSprite(t.split(" · ")[0],t.split(" · ")[1],"#3f8fd8",2.4);sp.position.set(WMP[i][0],2.6,WMP[i][1]);scene.add(sp)});
+ [["Planet Scales","Mass vs weight",-4],["Mass or Weight?","Sorting game",4]].forEach(([t1,t2,dx])=>{const sp=textSprite(t1,t2,"#3f8fd8",3);sp.position.set(WMX+dx,4.4,WMZ-6);scene.add(sp)});
+ const b=textSprite("Investigation Yard","Unit 0 · Variables & the scientific method","#18a999",6.4);b.position.set(IYX,10.5,IYZ+3);scene.add(b);
+ [["Variable Sorter","Independent · dependent · controlled",-6,-3],["Method Builder","Steps in order",0,-5],["Fair Test Check","Spot the problem",6,-3]].forEach(([t1,t2,dx,dz])=>{const sp=textSprite(t1,t2,"#18a999",3);sp.position.set(IYX+dx,4.4,IYZ+dz);scene.add(sp)})}{const a=textSprite("Test Prep Academy","Practice Paper · Skills Gym · Word Bank","#2f8fd0",7.2);a.position.set(AKX,11.2,AKZ);scene.add(a);
  [["Practice Paper","Mock test",-5,"#2f8fd0"],["Skills Gym","Calculations · graphs · CER",0,"#e5a800"],["Word Bank","Key science words",5,"#18a999"]].forEach(([t1,t2,dz,c])=>{const sp=textSprite(t1,t2,c,3.2);sp.position.set(AKX+8.6,5.3,AKZ+dz);scene.add(sp)});
  const d=textSprite("Daily Challenge","5 new questions every day","#ff6b4a",4.2);d.position.set(DKX,4,DKZ-1.6);scene.add(d)}const z=textSprite("Particle Zone","Solids · Liquids · Gases","#1f6fa6",6.4);z.position.set(PZX,11.4,PZZ-1);scene.add(z);
  [["Solid","Wobble in place"],["Liquid","Tumble over each other"],["Gas","Zoom everywhere"]].forEach(([a,b],i)=>{const sp=textSprite(a,b,PZINFO[i].col,3.6);sp.position.set(PZX+PZB[i][0],PZY+7.6,PZZ);scene.add(sp)});
@@ -2043,11 +2087,12 @@ function finishPaper(timeUp){if(!PP||PP.fin)return;PP.fin=true;stopTimer();const
 
 /* ================= Skills Gym ================= */
 const GYMOBJ=["toy brick","bar of soap","rubber ball","candle","glass marble","wooden block","lump of clay","plastic cube"];
-function gymCalc(){const r=n=>Math.floor(Math.random()*n),pickO=()=>GYMOBJ[r(GYMOBJ.length)],t=r(4);
- if(t===0){const V=[5,8,10,12,15,20,25,40][r(8)],d=[.6,.8,1.2,1.5,2,2.5,3][r(7)],m=+(V*d).toFixed(1);return {u:1,q:`A ${pickO()} has a mass of ${m} g and a volume of ${V} cm³. What is its density?`,ans:d,tol:.05,unit:"g/cm³",e:`Density = mass ÷ volume = ${m} ÷ ${V} = ${d} g/cm³.`}}
- if(t===1){const v=[12,15,22,27,33,38,46,51][r(8)],o=["rubber duck","toy truck","pine cone","metal bolt","plastic frog"][r(5)];return {u:1,q:`A ${o} is pushed under the water in a full overflow can. ${v} mL of water spills out. What is its volume?`,ans:v,tol:.5,unit:"cm³",e:`The spilled water has the same volume as the object: ${v} mL = ${v} cm³.`}}
- if(t===2){const use=[120,150,240,320,450,600][r(6)],waste=[30,40,60,80,90,120][r(6)],dv=["fan","blender","drill","washing machine","electric bike"][r(5)];return {u:3,q:`A ${dv} gives out ${use} J of useful kinetic energy and wastes ${waste} J as heat and sound. How much electrical energy went IN?`,ans:use+waste,tol:.5,unit:"J",e:`Energy in = useful + wasted = ${use} + ${waste} = ${use+waste} J.`}}
- const L=[2,3,4,5][r(4)],W=[2,3,4][r(3)],H=[1,2,3,5][r(4)];return {u:0,q:`A box is ${L} cm long, ${W} cm wide and ${H} cm high. What is its volume?`,ans:L*W*H,tol:.5,unit:"cm³",e:`Volume = length × width × height = ${L} × ${W} × ${H} = ${L*W*H} cm³.`}}
+function gymCalc(t){const r=n=>Math.floor(Math.random()*n),pick=a=>a[r(a.length)],uniq=(ans,ds)=>{const o=[ans];ds.concat([ans+1,ans+2,ans*3,ans+5]).forEach(x=>{if(o.length<4&&x>0&&Number.isInteger(x)&&!o.includes(x))o.push(x)});return shuffle(o)};
+ if(t===0){const V=pick([2,4,5,10]),d=pick([2,3,4,5]),m=V*d,ob=pick(GYMOBJ);return {u:1,q:`A ${ob} has a mass of ${m} g and a volume of ${V} cm³. What is its density?`,ans:d,unit:"g/cm³",f:"Density = mass ÷ volume",fill:`Density = ${m} ÷ ${V} = ?`,o:uniq(d,[m+V,m-V,m*V]),e:`Density = mass ÷ volume = ${m} ÷ ${V} = ${d} g/cm³.`}}
+ if(t===1){const v=pick([12,15,20,25,30,40,50]),ob=pick(["rubber duck","toy truck","pine cone","metal bolt","plastic frog"]);return {u:1,q:`A ${ob} is pushed under the water in a full overflow can. ${v} mL of water spills out. What is the volume of the ${ob}?`,ans:v,unit:"cm³",f:"Volume of the object = volume of water that spilled out. (1 mL = 1 cm³)",fill:`${v} mL of water spilled, so the volume is ? cm³`,o:uniq(v,[v*2,v+10,v-5]),e:`The water that spills out takes up the same space as the ${ob}: ${v} mL = ${v} cm³.`}}
+ if(t===2){const use=pick([20,30,40,50,60,80]),waste=pick([10,20,30]),dv=pick(["fan","blender","drill","washing machine","electric bike"]);return {u:3,q:`${/^[aeiou]/.test(dv)?"An":"A"} ${dv} gives out ${use} J of useful energy and wastes ${waste} J. How much energy went IN?`,ans:use+waste,unit:"J",f:"Energy in = useful energy + wasted energy",fill:`Energy in = ${use} + ${waste} = ?`,o:uniq(use+waste,[use-waste,use,waste]),e:`No energy is lost, so energy in = useful + wasted = ${use} + ${waste} = ${use+waste} J.`}}
+ const L=pick([2,3,4,5]),W=pick([2,3]),H=pick([1,2]);return {u:0,q:`A box is ${L} cm long, ${W} cm wide and ${H} cm high. What is its volume?`,ans:L*W*H,unit:"cm³",f:"Volume = length × width × height",fill:`Volume = ${L} × ${W} × ${H} = ?`,o:uniq(L*W*H,[L+W+H,L*W,L*W*H*2]),e:`Volume = length × width × height = ${L} × ${W} × ${H} = ${L*W*H} cm³.`}}
+function gymRound(){const ts=shuffle([0,1,2,3]);ts.push(Math.random()*4|0);return {k:"calc",i:0,got:0,n:5,ts,cur:gymCalc(ts[0])}}
 const PLOTS=[
  {u:0,title:"Water left in a dish on a windowsill",x:"Day",y:"Water left (mL)",step:10,max:60,pts:[[1,50],[2,40],[3,30],[4,20],[5,10]],q:{q:"What is the trend?",o:["The water goes down by 10 mL each day","The water goes up each day","The water stays the same","The water drops faster and faster"],a:0,e:"Each day it drops 10 mL: a steady decrease."}},
  {u:3,title:"How far a toy car rolls from different ramp heights",x:"Ramp height (cm)",y:"Distance (cm)",step:30,max:150,pts:[[10,30],[20,60],[30,90],[40,120]],q:{q:"What happens to the distance when the ramp height doubles?",o:["The distance doubles","The distance halves","It stays the same","It goes up by 1 cm"],a:0,e:"10 → 20 cm makes 30 → 60 cm. A higher ramp gives more GPE, so more KE at the bottom."}},
@@ -2057,14 +2102,16 @@ let GY=null;
 function openGym(){openOverlay("gym",true);card.innerHTML=`<div class="ch-head"><div><div class="ch-unit" style="--z:#e5a800"><i></i>Test Prep Academy</div><h2>Skills Gym</h2></div>${quitBtn}</div>
  <p>Practice the skills you need for longer answers. Every round is different.</p>
  <div class="gymm"><button class="big" id="g1">🧮 Calculations<br><span class="small">Density, volume, energy</span></button><button class="big" id="g2">📈 Plot it<br><span class="small">Place the points, read the trend</span></button><button class="big" id="g3">🧩 CER builder<br><span class="small">Claim, evidence, reasoning</span></button></div>`;
- bindQuit();$("#g1").onclick=()=>{GY={k:"calc",i:0,got:0,n:5,cur:gymCalc()};renderGym()};$("#g2").onclick=()=>{GY={k:"plot",p:PLOTS[Math.random()*PLOTS.length|0],ys:{},stage:0};renderGym()};$("#g3").onclick=()=>{GY={k:"cer",c:CERS[Math.random()*CERS.length|0]};renderGym()}}
+ bindQuit();$("#g1").onclick=()=>{GY=gymRound();renderGym()};$("#g2").onclick=()=>{GY={k:"plot",p:PLOTS[Math.random()*PLOTS.length|0],ys:{},stage:0};renderGym()};$("#g3").onclick=()=>{GY={k:"cer",c:CERS[Math.random()*CERS.length|0]};renderGym()}}
 function gymHead(t){return `<div class="ch-head"><div><div class="ch-unit" style="--z:#e5a800"><i></i>Skills Gym</div><h2>${t}</h2></div>${quitBtn}</div>`}
 function gymEnd(html){$("#fb").insertAdjacentHTML("beforeend",`<div class="next">${html}<button class="big alt" id="gymBack">Back to the Gym</button></div>`);$("#gymBack").onclick=openGym}
-function renderGym(){if(GY.k==="calc"){const q=GY.cur;card.innerHTML=gymHead(`Calculation ${GY.i+1} of ${GY.n}`)+`<div class="qrow"><p class="q">${esc(q.q)}</p>${spk()}</div><div class="row" style="align-items:center;gap:10px"><input id="numIn" class="nmlike" inputmode="decimal" autocomplete="off" style="max-width:180px" aria-label="Your answer"><b>${esc(q.unit)}</b><button class="big" id="chk">Check</button></div><div id="fb"></div>`;
-  bindQuit();const say=$("#say");if(say)say.onclick=()=>speak(q.q);const t0=performance.now();$("#numIn").focus({preventScroll:true});
-  $("#chk").onclick=()=>{const v=parseFloat(String($("#numIn").value).replace(",","."));if(isNaN(v)){toast("Type a number first");return}const ok=Math.abs(v-q.ans)<=q.tol;$("#chk").disabled=true;$("#numIn").disabled=true;recordAns({id:qid("gym"+q.q),u:q.u,ok,ms:performance.now()-t0,prep:true});if(ok){GY.got++;award(5)}ok?sfx.good():sfx.bad();
-   $("#fb").innerHTML=fbHTML(ok,ok?`Correct! ${COIN} +5`:"Not quite.",(ok?"":`The answer is ${q.ans} ${q.unit}. `)+q.e);
-   if(GY.i<GY.n-1)gymEnd(`<button class="big" id="gNx">Next</button>`),$("#gNx").onclick=()=>{GY.i++;GY.cur=gymCalc();renderGym()};else gymEnd(`<p style="margin:0 12px 0 0"><b>${GY.got}/${GY.n} correct</b></p><button class="big" id="gNx">5 more</button>`),$("#gNx").onclick=()=>{GY={k:"calc",i:0,got:0,n:5,cur:gymCalc()};renderGym()};persist()};return}
+function renderGym(){if(GY.k==="calc"){const q=GY.cur,easy=GY.i<2||GY.help;card.innerHTML=gymHead(`Calculation ${GY.i+1} of ${GY.n}`)+`<div class="qrow"><p class="q">${esc(q.q)}</p>${spk()}</div>
+  <div class="fbox"><b>📐 ${esc(q.f)}</b>${easy?`<br><span>${esc(q.fill)}</span>`:""}</div>${easy?"":`<div class="row"><button class="big alt" id="help">💡 Show me how</button></div>`}
+  <div data-norec="1">${optsHTML(q.o.map(x=>x+" "+q.unit))}</div><div id="fb"></div>`;
+  bindQuit();const say=$("#say");if(say)say.onclick=()=>speak(q.q+" "+q.f);const t0=performance.now();const hb=$("#help");if(hb)hb.onclick=()=>{GY.help=true;renderGym()};
+  card.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,a=q.o.indexOf(q.ans),ok=k===a,pay=GY.help?3:5;markOpts(card,"k",k,a);recordAns({id:qid("gym"+q.q),u:q.u,ok,ms:performance.now()-t0,prep:true});if(ok){GY.got++;award(pay)}ok?sfx.good():sfx.bad();
+   $("#fb").innerHTML=fbHTML(ok,ok?`Correct! ${COIN} +${pay}`:"Not quite.",(ok?"":`The answer is ${q.ans} ${q.unit}. `)+q.e);
+   if(GY.i<GY.n-1)gymEnd(`<button class="big" id="gNx">Next</button>`),$("#gNx").onclick=()=>{GY.i++;GY.help=false;GY.cur=gymCalc(GY.ts[GY.i]);renderGym()};else gymEnd(`<p style="margin:0 12px 0 0"><b>${GY.got}/${GY.n} correct</b></p><button class="big" id="gNx">5 more</button>`),$("#gNx").onclick=()=>{GY=gymRound();renderGym()};persist()});return}
  if(GY.k==="cer"){renderCER(GY.c,card,gymHead("CER builder"),got=>{award(got*5);persist();gymEnd(`<button class="big" id="gNx">Try another</button>`);$("#gNx").onclick=()=>{let c;do{c=CERS[Math.random()*CERS.length|0]}while(c===GY.c&&CERS.length>1);GY={k:"cer",c};renderGym()}},true);return}
  const p=GY.p,W=340,H=230,ox=50,oy=20,gw=270,gh=170,nx=p.pts.length,X=i=>ox+(i+.5)*gw/nx,Y=v=>oy+gh-v/p.max*gh,rows=p.max/p.step;
  let svg=`<svg viewBox="0 0 ${W} ${H+30}" width="100%" style="max-width:520px;touch-action:manipulation" role="img" aria-label="Graph grid"><rect x="${ox}" y="${oy}" width="${gw}" height="${gh}" fill="#fff" stroke="#1d2b3a" stroke-width="2"/>`;
@@ -2119,6 +2166,112 @@ function studyCard(z,L,items){openOverlay("challenge");let left=30;const day=sgD
  <div class="row"><button class="big" id="again" disabled>Try again in <span id="cd">30</span> s</button>${canSkip?'<button class="big alt" id="skip">Skip the wait (once a day)</button>':""}<button class="big alt" id="back">Back to the island</button></div>`;
  bindQuit();$("#back").onclick=closeOverlay;let tm=null;const go=()=>{clearInterval(tm);FAILS[z.id+L]=0;startChallenge(z,L)};MISSED[z.id+L]=items;$("#again").onclick=go;const sk=$("#skip");if(sk)sk.onclick=()=>{save.skipDay=day;persist();go()};
  tm=setInterval(()=>{if(state!=="challenge"||!$("#cd")){clearInterval(tm);return}left--;$("#cd").textContent=left;if(left<=0){clearInterval(tm);const a=$("#again");a.disabled=false;a.textContent="Try again"}},1000)}
+
+/* ================= Weight & Mass Lab and Investigation Yard ================= */
+const PLAN=[["Earth",10,1,0x3f8fd8],["Moon",1.6,.35,0xc9ccd3],["Mars",3.7,.55,0xd2603a],["Jupiter",25,1.6,0xd9a066]];
+const WMO=[["🍉","watermelon",4],["🎒","school bag",5],["🧳","suitcase",20],["🧑","student",40],["🐕","dog",15]];
+let wmSel={o:1,p:0,seen:{}};
+function zoneDone(k,bonus){save.zx=save.zx||{};if(save.zx[k])return 0;save.zx[k]=true;award(bonus);return bonus}
+function quizRun(o){/* o: {title,unit,color,qs:[{q,o,a,e}],u,key,back} */let i=0,got=0;const qs=shuffle(o.qs.slice()).slice(0,o.n||4).map(q=>{const ord=shuffle(q.o.map((_,k)=>k));return {q:q.q,o:ord.map(k=>q.o[k]),a:ord.indexOf(q.a),e:q.e}});
+ const show=()=>{const r=qs[i];if(!r){const b=got>=qs.length-1?zoneDone(o.key,30):0;award(got*5);persist();sfx.win();
+   card.innerHTML=`<div class="result"><div class="ch-unit" style="--z:${o.color};justify-content:center"><i></i>${esc(o.unit)}</div><h2>${esc(o.title)}</h2><div class="score">${got}/${qs.length}</div><p><b>${COIN} +${got*5+b} coins</b>${b?" (first-time bonus +30)":""}</p><div class="row"><button class="big" id="again">Play again</button><button class="big alt" id="back">Back to the island</button></div></div>`;
+   $("#again").onclick=()=>quizRun(o);$("#back").onclick=closeOverlay;hud();return}
+  card.innerHTML=`<div class="ch-head"><div><div class="ch-unit" style="--z:${o.color}"><i></i>${esc(o.unit)}</div><h2>${esc(o.title)} · ${i+1} of ${qs.length}</h2></div>${quitBtn}</div><div data-norec="1"><div class="qrow"><p class="q">${esc(r.q)}</p>${spk()}</div>${optsHTML(r.o)}</div><div id="fb"></div>`;
+  bindQuit();const say=$("#say");if(say)say.onclick=()=>speak(r.q+". "+r.o.map((t,k)=>"ABCD"[k]+": "+t).join(". "));
+  card.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const t0=+(b.closest(".opts").dataset.t0||0),ms=t0?performance.now()-t0:0,k=+b.dataset.k,ok=k===r.a;markOpts(card,"k",k,r.a);recordAns({id:qid(r.q),u:o.u,ok,ms,fast:noteSpeed(ms)});if(ok)got++;ok?sfx.good():sfx.bad();
+   $("#fb").innerHTML=fbHTML(ok,ok?"Correct!":"Not quite.",(ok?"":`The answer is: ${r.o[r.a]}. `)+r.e)+`<div class="next"><button class="big" id="nx">Next</button></div>`;$("#nx").onclick=()=>{i++;show()};$("#nx").scrollIntoView({block:"nearest"})})};show()}
+function sortRun(o){/* o: {title,unit,color,bins,items:[[text,bin]],u,key,intro} */const s={left:shuffle(o.items.slice()),placed:o.bins.map(()=>[]),miss:0,sel:-1,t0:performance.now()};
+ const draw=()=>{card.innerHTML=`<div class="ch-head"><div><div class="ch-unit" style="--z:${o.color}"><i></i>${esc(o.unit)}</div><h2>${esc(o.title)}</h2></div>${quitBtn}</div>${o.intro?`<p class="q">${esc(o.intro)}</p>`:""}<p class="hint">Tap a card. Then tap the box it belongs in.</p>
+  <div class="pool">${s.left.map((x,i)=>`<button class="chip${i===s.sel?" sel":""}" data-i="${i}">${esc(x[0])}</button>`).join("")}</div>
+  <div class="bins" style="--n:${o.bins.length}">${o.bins.map((b,k)=>`<button class="bin" data-b="${k}"><span class="bt">${esc(b)}</span><span class="bl">${s.placed[k].map(t=>`<span class="placed">${esc(t)}</span>`).join("")}</span></button>`).join("")}</div><div id="fb"></div>`;bindQuit();
+  card.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{s.sel=+c.dataset.i===s.sel?-1:+c.dataset.i;draw()});
+  card.querySelectorAll(".bin").forEach(bn=>bn.onclick=()=>{if(!s.left.length)return;if(s.sel<0){toast("Tap a card first");return}const k=+bn.dataset.b,x=s.left[s.sel];
+   if(x[1]===k){s.placed[k].push(x[0]);s.left.splice(s.sel,1);s.sel=-1;sfx.good();draw();if(!s.left.length)done()}else{s.miss++;sfx.bad();toast("Not that box. Think again!")}})};
+ const done=()=>{const ok=s.miss<=1;recordAns({id:qid(o.title+o.items.length),u:o.u,ok,ms:performance.now()-s.t0});const b=ok?zoneDone(o.key,30):0,pay=Math.max(5,25-s.miss*5);award(pay);persist();
+  $("#fb").innerHTML=fbHTML(ok,ok?"All sorted!":`Sorted, with ${s.miss} mistakes.`,o.after||"")+`<p><b>${COIN} +${pay+b} coins</b>${b?" (first-time bonus +30)":""}</p><div class="next"><button class="big" id="again">Another round</button><button class="big alt" id="back">Back to the island</button></div>`;$("#again").onclick=o.again||(()=>sortRun(o));$("#back").onclick=closeOverlay;hud()};draw()}
+const WMQ=[
+ {q:"A rock has a mass of 3 kg on Earth. An astronaut takes it to the Moon. What is its mass on the Moon?",o:["3 kg","0.5 kg","18 kg","0 kg"],a:0,e:"Mass is the amount of matter. Moving to the Moon does not change the matter, so the mass stays 3 kg."},
+ {q:"Why does a backpack weigh less on Mars than on Earth?",o:["Mars pulls on it with weaker gravity","The backpack has less matter on Mars","Mars has no air","The backpack gets colder"],a:0,e:"Weight is the pull of gravity. Mars has weaker gravity, so the weight is smaller. The mass is the same."},
+ {q:"On Earth, weight (N) = mass (kg) × 10. What is the weight of a 6 kg box on Earth?",o:["60 N","6 N","16 N","0.6 N"],a:0,e:"Weight = 6 kg × 10 N/kg = 60 N."},
+ {q:"Which unit is used for WEIGHT?",o:["newton (N)","kilogram (kg)","gram (g)","milliliter (mL)"],a:0,e:"Weight is a force, so it is measured in newtons (N)."},
+ {q:"The same bag hangs on a spring scale on Earth and then on Jupiter. On Jupiter the spring stretches further. Why?",o:["Jupiter's gravity pulls the bag harder","The bag has more matter on Jupiter","The spring is weaker on Jupiter","Jupiter is hotter"],a:0,e:"A spring scale measures weight. Stronger gravity means a bigger pull, so the spring stretches more. The mass does not change."},
+ {q:"A cat has a weight of 40 N on Earth. What is its mass? (weight = mass × 10)",o:["4 kg","40 kg","400 kg","0.4 kg"],a:0,e:"Mass = weight ÷ 10 = 40 ÷ 10 = 4 kg."},
+ {q:"Where would a 20 kg suitcase have the BIGGEST weight?",o:["Jupiter","Earth","Mars","The Moon"],a:0,e:"Jupiter has the strongest gravity of these places, so the pull on the suitcase is biggest there."},
+ {q:"An astronaut can jump much higher on the Moon. Why?",o:["The Moon's gravity pulls on her less","Her mass is smaller on the Moon","The Moon has more air","Her muscles grow on the Moon"],a:0,e:"Her mass is the same, but weaker gravity means a smaller weight, so she can jump higher."},
+ {q:"Which sentence is TRUE?",o:["Mass stays the same everywhere, but weight can change","Weight stays the same everywhere, but mass can change","Mass and weight are the same thing","Mass is measured in newtons"],a:0,e:"Mass is the amount of matter. Weight is the pull of gravity on that matter."},
+ {q:"In space, far from any planet, an apple floats. What is true?",o:["It still has mass, but almost no weight","It has no mass and no weight","It has weight but no mass","It has more mass than on Earth"],a:0,e:"With almost no gravity, the weight is almost zero. The apple still has the same amount of matter, so its mass does not change."}];
+const WMSORT=[["Measured in kilograms (kg)",0],["Measured in newtons (N)",1],["Found with a pan balance",0],["Found with a spring scale",1],["Stays the same on the Moon",0],["Gets smaller on the Moon",1],["The amount of matter in an object",0],["The pull of gravity on an object",1],["Can be measured in grams (g)",0],["It is a force",1]];
+function springSVG(w){const L=Math.min(150,22+w*.13),coils=10,zz=[];for(let i=0;i<=coils;i++)zz.push(`${i%2?70:90},${40+i*L/coils}`);
+ return `<svg viewBox="0 0 160 260" width="150" role="img" aria-label="Spring scale"><rect x="60" y="8" width="40" height="22" rx="4" fill="#dfe6ee" stroke="#1d2b3a" stroke-width="2"/><polyline points="80,30 ${zz.join(" ")} 80,${44+L}" fill="none" stroke="#1d2b3a" stroke-width="3"/><rect x="52" y="${46+L}" width="56" height="40" rx="8" fill="#ffc93c" stroke="#1d2b3a" stroke-width="2"/><text x="80" y="${72+L}" font-size="15" font-weight="700" text-anchor="middle">${w} N</text></svg>`}
+function balanceSVG(m){return `<svg viewBox="0 0 200 150" width="170" role="img" aria-label="Pan balance"><path d="M100 30v90M60 128h80" stroke="#1d2b3a" stroke-width="5"/><path d="M30 40h140" stroke="#1d2b3a" stroke-width="4"/><path d="M20 70h40l-6 10h-28zM140 70h40l-6 10h-28z" fill="#2f8fd0" stroke="#1d2b3a" stroke-width="2"/><path d="M40 40v30M160 40v30" stroke="#1d2b3a" stroke-width="2"/><text x="100" y="22" font-size="15" font-weight="700" text-anchor="middle">${m} kg</text></svg>`}
+function openScales(){openOverlay("zone",true);const o=WMO[wmSel.o],p=PLAN[wmSel.p],w=Math.round(o[2]*p[1]*10)/10;wmSel.seen[wmSel.o+"-"+wmSel.p]=1;const n=Object.keys(wmSel.seen).length;
+ card.innerHTML=`<div class="ch-head"><div><div class="ch-unit" style="--z:#3f8fd8"><i></i>Unit 0 · Weight & Mass Lab</div><h2>Planet Scales</h2></div>${quitBtn}</div>
+ <p>Pick an object and a place. Watch the <b>mass</b> on the balance and the <b>weight</b> on the spring scale.</p>
+ <p class="small"><b>Object:</b></p><div class="pool">${WMO.map((x,i)=>`<button class="chip${i===wmSel.o?" sel":""}" data-o="${i}">${x[0]} ${esc(x[1])} (${x[2]} kg)</button>`).join("")}</div>
+ <p class="small"><b>Place:</b></p><div class="pool">${PLAN.map((x,i)=>`<button class="chip${i===wmSel.p?" sel":""}" data-p="${i}">${esc(x[0])} · ${x[1]} N/kg</button>`).join("")}</div>
+ <div class="wmrow"><div class="wmbox">${balanceSVG(o[2])}<p><b>Mass: ${o[2]} kg</b><br><span class="small">Same everywhere</span></p></div><div class="wmbox">${springSVG(w)}<p><b>Weight: ${w} N</b><br><span class="small">${o[2]} kg × ${p[1]} N/kg</span></p></div></div>
+ <div class="row"><button class="big" id="wmq" ${n<3?"disabled":""}>${n<3?`Try ${3-n} more combination${3-n===1?"":"s"} to unlock the quiz`:"Quiz me (4 questions)"}</button><button class="big alt" id="back">Back to the island</button></div>`;
+ bindQuit();card.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{wmSel.o=+b.dataset.o;sfx.pop();openScales()});card.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{wmSel.p=+b.dataset.p;sfx.pop();openScales()});
+ $("#back").onclick=closeOverlay;$("#wmq").onclick=()=>quizRun({title:"Weight & Mass quiz",unit:"Unit 0 · Weight & Mass Lab",color:"#3f8fd8",qs:WMQ,u:0,key:"wmquiz"})}
+function openWMSort(){openOverlay("zone",true);sortRun({title:"Mass or weight?",unit:"Unit 0 · Weight & Mass Lab",color:"#3f8fd8",bins:["Mass","Weight"],items:shuffle(WMSORT.slice()).slice(0,8),u:0,key:"wmsort",after:"Mass = amount of matter (kg). Weight = pull of gravity (N).",again:openWMSort})}
+/* --- Investigation Yard --- */
+const INV=[
+ {t:"Does the size of a parachute change how long it takes to fall?",i:[["Size of the parachute",0],["Time to reach the floor",1],["Height it is dropped from",2],["Mass of the toy hanging below",2],["Type of plastic used",2]]},
+ {t:"Does the length of the string change how many times a pendulum swings in 20 seconds?",i:[["Length of the string",0],["Number of swings in 20 seconds",1],["Mass of the weight on the string",2],["How far it is pulled back at the start",2],["The stopwatch used",2]]},
+ {t:"Which brand of paper towel soaks up the most water?",i:[["Brand of paper towel",0],["Volume of water soaked up (mL)",1],["Size of each towel sheet",2],["Time the towel is held in the water",2],["Amount of water in the dish",2]]},
+ {t:"Does the amount of light change how tall a bean plant grows?",i:[["Hours of light each day",0],["Height of the plant after 2 weeks",1],["Amount of water given",2],["Type of soil",2],["Size of the pot",2]]},
+ {t:"Does the angle of a paper airplane's wings change how far it flies?",i:[["Angle of the wings",0],["Distance flown (m)",1],["Type of paper",2],["Person who throws it",2],["Place where it is thrown",2]]}];
+let invI=0;
+function openVars(){openOverlay("zone",true);const v=INV[invI++%INV.length];sortRun({title:"Variable Sorter",unit:"Unit 0 · Investigation Yard",color:"#18a999",intro:"Investigation: "+v.t,bins:["Independent (I change it)","Dependent (I measure it)","Controlled (I keep it the same)"],items:v.i,u:0,key:"iyvars",after:"Change ONE thing (independent). Measure ONE thing (dependent). Keep everything else the same (controlled).",again:openVars})}
+const SMSTEPS=["Ask a question","Do research","Write a hypothesis","Test it with an experiment","Record and analyze the data","Draw a conclusion","Share your results"];
+function openMethod(){openOverlay("zone",true);const s={left:shuffle(SMSTEPS.map((t,i)=>i)),done:[],miss:0,t0:performance.now()};
+ const draw=()=>{card.innerHTML=`<div class="ch-head"><div><div class="ch-unit" style="--z:#18a999"><i></i>Unit 0 · Investigation Yard</div><h2>Method Builder</h2></div>${quitBtn}</div><p>Tap the steps of the scientific method <b>in order</b>.</p>
+  <ol class="mstep">${s.done.map(i=>`<li>${esc(SMSTEPS[i])}</li>`).join("")}</ol><div class="pool">${s.left.map(i=>`<button class="chip" data-i="${i}">${esc(SMSTEPS[i])}</button>`).join("")}</div><div id="fb"></div>`;bindQuit();
+  card.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===s.done.length){s.done.push(i);s.left.splice(s.left.indexOf(i),1);sfx.good();draw();if(!s.left.length)fin()}else{s.miss++;sfx.bad();toast("Not yet. Which step comes next?")}})};
+ const fin=()=>{const ok=s.miss<=1;recordAns({id:qid("method steps"),u:0,ok,ms:performance.now()-s.t0});const b=ok?zoneDone("iymethod",30):0,pay=Math.max(5,25-s.miss*5);award(pay);persist();
+  $("#fb").innerHTML=fbHTML(ok,ok?"Perfect order!":`Done, with ${s.miss} mistakes.`,"Scientists often repeat steps: if the data do not support the hypothesis, they ask a new question or test again.")+`<p><b>${COIN} +${pay+b} coins</b>${b?" (first-time bonus +30)":""}</p><div class="next"><button class="big" id="again">Try again</button><button class="big alt" id="back">Back to the island</button></div>`;$("#again").onclick=openMethod;$("#back").onclick=closeOverlay;hud()};draw()}
+const FAIRQ=[
+ {q:"Kiri tests two parachutes. She drops the big one from 2 m and the small one from 1 m. What is wrong?",o:["The drop height changed too","She used two parachutes","She timed the fall","She used a stopwatch"],a:0,e:"Only the parachute size should change. The drop height must stay the same."},
+ {q:"Tomas tests paper towels. He tests each brand only once. How can he make his results more reliable?",o:["Repeat each test 3 times and find the average","Use a different color of towel","Test only one brand","Write the results in pencil"],a:0,e:"Repeating trials and taking the average makes results more reliable."},
+ {q:"Which is the best hypothesis for the pendulum investigation?",o:["If the string is longer, then the pendulum will swing fewer times in 20 seconds","Pendulums are fun","The pendulum is made of string","I will use a stopwatch"],a:0,e:"A hypothesis is a testable prediction that links the independent variable to the dependent variable."},
+ {q:"Sana grows two bean plants. One gets 8 hours of light and more water. The other gets 4 hours of light and less water. Why is this NOT a fair test?",o:["Two variables were changed","She used bean plants","She measured the height","She used 8 hours of light"],a:0,e:"In a fair test, only one variable changes. Water must stay the same."},
+ {q:"In the paper airplane test, what is the DEPENDENT variable?",o:["The distance the plane flies","The angle of the wings","The type of paper","The person who throws it"],a:0,e:"The dependent variable is what you measure: the distance flown."},
+ {q:"Why do scientists keep the controlled variables the same?",o:["So only the independent variable can cause the change","So the test takes less time","So the results are bigger","So they need less equipment"],a:0,e:"If other things stay the same, any change in the results must come from the one thing you changed."},
+ {q:"A student says, \"My results did not match my hypothesis, so my experiment failed.\" What is the best reply?",o:["Results that do not match still teach us something","You must change the data","Never write a hypothesis","Only do experiments that work"],a:0,e:"A hypothesis can be supported or not supported. Both results add to what we know."},
+ {q:"Which observation is QUANTITATIVE?",o:["The parachute fell in 2.4 seconds","The parachute is red","The parachute fell slowly","The parachute looks big"],a:0,e:"Quantitative observations use numbers and units."}];
+function openFair(){openOverlay("zone",true);quizRun({title:"Fair Test Check",unit:"Unit 0 · Investigation Yard",color:"#18a999",qs:FAIRQ,u:0,key:"iyfair"})}
+/* --- gravity pads in the Weight & Mass Lab --- */
+let planetNow=-1;
+function planetAt(){if(inLab)return -1;for(let i=0;i<PLAN.length;i++){const d=WMP[i];if(Math.hypot(P.pos.x-d[0],P.pos.z-d[1])<3.4)return i}return -1}
+function planetTick(){const k=planetAt();if(k!==planetNow){planetNow=k;const el=$("#gchip");if(k<0){el.hidden=true}else{const p=PLAN[k];el.hidden=false;el.innerHTML=`🪐 <b>${p[0]}</b>: ${p[1]} N/kg · a 40 kg student weighs ${Math.round(40*p[1])} N here. Mass stays 40 kg. Try jumping!`;if(k)sfx.pop()}}return k<0?1:PLAN[k][2]}
+/* ================= Revision thought bubbles ================= */
+const THINK=["Have I read my class notes today?","My review pack has great practice!","I can check key words in my Elevate Science textbook.","10 minutes with my notes before bed!","One more page of my review pack tonight.","The diagrams in my textbook help me remember.","I'll test myself with my notes, then check my answers.","My textbook's lesson summaries are a quick review!"];
+let thinkNext=Date.now()+40000,thinkEl=null,thinkUntil=0,thinkDX=0,thinkLast=-1;
+function thinkTick(){const gc=$("#gchip");if(gc){const h=state!=="play"||planetNow<0;if(gc.hidden!==h)gc.hidden=h}if(state!=="play"||!avatar||ride||coast){if(thinkEl&&Date.now()>thinkUntil){thinkEl.remove();thinkEl=null}return}
+ const now=Date.now();if(!thinkEl&&now>thinkNext){let k;do{k=Math.random()*THINK.length|0}while(k===thinkLast&&THINK.length>1);thinkLast=k;thinkEl=document.createElement("div");thinkEl.className="think";thinkEl.setAttribute("role","status");thinkEl.innerHTML=`<span>💭 ${esc(THINK[k])}</span><i></i><i></i>`;document.body.appendChild(thinkEl);thinkDX=(Math.random()<.5?-1:1)*(50+Math.random()*60);thinkUntil=now+7000;thinkNext=now+60000+Math.random()*60000}
+ if(thinkEl){if(now>thinkUntil){thinkEl.remove();thinkEl=null;return}const v=new THREE.Vector3(P.pos.x,P.pos.y+4.4,P.pos.z).project(camera),x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight;
+  thinkEl.style.left=Math.max(8,Math.min(innerWidth-thinkEl.offsetWidth-8,x+thinkDX-thinkEl.offsetWidth/2))+"px";thinkEl.style.top=Math.max(130,Math.min(innerHeight-200,y-thinkEl.offsetHeight-55))+"px";thinkEl.classList.toggle("r",thinkDX<0)}}
+/* ================= Vehicles ================= */
+const VEH={skate:{spd:1.2,lift:.38,sit:0},scooter:{spd:1.3,lift:.42,sit:0,arms:1},bike:{spd:1.4,lift:.75,sit:1},kart:{spd:1.55,lift:.2,sit:1},moto:{spd:1.7,lift:.7,sit:1},car:{spd:1.8,lift:.25,sit:1},sports:{spd:1.95,lift:.15,sit:1},supercar:{spd:2.1,lift:.12,sit:1}};
+let veh=null;
+function makeVehicle(id){const g=new THREE.Group(),wh=[],blk=M(0x1d2b3a),grey=M(0x9aa5b1);const wheel=(x,y,z,r,w)=>{const p=new THREE.Group();p.position.set(x,y,z);g.add(p);const m=mesh(new THREE.CylinderGeometry(r,r,w,12),blk,0,0,0,p);m.rotation.z=Math.PI/2;mesh(B(w+.02,r*.5,r*.5),grey,0,0,0,p);wh.push({p,r});return p};
+ if(id==="skate"){mesh(B(.95,.12,2.3),M(0xff6b4a),0,.26,0,g);[-.75,.75].forEach(z=>{wheel(-.35,.11,z,.11,.14);wheel(.35,.11,z,.11,.14)})}
+ else if(id==="scooter"){mesh(B(.7,.12,1.9),M(0x18a999),0,.3,0,g);mesh(B(.12,2.1,.12),grey,0,1.35,.85,g);mesh(B(1.1,.12,.12),blk,0,2.35,.85,g);wheel(0,.16,-.8,.16,.12);wheel(0,.16,.9,.16,.12)}
+ else if(id==="bike"){wheel(0,.5,-.95,.5,.08);wheel(0,.5,.95,.5,.08);const f=M(0x2f8fd0);mesh(B(.1,.1,1.9),f,0,.95,0,g);mesh(B(.1,.8,.1),f,0,.6,-.2,g);mesh(B(.1,.9,.1),f,0,.95,.8,g);mesh(B(.9,.1,.1),blk,0,1.45,.8,g);mesh(B(.4,.12,.6),blk,0,1.02,-.35,g)}
+ else if(id==="kart"){mesh(B(1.7,.4,2.6),M(0x22c55e),0,.42,0,g);mesh(B(1.2,.5,.6),M(0x15803d),0,.75,-.9,g);mesh(B(.6,.08,.08),blk,0,1.1,.75,g);mesh(B(.08,.5,.08),blk,0,.85,.75,g);[[-.95,-.9],[.95,-.9],[-.95,.95],[.95,.95]].forEach(([x,z])=>wheel(x,.32,z,.32,.3))}
+ else if(id==="moto"){wheel(0,.48,-1.05,.48,.22);wheel(0,.48,1.1,.48,.22);mesh(B(.6,.55,1.6),M(0xe5484d),0,.95,.1,g);mesh(B(.5,.2,.8),blk,0,1.3,-.35,g);mesh(B(1.1,.1,.1),grey,0,1.55,.85,g);mesh(B(.1,.7,.1),grey,0,1.2,.85,g)}
+ else{const col={car:0x2f8fd0,sports:0xe5484d,supercar:0xffc93c}[id],low=id==="car"?0:id==="sports"?.15:.25,body=M(col);
+  mesh(B(2.3,.75-low,4),body,0,.75-low/2,0,g);mesh(B(2.3,.5,1.2),body,0,1.3-low,1.3,g);mesh(B(2.3,.5,.9),body,0,1.3-low,-1.55,g);mesh(B(.15,.5,1.9),body,-1.08,1.3-low,-.1,g);mesh(B(.15,.5,1.9),body,1.08,1.3-low,-.1,g);
+  mesh(B(2.1,.5,.08),M(0xbfe8ff,{transparent:true,opacity:.6}),0,1.75-low,.72,g);mesh(B(.5,.18,.3),M(0xfff4c2,{emissive:0x886600}),-.75,.8-low,2.02,g);mesh(B(.5,.18,.3),M(0xfff4c2,{emissive:0x886600}),.75,.8-low,2.02,g);
+  if(id!=="car"){mesh(B(2.3,.1,.6),blk,0,1.85-low,-1.85,g);mesh(B(.12,.4,.12),blk,-.8,1.6-low,-1.85,g);mesh(B(.12,.4,.12),blk,.8,1.6-low,-1.85,g)}
+  if(id==="supercar"){const glow=mesh(B(2.1,.05,3.6),new THREE.MeshBasicMaterial({color:0x7b6cf6,transparent:true,opacity:.7}),0,.1,0,g,false);g.userData.glow=glow}
+  [[-1.15,-1.3],[1.15,-1.3],[-1.15,1.3],[1.15,1.3]].forEach(([x,z])=>wheel(x,.42,z,.42,.35))}
+ g.userData.wh=wh;return g}
+function vehOn(){return !!(veh&&!inLab&&!ride&&!coast)}
+function vehTick(dt){if(!veh)return;veh.visible=vehOn();if(!veh.visible)return;veh.position.copy(P.pos);veh.rotation.y=P.head;avatar.position.y+=VEH[save.equip.ride].lift;
+ const sp=P.moving?10*VEH[save.equip.ride].spd:0;veh.userData.wh.forEach(w=>{w.p.rotation.x+=sp*dt/w.r});if(veh.userData.glow)veh.userData.glow.material.opacity=.45+Math.sin(T*6)*.25}
+
+document.body.insertAdjacentHTML("beforeend",'<div id="gchip" class="gchip" hidden></div>');
 
 /* ================= Mini games ================= */
 let MG=null;
@@ -2228,7 +2381,8 @@ function makePet(){const id=save.equip.pet;if(!id)return null;if(id.startsWith("
  g.position.copy(P.pos);g.userData.id=id;return g}
 function setAvatar(){if(avatar)scene.remove(avatar);avatar=makeAvatar();avatar.position.copy(P.pos);avatar.rotation.y=P.head;scene.add(avatar);
  if(nameTag)scene.remove(nameTag);nameTag=textSprite(save.name||"Player",null,null,3);scene.add(nameTag);
- if(pet)scene.remove(pet);pet=makePet()}
+ if(pet)scene.remove(pet);pet=makePet();
+ if(veh)scene.remove(veh);veh=save.equip.ride&&VEH[save.equip.ride]?makeVehicle(save.equip.ride):null;if(veh)scene.add(veh)}
 const sparks=[];{const sg=new THREE.OctahedronGeometry(.16);for(let i=0;i<28;i++){const m=mesh(sg,new THREE.MeshBasicMaterial({color:[0xffc93c,0xef5da8,0x7fc8f8,0xffffff][i%4]}),0,-5,0,scene,false);m.visible=false;sparks.push({m,life:0})}}
 let sparkT=0,sparkI=0;
 
@@ -2289,7 +2443,7 @@ function drawMap(){if(inLab)return drawLabMap();const W=248,s=W/2/(R+7);mx.clear
  mx.fillStyle="#f2d38b";mx.beginPath();mx.arc(0,0,(R+6)*s,0,7);mx.fill();mx.fillStyle="#6cc24a";mx.beginPath();mx.arc(0,0,R*s,0,7);mx.fill();
  mx.strokeStyle="#f2d38b";mx.lineWidth=3*s*2;mx.beginPath();mx.arc(0,0,30*s,0,7);mx.stroke();mx.fillStyle="#f2d38b";mx.fillRect(-2*s,-42*s,4*s,84*s);mx.fillRect(-42*s,-2*s,84*s,4*s);
  mx.fillStyle="#3aa0d8";mx.beginPath();mx.arc(56*s,46*s,10*s,0,7);mx.fill();mx.beginPath();mx.arc(PX*s,PZ*s,13*s,0,7);mx.fill();mx.fillStyle="#2a7a3a";mx.beginPath();mx.arc(FOX*s,FOZ*s,26*s,0,7);mx.fill();mx.strokeStyle="#c08a52";mx.lineWidth=2;mx.strokeRect((FX-17)*s,(FZ-13)*s,34*s,26*s);mx.strokeStyle="#f2d38b";mx.lineWidth=3*s*2;mx.beginPath();mx.arc(0,0,150*s,0,7);mx.stroke();mx.fillStyle="#7b6cf6";mx.fillRect((AX-12)*s,(AZ+3)*s,24*s,10*s);
- mx.fillStyle="#2f8fd0";mx.fillRect((AKX-5)*s,(AKZ-7)*s,10*s,14*s);mx.fillStyle="#cfe9ff";PZB.forEach(b=>mx.fillRect((PZX+b[0]-3.5)*s,(PZZ-3.5)*s,7*s,7*s));mx.strokeStyle="#e5484d";mx.lineWidth=2.5;mx.beginPath();for(let d=0;d<=CL;d+=2){const [x,z]=cXZ(d);d?mx.lineTo(x*s,z*s):mx.moveTo(x*s,z*s)}mx.closePath();mx.stroke();
+ mx.fillStyle="#2f8fd0";mx.fillRect((AKX-5)*s,(AKZ-7)*s,10*s,14*s);mx.fillStyle="#3f8fd8";mx.beginPath();mx.arc(WMX*s,WMZ*s,9*s,0,6.29);mx.fill();mx.fillStyle="#18a999";mx.beginPath();mx.arc(IYX*s,IYZ*s,9*s,0,6.29);mx.fill();mx.fillStyle="#cfe9ff";PZB.forEach(b=>mx.fillRect((PZX+b[0]-3.5)*s,(PZZ-3.5)*s,7*s,7*s));mx.strokeStyle="#e5484d";mx.lineWidth=2.5;mx.beginPath();for(let d=0;d<=CL;d+=2){const [x,z]=cXZ(d);d?mx.lineTo(x*s,z*s):mx.moveTo(x*s,z*s)}mx.closePath();mx.stroke();
  mx.fillStyle="#ffc93c";coins.forEach(c=>{if(c.m.visible){mx.beginPath();mx.arc(c.x*s,c.z*s,2.5,0,7);mx.fill()}});
  mx.fillStyle="#fff";mx.strokeStyle="#1d2b3a";mx.lineWidth=2.5;mx.fillRect((GX-13)*s,(GZ-2)*s,26*s,4*s);mx.strokeRect((GX-13)*s,(GZ-2)*s,26*s,4*s);
  STEPS.forEach(st=>{mx.fillStyle="#"+st[5].toString(16).padStart(6,"0");mx.fillRect((st[0]-2)*s,(st[1]-2)*s,4*s,4*s)});
@@ -2298,7 +2452,7 @@ function drawMap(){if(inLab)return drawLabMap();const W=248,s=W/2/(R+7);mx.clear
  mx.restore();mx.save();mx.translate(W/2+P.pos.x*s,W/2+P.pos.z*s);mx.rotate(Math.PI-P.head);mx.fillStyle="#fff";mx.strokeStyle="#1d2b3a";mx.lineWidth=3;mx.beginPath();mx.moveTo(0,-13);mx.lineTo(9,9);mx.lineTo(0,4);mx.lineTo(-9,9);mx.closePath();mx.fill();mx.stroke();mx.restore()}
 
 /* ================= fast travel ================= */
-const PLACES=[["Start (middle of the island)",0,18],["Skills Lab · Unit 0",-36,0],["Matter Mountain · Unit 1",0,-36],["Heat Volcano · Unit 2",36,0],["Energy Park · Unit 3",0,36],["Lab Shop",-16,16],["Science Lab (glass dome)",22.3,20.3],["Graph Yard",-38,-27],["Sky Steps",25,-21],["Hall of Scientists",-72,72],["Boyle's Balloon",BLX-5,BLZ+5],["Test Prep Academy",AKX+11,AKZ],["Daily Challenge",DKX,DKZ+3],["Class Leaderboard",CBX+Math.sin(CBR)*7,CBZ+Math.cos(CBR)*7],["Particle Zone · Unit 1",PZX,PZZ+12],["Energy Coaster · Unit 3",CX-15,CZ-19],["Science Arcade",0,118],["Farm",112,45],["Duck Pond",-112,25],["Forest",-95,-100],["Meadow",100,-96]];
+const PLACES=[["Start (middle of the island)",0,18],["Skills Lab · Unit 0",-36,0],["Weight & Mass Lab · Unit 0",WMX,WMZ-10],["Investigation Yard · Unit 0",IYX,IYZ-9],["Graph Yard · Unit 0",-38,-27],["Matter Mountain · Unit 1",0,-36],["Particle Zone · Unit 1",PZX,PZZ+12],["Boyle's Balloon · Unit 1",BLX-5,BLZ+5],["Heat Volcano · Unit 2",36,0],["Energy Park · Unit 3",0,36],["Energy Coaster · Unit 3",CX-15,CZ-19],["Science Lab (glass dome)",22.3,20.3],["Test Prep Academy",AKX+11,AKZ],["Daily Challenge",DKX,DKZ+3],["Hall of Scientists",-72,72],["Science Arcade",0,118],["Class Leaderboard",CBX+Math.sin(CBR)*7,CBZ+Math.cos(CBR)*7]];
 function openLabTravel(){openOverlay("travel");const L=[["Safety station: goggles + lab coat",LB.x0+3.4,LZ+11,-Math.PI/2],...STN.map(S=>[S.name+" · "+S.unit,S.px,ZP,Math.PI]),["Lab computer",LB.x1-4,LZ+11,Math.PI/2],["EXIT: back to the island",LX,LB.z1-2.4,0]];
  card.innerHTML=`<div class="ch-head"><div><div class="ch-unit" style="--z:#2f8fd0"><i></i>Science Lab</div><h2>Go to a bench</h2></div>${quitBtn}</div><div class="levels">${L.map((p,i)=>`<button class="lvb" data-p="${i}" style="min-height:56px"><b>${esc(p[0])}</b></button>`).join("")}</div>`;
  bindQuit();card.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const p=L[+b.dataset.p];P.pos.set(p[1],0,p[2]);P.vy=0;P.head=p[3];yaw=p[3]+Math.PI;camera.position.set(p[1]+Math.sin(yaw)*5,5,p[2]+Math.cos(yaw)*5);if(pet)pet.position.copy(P.pos);closeOverlay();checkPad(true)})}
@@ -2332,6 +2486,11 @@ function padPrompts(p){const z=p.zone;switch(p.kind){
  case"station":return p.st.prompts().concat([{key:"M",label:"Other benches",fn:openLabTravel}]);
  case"sci":return p.sci.id==="boyle"?[{key:"E",label:`Talk to ${p.sci.name}`,fn:()=>openSci(p.sci)},{key:"Q",label:"Fly in his hot air balloon",fn:startRide}]:[{key:"E",label:`Talk to ${p.sci.name}`,fn:()=>openSci(p.sci)}];
  case"balloon":return [{key:"E",label:"Fly in Robert Boyle's hot air balloon",fn:startRide}];
+ case"wm_scales":return [{key:"E",label:"Open Planet Scales (mass vs weight)",fn:openScales}];
+ case"wm_sort":return [{key:"E",label:"Play Mass or Weight? (sorting)",fn:openWMSort}];
+ case"iy_vars":return [{key:"E",label:"Open the Variable Sorter",fn:openVars}];
+ case"iy_method":return [{key:"E",label:"Open the Method Builder",fn:openMethod}];
+ case"iy_fair":return [{key:"E",label:"Open Fair Test Check",fn:openFair}];
  case"daily":return [{key:"E",label:dailyInit().days[sgDate()]!==undefined?"Daily Challenge: done today ✓ (practice again)":"Start today's Daily Challenge (5 questions)",fn:startDaily}];
  case"prep_paper":return [{key:"E",label:"Start a Practice Paper (about 20 minutes)",fn:startPaper}];
  case"prep_gym":return [{key:"E",label:"Open the Skills Gym",fn:openGym}];
@@ -2426,7 +2585,7 @@ function renderShop(){const l=plevel(),cats=[...new Set(ITEMS.map(i=>i.cat)),"Pr
  <div class="bal" style="margin-top:8px"><span>${COIN} ${save.bank} coins</span><span class="lv">Lv ${l} · ${rank(l)}</span>${shopMode?"":'<span class="small">Buy new things at the Lab Shop (red pad, near the start).</span>'}</div>
  <div class="tabs">${cats.map(c=>`<button class="tab${c===shopTab?" on":""}" data-c="${c}">${c}</button>`).join("")}</div>
  <div class="items">${shopTab==="Prizes"?PRIZES.map(p=>{const h=(save.prizes||[]).includes(p.id),eq=save.equip.pet===p.id||save.equip.hold===p.id;return `<div class="item${eq?" eq":""}"><div class="ic">${prizeSVG(p,48,!h)}<div><b>${h?esc(p.name):"???"}</b><div class="small">${p.rar} ${p.type}</div></div></div><p>${h?(p.type==="creature"?"Follows you as a pet.":"You can hold it in your hand."):"Win it at the Capsule Prize Machine in the Science Arcade."}</p>${h?`<button class="big${eq?" alt":""}" data-eqp="${p.id}">${eq?"Put away":p.type==="creature"?"Make it my pet":"Hold it"}</button>`:""}</div>`}).join(""):""}${ITEMS.filter(i=>i.cat===shopTab).map(i=>{const own=has(i.id),eq=i.slot&&save.equip[i.slot]===i.id;let btn;
-  if(own)btn=i.slot?`<button class="big${eq?" alt":""}" data-eq="${i.id}">${eq?"Take off":"Wear"}</button>`:'<button class="big alt" disabled>Owned · always on</button>';
+  if(own)btn=i.slot?`<button class="big${eq?" alt":""}" data-eq="${i.id}">${i.slot==="ride"?(eq?"Get off":"Ride it"):(eq?"Take off":"Wear")}</button>`:'<button class="big alt" disabled>Owned · always on</button>';
   else if(!shopMode)btn='<button class="big" disabled>Buy it at the Lab Shop</button>';
   else if(l<i.lvl)btn=`<button class="big" disabled>Reach Level ${i.lvl}</button>`;
   else if(save.bank<i.price)btn=`<button class="big" disabled>Need ${i.price-save.bank} more coins</button>`;
@@ -2682,7 +2841,7 @@ function openHelp(){if(state!=="play")return;openOverlay("help");
  card.innerHTML=`<div class="help"><div class="ch-head"><h2>How to play</h2>${quitBtn}</div>
  <h3>Controls</h3><p style="margin:0">${CTRL}</p>
  <h3>Places on the island</h3><ul>${ZONES.map(z=>`<li><b>${esc(z.name)}</b> – ${esc(z.unit)} · ${tier(z.id)?LV[tier(z.id)-1].medal+" won":"not started"}</li>`).join("")}
- <li><b>Final Tower</b> (middle) – a CER challenge. Opens with all 4 crystals.</li><li><b>Graph Yard</b> (north-west) – build bar and line graphs with blocks.</li><li><b>Science Lab</b> (south-east, glass dome) – walk inside. Put on goggles and a lab coat, then do a real experiment at each bench (one per unit). Use the lab computer for spot-the-problem labs.</li><li><b>Mr. Ben</b> walks around the island. Walk up to him and ask him a science question.</li><li><b>Famous scientists</b> walk around the island talking about their discoveries. Talk to them to collect scientist cards. See your cards at the <b>Hall of Scientists</b> (far south-west).</li><li><b>Fast travel:</b> tap or click the round map (top right).</li><li><b>Class leaderboard:</b> the big yellow board near the start shows how classes 6.1 to 6.7 are doing. Tap the trophy button to see every player. It works when you open the game from your class link.</li><li><b>Science Arcade</b> (far south) – play Sort Rush and Memory Match, and spend coins at the Capsule Prize Machine to win squishies and creature pets.</li><li><b>Mr. Travis</b> walks around the island in his Florida Man T-shirt. Talk to him for the Quick-Fire True or False challenge.</li><li><b>Test Prep Academy</b> (west, near Mr. Travis) – a Practice Paper, a Skills Gym and a Word Bank to get ready for your test.</li><li><b>Daily Challenge</b> (next to the start) – 5 new questions every day. Keep your 🔥 streak going!</li><li><b>Class target:</b> your class earns 100 medals together to set off fireworks over the island.</li><li><b>Particle Zone</b> (north, past Matter Mountain) – see the particles in a solid, a liquid and a gas. Heat and cool the chamber to watch them change state.</li><li><b>Energy Coaster</b> (south-east) – ride it and watch GPE, KE and thermal energy change.</li><li>Explore the <b>Farm</b>, <b>Duck Pond</b>, <b>Forest</b> and <b>Meadow</b> to find animals.</li><li><b>Lab Shop</b> (south-west) – buy upgrades, hats, outfits and pets.</li><li><b>Sky Steps</b> (north-east) – jump to the bonus chest. You need Super Jump or Double Jump for the last step.</li></ul>
+ <li><b>Final Tower</b> (middle) – a CER challenge. Opens with all 4 crystals.</li><li><b>Graph Yard</b> (north-west) – build bar and line graphs with blocks.</li><li><b>Science Lab</b> (south-east, glass dome) – walk inside. Put on goggles and a lab coat, then do a real experiment at each bench (one per unit). Use the lab computer for spot-the-problem labs.</li><li><b>Mr. Ben</b> walks around the island. Walk up to him and ask him a science question.</li><li><b>Famous scientists</b> walk around the island talking about their discoveries. Talk to them to collect scientist cards. See your cards at the <b>Hall of Scientists</b> (far south-west).</li><li><b>Fast travel:</b> tap or click the round map (top right).</li><li><b>Class leaderboard:</b> the big yellow board near the start shows how classes 6.1 to 6.7 are doing. Tap the trophy button to see every player. It works when you open the game from your class link.</li><li><b>Science Arcade</b> (far south) – play Sort Rush and Memory Match, and spend coins at the Capsule Prize Machine to win squishies and creature pets.</li><li><b>Mr. Travis</b> walks around the island in his Florida Man T-shirt. Talk to him for the Quick-Fire True or False challenge.</li><li><b>Weight & Mass Lab</b> (east) – compare mass and weight on four planets. Stand on the Moon and jump!</li><li><b>Investigation Yard</b> (south-west) – sort variables, build the scientific method and check fair tests.</li><li><b>Vehicles</b> – buy a skateboard, bike, go-kart or even a super car at the Lab Shop to travel faster.</li><li><b>Test Prep Academy</b> (west, near Mr. Travis) – a Practice Paper, a Skills Gym and a Word Bank to get ready for your test.</li><li><b>Daily Challenge</b> (next to the start) – 5 new questions every day. Keep your 🔥 streak going!</li><li><b>Class target:</b> your class earns 100 medals together to set off fireworks over the island.</li><li><b>Particle Zone</b> (north, past Matter Mountain) – see the particles in a solid, a liquid and a gas. Heat and cool the chamber to watch them change state.</li><li><b>Energy Coaster</b> (south-east) – ride it and watch GPE, KE and thermal energy change.</li><li>Explore the <b>Farm</b>, <b>Duck Pond</b>, <b>Forest</b> and <b>Meadow</b> to find animals.</li><li><b>Lab Shop</b> (south-west) – buy upgrades, hats, outfits and pets.</li><li><b>Sky Steps</b> (north-east) – jump to the bonus chest. You need Super Jump or Double Jump for the last step.</li></ul>
  <h3>Coins and levels</h3><ul><li>Correct answers: Level 1 = 5 coins, Level 2 = 10, Level 3 = 15. Winning a level for the first time gives a bonus.</li><li>Gold coins on the island = ${COINVAL} each. Graphs = 30 coins. Lab reports = 40 coins.</li><li>Your player level goes up each time you win a new zone level. Some shop items need a higher level.</li><li>Tap the speaker button to hear a question read aloud.</li><li>Your progress is saved on this device.</li></ul>
  <h3>Start again</h3><p class="small" style="margin:0 0 8px">This deletes all progress, coins and items on this device.</p><button class="big alt" id="reset">Reset my progress</button></div>`;
  bindQuit();
@@ -2708,18 +2867,19 @@ const tgt=new THREE.Vector3(),want=new THREE.Vector3(),lookTo=new THREE.Vector3(
 function step(dt){
  const fwd=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)+jy,side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+jx;
  let dx=-Math.sin(yaw)*fwd+Math.cos(yaw)*side,dz=-Math.cos(yaw)*fwd-Math.sin(yaw)*side;const m=Math.hypot(dx,dz);P.moving=m>.08?1:0;
- if(P.moving){if(m>1){dx/=m;dz/=m}const sp=has("boots")?13.5:10;P.pos.x+=dx*sp*dt;P.pos.z+=dz*sp*dt;
+ if(P.moving){if(m>1){dx/=m;dz/=m}const sp=vehOn()?10*VEH[save.equip.ride].spd:has("boots")?13.5:10;P.pos.x+=dx*sp*dt;P.pos.z+=dz*sp*dt;
   const th=Math.atan2(dx,dz);let d=th-P.head;d=Math.atan2(Math.sin(d),Math.cos(d));P.head+=d*Math.min(1,dt*12);P.phase+=dt*Math.min(1,m)*11}
  else P.phase*=.85;
  for(const c of colliders){const ex=P.pos.x-c.x,ez=P.pos.z-c.z,d=Math.hypot(ex,ez),mm=c.r+.7;if(d<mm&&d>1e-4){P.pos.x=c.x+ex/d*mm;P.pos.z=c.z+ez/d*mm}}
  for(const p of plats){if(P.pos.y>=p.top-.05)continue;const hx=p.w/2+.6,hz=p.d/2+.6,ox=P.pos.x-p.x,oz=P.pos.z-p.z;if(Math.abs(ox)<hx&&Math.abs(oz)<hz){if(hx-Math.abs(ox)<hz-Math.abs(oz))P.pos.x=p.x+(ox<0?-hx:hx);else P.pos.z=p.z+(oz<0?-hz:hz)}}
  if(inLab){P.pos.x=clamp(P.pos.x,LB.x0+.8,LB.x1-.8);P.pos.z=clamp(P.pos.z,LB.z0+.8,LB.z1-.8)}else{const r=Math.hypot(P.pos.x,P.pos.z);if(r>R-3.5){P.pos.x*=(R-3.5)/r;P.pos.z*=(R-3.5)/r}}
- const prevY=P.pos.y;P.vy-=28*dt;P.pos.y+=P.vy*dt;let g=0;
+ const prevY=P.pos.y,gF=planetTick();P.vy-=28*dt*gF;P.pos.y+=P.vy*dt;let g=0;
  for(const p of plats)if(prevY>=p.top-.05&&Math.abs(P.pos.x-p.x)<p.w/2+.35&&Math.abs(P.pos.z-p.z)<p.d/2+.35)g=Math.max(g,p.top);
  if(P.pos.y<=g){P.pos.y=g;P.vy=0;P.ground=true;P.dj=false}else P.ground=false;
  if(inLab&&P.pos.y>4.4){P.pos.y=4.4;P.vy=Math.min(P.vy,0)}
  const u=avatar.userData,sw=Math.sin(P.phase)*.75*(P.ground?1:.3);u.legL.rotation.x=sw;u.legR.rotation.x=-sw;u.armL.rotation.x=-sw;u.armR.rotation.x=sw;
  u.armL.rotation.z=P.ground?0:-.4;u.armR.rotation.z=P.ground?0:.4;
+ if(vehOn()){const V=VEH[save.equip.ride];u.legL.rotation.x=u.legR.rotation.x=V.sit?-1.35:0;u.armL.rotation.x=u.armR.rotation.x=V.sit||V.arms?-1.1:0;u.armL.rotation.z=u.armR.rotation.z=0}
  const rad=has("magnet")?5:1.6;
  for(const c of coins){if(c.m.visible&&Math.hypot(c.x-P.pos.x,c.z-P.pos.z)<rad&&Math.abs(c.y-(P.pos.y+1.1))<2.2){c.m.visible=false;save.found.push(c.i);award(COINVAL);sfx.coin();if(save.found.length===coins.length)toast("You found every coin!")}}
  if(!save.chest&&P.pos.y>7.5&&Math.hypot(P.pos.x-chest.position.x,P.pos.z-chest.position.z)<2.6){save.chest=true;award(150);sfx.win();toast("Bonus chest! +150 coins")}
@@ -2760,7 +2920,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  water.position.y=-.55+Math.sin(T*.8)*.06;
  {const fx=state==="title"?0:P.pos.x,fz=state==="title"?0:P.pos.z;sun.position.set(fx+80,130,fz+50);sun.target.position.set(fx,0,fz);sun.target.updateMatrixWorld()}updateCritters(dt);
  if(state==="title"){const a=T*.06;camera.position.set(Math.sin(a)*240,115,Math.cos(a)*240);camera.lookAt(0,3,0)}
- else if(avatar){avatar.position.copy(P.pos);avatar.rotation.y=P.head;nameTag.position.set(P.pos.x,P.pos.y+(save.equip.hat==="wizard"?4.6:3.85),P.pos.z);
+ else if(avatar){avatar.position.copy(P.pos);avatar.rotation.y=P.head;vehTick(dt);thinkTick();nameTag.position.set(P.pos.x,P.pos.y+(save.equip.hat==="wizard"?4.6:3.85)+(vehOn()?VEH[save.equip.ride].lift:0),P.pos.z);
   const u=avatar.userData;if(u.cape)u.cape.rotation.x=.12+P.moving*.55+Math.sin(T*9)*.08*(1+P.moving);if(u.wings)u.wings.forEach(w=>w.p.rotation.y=w.s*(.25+Math.sin(T*(P.ground?4:12))*.35));
   updatePet(dt);
   if(ride)tgt.set(bal2.position.x,bal2.position.y+(camera.aspect<1?1.2:4.2),bal2.position.z);else if(coast)tgt.set(cCar.position.x,cCar.position.y+(camera.aspect<1?1.4:2.8),cCar.position.z);else tgt.set(P.pos.x,P.pos.y+2.4,P.pos.z);const cd=inLab?Math.min(camDist,8):camDist;want.set(tgt.x+Math.sin(yaw)*Math.cos(pitch)*cd,tgt.y+Math.sin(pitch)*cd,tgt.z+Math.cos(yaw)*Math.cos(pitch)*cd);
