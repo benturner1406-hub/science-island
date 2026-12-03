@@ -2249,7 +2249,7 @@ function openBen(){openOverlay("ben");
 /* ================= Online class leaderboard (Google Apps Script) ================= */
 const LB_API="https:\/\/script.google.com\/macros\/s\/AKfycbwVG4YuMKbZUdbdvS6BEfu_X6__Y1qqWa2rAkC7IsITJLl0pO9AAbrPxEwICpg28fg4\/exec";
 const lbMk=()=>{let ok=null,fail=null;const go=pr=>pr.then(r=>r.json()).then(j=>{if(!j||j.error)throw 0;if(ok)ok(j.data)}).catch(()=>{if(fail)fail()});
- const o={withSuccessHandler(f){ok=f;return o},withFailureHandler(f){fail=f;return o},submitScore(d){go(fetch(LB_API,{method:"POST",body:JSON.stringify(d),credentials:"omit"}))},getBoard(){go(fetch(LB_API+"?api=board&t="+Date.now(),{credentials:"omit"}))}};return o};
+ const o={withSuccessHandler(f){ok=f;return o},withFailureHandler(f){fail=f;return o},submitScore(d){go(fetch(LB_API,{method:"POST",body:JSON.stringify(d),credentials:"omit",keepalive:true}))},getBoard(){go(fetch(LB_API+"?api=board&t="+Date.now(),{credentials:"omit"}))}};return o};
 const LB_WEB={withSuccessHandler:f=>lbMk().withSuccessHandler(f),withFailureHandler:f=>lbMk().withFailureHandler(f),submitScore:d=>lbMk().submitScore(d),getBoard:()=>lbMk().getBoard()};
 const GAS=(typeof google!=="undefined"&&google.script&&google.script.run)?google.script.run:(typeof fetch==="function"&&(/github\.io$/i.test(location.hostname)||location.protocol==="file:"))?LB_WEB:null;
 let lbSig="",lbLast=0,lbTimer=0;
@@ -2344,7 +2344,7 @@ function step(dt){
  for(const c of coins){if(c.m.visible&&Math.hypot(c.x-P.pos.x,c.z-P.pos.z)<rad&&Math.abs(c.y-(P.pos.y+1.1))<2.2){c.m.visible=false;save.found.push(c.i);award(COINVAL);sfx.coin();if(save.found.length===coins.length)toast("You found every coin!")}}
  if(!save.chest&&P.pos.y>7.5&&Math.hypot(P.pos.x-chest.position.x,P.pos.z-chest.position.z)<2.6){save.chest=true;award(150);sfx.win();toast("Bonus chest! +150 coins")}
  if(save.equip.trail==="trail"&&P.moving){sparkT+=dt;if(sparkT>.05){sparkT=0;const s=sparks[sparkI++%sparks.length];s.life=.8;s.m.visible=true;s.m.position.set(P.pos.x+(Math.random()-.5)*.6,P.pos.y+.4+Math.random()*.8,P.pos.z+(Math.random()-.5)*.6)}}
- checkPad();save.time+=dt;saveT+=dt;if(saveT>5){saveT=0;persist()}}
+ checkPad();saveT+=dt;if(saveT>5){saveT=0;persist()}}
 function updatePet(dt){if(!pet)return;const id=pet.userData.id,h=P.head;
  if(id==="atom"){pet.position.set(P.pos.x+Math.cos(T*1.5)*1.4,P.pos.y+3.2+Math.sin(T*3)*.15,P.pos.z+Math.sin(T*1.5)*1.4);pet.userData.e.forEach((e,i)=>{const a=T*5+i*2.1;e.position.set(Math.cos(a)*.6,Math.sin(a+i)*.6*(i===1?1:.3),Math.sin(a)*.6*(i===2?.3:1))});return}
  const fly=id==="drone",tx=P.pos.x-Math.sin(h)*1.9+Math.cos(h)*1.3,tz=P.pos.z-Math.cos(h)*1.9-Math.sin(h)*1.3,ty=fly?P.pos.y+3.2+Math.sin(T*3)*.2:P.pos.y;
@@ -2359,7 +2359,13 @@ function updateBen(dt){const near=avatar&&state==="play"&&Math.hypot(P.pos.x-ben
  else{benA+=dt*2.2/30;const x=Math.cos(benA)*30,z=Math.sin(benA)*30;ben.rotation.y=Math.atan2(-Math.sin(benA),Math.cos(benA));ben.position.set(x,0,z);walking=true}
  const sw=walking?Math.sin(T*7)*.6:0;u.legL.rotation.x=sw;u.legR.rotation.x=-sw;u.armL.rotation.x=-sw;u.armR.rotation.x=near?0:sw;u.armR.rotation.z=near?2.6+Math.sin(T*8)*.3:0;
  benCol.x=benPad.x=ben.position.x;benCol.z=benPad.z=ben.position.z;if(benTag)benTag.position.set(ben.position.x,4.9,ben.position.z)}
-function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);T+=dt;frame++;
+let tLast=performance.now(),tInput=performance.now(),tSave=0;
+["pointerdown","pointermove","keydown","touchstart","touchmove","wheel"].forEach(e=>addEventListener(e,()=>{tInput=performance.now()},{capture:true,passive:true}));
+function playClock(){const n=performance.now(),r=Math.min((n-tLast)/1000,1);tLast=n;
+ if(state!=="title"&&!document.hidden&&n-tInput<120000){save.time+=r;tSave+=r;if(tSave>15){tSave=0;persist()}}}
+const leaveSave=()=>{if(state==="title")return;persist();lbSend(true)};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)leaveSave()});addEventListener("pagehide",leaveSave);
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);T+=dt;frame++;playClock();
  if(state==="play"&&avatar)step(dt);
  if(state==="lab"&&lab.cur){const s=lab.st[lab.cur.id];if(lab.cur.tick(s,dt,lab.el)&&lab.drawCtl)lab.drawCtl()}
  anims.forEach(f=>f(T,dt));rideTick(dt);coastTick(dt);updateBen(dt);updateSci(dt);updateTravis(dt);labTick(dt);if(state==="mg"&&MG&&MG.tick)MG.tick(dt);
