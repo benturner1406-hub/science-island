@@ -225,6 +225,10 @@ body.riding #toast{top:max(6px,env(safe-area-inset-top))!important;bottom:auto!i
 .think{position:fixed;z-index:25;max-width:240px;background:#fff;border:2.5px solid #1d2b3a;border-radius:20px;padding:8px 12px;font-size:15px;line-height:1.35;box-shadow:0 4px 0 rgba(29,43,58,.25);pointer-events:none;animation:thk 7s ease forwards}
 .think i{position:absolute;background:#fff;border:2.5px solid #1d2b3a;border-radius:50%}.think i:nth-of-type(1){width:14px;height:14px;bottom:-16px;left:30%}.think i:nth-of-type(2){width:8px;height:8px;bottom:-28px;left:24%}.think.r i:nth-of-type(1){left:auto;right:30%}.think.r i:nth-of-type(2){left:auto;right:24%}
 @keyframes thk{0%{opacity:0;transform:scale(.7)}8%{opacity:1;transform:scale(1)}88%{opacity:1}100%{opacity:0}}
+.rkp{position:fixed;z-index:16;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 24px));max-height:58vh;overflow:auto;padding:12px 14px}
+.rkh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:18px}.rkg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.rkg div{border:2px solid #e3e7ec;border-radius:12px;padding:6px 8px}.rkg span{display:block;font-size:13px;color:var(--soft)}.rkg b{font-size:19px}.rkg i{display:block;height:8px;border-radius:4px;margin-top:4px;transition:width .3s}.rkm{margin:4px 0 0;font-size:16px}
+ul.ssm,ul.news{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}ul.ssm li{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;border:2px solid #e3e7ec;border-radius:12px;padding:8px 10px}ul.ssm li.ok{border-color:#18a999;background:#effaf7}ul.ssm small{color:var(--soft);white-space:nowrap}
+ul.news li{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:start;font-size:16px;line-height:1.4}ul.news li>span{font-size:24px}#lv{cursor:pointer}
 .gchip{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);top:120px;z-index:20;background:#fff;border:2.5px solid #1d2b3a;border-radius:14px;padding:6px 12px;font-size:14px;max-width:min(92vw,520px);text-align:center}
 .wmrow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:8px 0}.wmbox{border:2px solid #e3e7ec;border-radius:14px;padding:8px 12px;text-align:center;min-width:170px}
 ol.mstep{font-size:17px;line-height:1.6;min-height:24px}
@@ -306,9 +310,11 @@ const ZONES=[
  {id:"energy",name:"Energy Park",unit:"Unit 3 · Energy",color:"#e5a800"}
 ];
 const LV=[
- {n:"Level 1",medal:"Bronze",sub:"The basics",pay:5,bonus:25,col:"#b8732f"},
- {n:"Level 2",medal:"Silver",sub:"Use your ideas in new situations",pay:10,bonus:50,col:"#8a96a6"},
- {n:"Level 3",medal:"Gold",sub:"Data, graphs and tricky thinking",pay:15,bonus:75,col:"#d49b00"}
+ {n:"Level 1",medal:"Bronze",sub:"The basics",pay:5,bonus:25,col:"#b8732f",nq:6,pass:4,why:0},
+ {n:"Level 2",medal:"Silver",sub:"Use your ideas in new situations",pay:10,bonus:50,col:"#8a96a6",nq:6,pass:4,why:0},
+ {n:"Level 3",medal:"Gold",sub:"Data, graphs and tricky thinking",pay:15,bonus:75,col:"#d49b00",nq:6,pass:4,why:1},
+ {n:"Level 4",medal:"Platinum",sub:"Mixed review: 8 questions, pick the reason for 3 of them, win with 7/8",pay:20,bonus:100,col:"#3fa7a7",nq:8,pass:7,why:3},
+ {n:"Level 5",medal:"Diamond",sub:"Expert: 10 questions, pick the reason for EVERY answer, win with 9/10",pay:25,bonus:150,col:"#7b6cf6",nq:10,pass:9,why:99}
 ];
 const T={
  fert:tbl("Kim gives 4 bean plants different amounts of fertilizer. She measures growth after 2 weeks.",["Fertilizer (mL)","Growth (cm)"],[[0,2],[5,4],[10,6],[15,6]]),
@@ -916,7 +922,7 @@ addEventListener("storage",e=>{if(e.key===TABKEY&&e.newValue&&e.newValue.split("
 const tier=id=>save.tiers[id]||0;
 const nCrystals=()=>ZONES.filter(z=>tier(z.id)>=1).length;
 const plevel=()=>1+ZONES.reduce((a,z)=>a+tier(z.id),0)+(save.won?1:0);
-const rank=l=>l>=13?"Master":l>=10?"Expert":l>=7?"Scientist":l>=4?"Explorer":"Rookie";
+const rank=l=>l>=22?"Legend":l>=17?"Grand Master":l>=13?"Master":l>=10?"Expert":l>=7?"Scientist":l>=4?"Explorer":"Rookie";
 const has=id=>save.owned.includes(id);
 
 /* ================= sound + speech ================= */
@@ -1314,6 +1320,12 @@ const WMX=78,WMZ=-18,IYX=-16,IYZ=76,WMP=[[WMX-4,WMZ+1],[WMX+4,WMZ+1],[WMX-4,WMZ+
  mesh(B(.5,5,.5),M(0x1d2b3a),WMX-3,2.5,WMZ-11);mesh(B(7,.3,.3),M(0x1d2b3a),WMX-3,5,WMZ-11);[-6.4,.4].forEach(x=>{mesh(B(.08,1.6,.08),M(0x1d2b3a),WMX+x,4.2,WMZ-11);mesh(new THREE.CylinderGeometry(1,.8,.25,16),M(0x2f8fd0),WMX+x,3.4,WMZ-11)});mesh(B(3,.4,1.5),M(0x1d2b3a),WMX-3,.2,WMZ-11);col(WMX-3,WMZ-11,1.2);
  mesh(B(.3,6,.3),M(0x9aa5b1),WMX+5,3,WMZ-11);mesh(B(2,.3,.3),M(0x9aa5b1),WMX+5.8,6,WMZ-11);mesh(new THREE.CylinderGeometry(.35,.35,2,10),M(0xdfe6ee),WMX+6.6,4.9,WMZ-11);mesh(B(1.2,1,1.2),M(0xffc93c),WMX+6.6,3.4,WMZ-11);col(WMX+5,WMZ-11,.8);
  keepOut.push({x:WMX,z:WMZ,r:13})}
+const RKX=WMX+10,RKZ=WMZ+5,rkG=new THREE.Group();rkG.position.set(RKX,0,RKZ);scene.add(rkG);
+{const w=M(0xf4f6f8),r=M(0xe5484d);mesh(new THREE.CylinderGeometry(1.3,1.3,7,16),w,0,4.2,0,rkG);mesh(new THREE.ConeGeometry(1.3,2.4,16),r,0,8.9,0,rkG);mesh(new THREE.CylinderGeometry(1.1,1.4,.8,16),M(0x1d2b3a),0,.5,0,rkG);
+ mesh(new THREE.CylinderGeometry(.5,.5,.15,14),M(0x9fd4ff,{emissive:0x113355}),0,5.6,1.25,rkG).rotation.x=Math.PI/2;[0,1,2,3].forEach(i=>{const f=mesh(B(.12,2,1.2),r,Math.sin(i*1.571)*1.4,1.3,Math.cos(i*1.571)*1.4,rkG);f.rotation.y=i*1.571});
+ mesh(B(.4,10,.4),M(0x9aa5b1),RKX+2.6,5,RKZ);mesh(B(2,.3,.3),M(0x9aa5b1),RKX+1.6,7.5,RKZ);mesh(new THREE.CylinderGeometry(3,3,.2,24),M(0x5b6472),RKX,.1,RKZ);col(RKX,RKZ,1.7)}
+const rkFire=mesh(new THREE.ConeGeometry(.9,3,12),new THREE.MeshBasicMaterial({color:0xff8a1f,transparent:true,opacity:.9}),0,-1.4,0,rkG,false);rkFire.rotation.x=Math.PI;rkFire.visible=false;
+addPad({kind:"wm_rocket",x:RKX,z:RKZ-6,color:"#e5484d"});
 addPad({kind:"wm_scales",x:WMX-4,z:WMZ-6,color:"#3f8fd8"});addPad({kind:"wm_sort",x:WMX+4,z:WMZ-6,color:"#3f8fd8"});
 const iyPend=new THREE.Group(),iyChute=new THREE.Group();
 {mesh(B(.35,7,.35),M(0x8a5a35),IYX-9,3.5,IYZ+6);mesh(B(.35,7,.35),M(0x8a5a35),IYX-3,3.5,IYZ+6);mesh(B(6.6,.35,.35),M(0x8a5a35),IYX-6,7,IYZ+6);col(IYX-9,IYZ+6,.6);col(IYX-3,IYZ+6,.6);
@@ -1914,7 +1926,7 @@ function pzChange(dir){const from=pzLevel,to=clamp(from+dir,0,6);if(to===from)re
 function pzSignUpdate(){if(pzSign)scene.remove(pzSign);pzSign=textSprite("Heat & Cool",PZST[pzLevel],"#c2410c",3.6);pzSign.position.set(PZX+15,PZY+7.6,PZZ);scene.add(pzSign)}
 function buildNewSigns(){paintCB();{const a=textSprite("Weight & Mass Lab","Unit 0 · Stand on a planet and jump!","#3f8fd8",6.4);a.position.set(WMX,9.5,WMZ-4);scene.add(a);
  ["Earth · 10 N/kg","Moon · 1.6 N/kg","Mars · 3.7 N/kg","Jupiter · 25 N/kg"].forEach((t,i)=>{const sp=textSprite(t.split(" · ")[0],t.split(" · ")[1],"#3f8fd8",2.4);sp.position.set(WMP[i][0],2.6,WMP[i][1]);scene.add(sp)});
- [["Planet Scales","Mass vs weight",-4],["Mass or Weight?","Sorting game",4]].forEach(([t1,t2,dx])=>{const sp=textSprite(t1,t2,"#3f8fd8",3);sp.position.set(WMX+dx,4.4,WMZ-6);scene.add(sp)});
+ [["Planet Scales","Mass vs weight",-4],["Mass or Weight?","Sorting game",4],["Rocket to space","Mass and weight in space",10]].forEach(([t1,t2,dx])=>{const sp=textSprite(t1,t2,"#3f8fd8",3);sp.position.set(WMX+dx,4.4,WMZ-6);scene.add(sp)});
  const b=textSprite("Investigation Yard","Unit 0 · Variables & the scientific method","#18a999",6.4);b.position.set(IYX,10.5,IYZ+3);scene.add(b);
  [["Variable Sorter","Independent · dependent · controlled",-6,-3],["Method Builder","Steps in order",0,-5],["Fair Test Check","Spot the problem",6,-3]].forEach(([t1,t2,dx,dz])=>{const sp=textSprite(t1,t2,"#18a999",3);sp.position.set(IYX+dx,4.4,IYZ+dz);scene.add(sp)})}{const a=textSprite("Test Prep Academy","Practice Paper · Skills Gym · Word Bank","#2f8fd0",7.2);a.position.set(AKX,11.2,AKZ);scene.add(a);
  [["Practice Paper","Mock test",-5,"#2f8fd0"],["Skills Gym","Calculations · graphs · CER",0,"#e5a800"],["Word Bank","Key science words",5,"#18a999"]].forEach(([t1,t2,dz,c])=>{const sp=textSprite(t1,t2,c,3.2);sp.position.set(AKX+8.6,5.3,AKZ+dz);scene.add(sp)});
@@ -2055,10 +2067,10 @@ function renderPaper(){const it=PP.items[PP.i];if(!it)return finishPaper(false);
      $("#fb").insertAdjacentHTML("beforeend",fbHTML(ok2,ok2?"Right answer AND right reason!":"Right answer, but not the best reason.",(ok2?"":`The best reason is: ${w.o[w.a]}. `)+r.e)+paperNext());bindNext()});return}
    recordAns({id:qid(r.q),u:it.u,ok,ms,fast,prep:true});PP.got[PP.i]=ok?1:0;ok?sfx.good():sfx.bad();
    $("#fb").innerHTML=fbHTML(ok,ok?"Correct!":"Not quite.",(ok?"":`The answer is ${"ABCD"[r.a]}. `)+r.e)+paperNext();bindNext()});return}
- if(it.sec==="B"&&it.q.t==="num"){const q=it.q;card.innerHTML=paperHead(it)+`<div class="qrow"><p class="q">${esc(q.q)}</p>${spk()}</div><div class="row" style="align-items:center;gap:10px"><input id="numIn" class="nmlike" inputmode="decimal" autocomplete="off" style="max-width:180px" aria-label="Your answer"><b>${esc(q.unit)}</b><button class="big" id="chk">Check</button></div><div id="fb"></div>`;bindQuit();
-  const say=$("#say");if(say)say.onclick=()=>speak(q.q);const t0=performance.now();
-  $("#chk").onclick=()=>{const v=parseFloat(String($("#numIn").value).replace(",","."));if(isNaN(v)){toast("Type a number first");return}const ok=Math.abs(v-q.ans)<=q.tol;$("#chk").disabled=true;$("#numIn").disabled=true;
-   recordAns({id:qid(q.q),u:it.u,ok,ms:performance.now()-t0,prep:true});PP.got[PP.i]=ok?1:0;ok?sfx.good():sfx.bad();$("#fb").innerHTML=fbHTML(ok,ok?"Correct!":"Not quite.",(ok?"":`The answer is ${q.ans} ${q.unit}. `)+q.e)+paperNext();bindNext()};return}
+ if(it.sec==="B"&&it.q.t==="num"){const q=it.q;if(!it.opts){const r1=x=>Math.round(x*10)/10,c=[r1(q.ans*2),r1(q.ans/2),r1(q.ans+(q.ans>=10?10:1)),r1(q.ans*10),r1(q.ans+(q.ans>=10?5:.5))],o=[q.ans];c.forEach(x=>{if(o.length<4&&x>0&&!o.includes(x))o.push(x)});it.opts=shuffle(o)}
+  card.innerHTML=paperHead(it)+`<div data-norec="1"><div class="qrow"><p class="q">${esc(q.q)}</p>${spk()}</div>${optsHTML(it.opts.map(x=>x+" "+q.unit))}</div><div id="fb"></div>`;bindQuit();
+  const say=$("#say");if(say)say.onclick=()=>speak(q.q);
+  card.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const t0=+(b.closest(".opts").dataset.t0||0),ms=t0?performance.now()-t0:0,k=+b.dataset.k,a=it.opts.indexOf(q.ans),ok=k===a;markOpts(card,"k",k,a);recordAns({id:qid(q.q),u:it.u,ok,ms,fast:noteSpeed(ms),prep:true});PP.got[PP.i]=ok?1:0;ok?sfx.good():sfx.bad();$("#fb").innerHTML=fbHTML(ok,ok?"Correct!":"Not quite.",(ok?"":`The answer is ${q.ans} ${q.unit}. `)+q.e)+paperNext();bindNext()});return}
  if(it.sec==="B"){const q=it.q;it.st=it.st||{left:shuffle(q.items.map(([t,b])=>({t,b}))),placed:q.bins.map(()=>[]),miss:0,sel:-1,t0:performance.now()};const s=it.st;
   card.innerHTML=paperHead(it)+`<div class="qrow"><p class="q">${esc(q.q)}</p>${spk()}</div><p class="hint">Tap a card. Then tap the box it belongs in.</p><div class="pool">${s.left.map((x,i)=>`<button class="chip${i===s.sel?" sel":""}" data-i="${i}">${esc(x.t)}</button>`).join("")}</div>
   <div class="bins" style="--n:${q.bins.length}">${q.bins.map((b,k)=>`<button class="bin" data-b="${k}"><span class="bt">${esc(b)}</span><span class="bl">${s.placed[k].map(t=>`<span class="placed">${esc(t)}</span>`).join("")}</span></button>`).join("")}</div><div id="fb"></div>`;bindQuit();
@@ -2156,8 +2168,8 @@ function checkClassTarget(){if(!lbRows||!G6.includes(clsNorm(save.cls)))return;c
 /* --- challenge engine helpers: new questions on retry, combos, bonus questions, Gold reasons, study card --- */
 const RECENT={},FAILS={},MISSED={};
 function scoreRound(ok,r){ch.lastPay=0;if(ok){const v=r.half?.5:1;ch.score+=v;let pay=Math.max(1,Math.round(ch.pay*v));if(!r.half){ch.combo++;const mult=ch.combo>=5?3:ch.combo>=3?2:1;if(mult>1){pay*=mult;toast(`🔥 Combo ${ch.combo}! x${mult} coins`)}}ch.earned+=pay;award(pay);ch.lastPay=pay}else{ch.combo=0;if(!r.half)ch.perfect=false}}
-function addVariant(r){if(!ch||ch.z.id==="tower"||r.half||ch.extra>=2)return "";const pool=Q[ch.z.id][ch.L].mcq.filter(q=>!ch.used.has(q.q));if(!pool.length)return "";const v=pool[Math.random()*pool.length|0];ch.used.add(v.q);const pr=prepMCQ(v);pr.half=true;ch.rounds.push(pr);ch.extra++;return " A bonus question is coming at the end – it can win back half a point."}
-function askWhy(r){const pool=Q[ch.z.id][ch.L].mcq.map(q=>q.e).filter(e=>e&&e!==r.e),opts=shuffle([r.e,...shuffle(pool).slice(0,2)]),a=opts.indexOf(r.e),t0=performance.now();
+function addVariant(r){if(!ch||ch.z.id==="tower"||ch.L>=3||r.half||ch.extra>=2)return "";const pool=Q[ch.z.id][ch.L].mcq.filter(q=>!ch.used.has(q.q));if(!pool.length)return "";const v=pool[Math.random()*pool.length|0];ch.used.add(v.q);const pr=prepMCQ(v);pr.half=true;ch.rounds.push(pr);ch.extra++;return " A bonus question is coming at the end – it can win back half a point."}
+function askWhy(r){const pool=poolFor(ch.z.id,ch.L).map(q=>q.e).filter(e=>e&&e!==r.e),opts=shuffle([r.e,...shuffle(pool).slice(0,2)]),a=opts.indexOf(r.e),t0=performance.now();
  $("#fb").innerHTML=`<div data-norec="1" data-nolock="1"><p class="q"><b>Correct! ★ Gold step: which reason explains your answer?</b></p>${optsHTML(opts,"w")}</div>`;$("#fb").scrollIntoView({block:"nearest"});
  $("#fb").querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{if(ch.res[ch.i]!==undefined)return;const k=+b.dataset.w,ok=k===a;markOpts($("#fb"),"w",k,a);ch.res[ch.i]=ok;scoreRound(ok,r);ch.whyOn=false;
   recordAns({id:qid(r.q+"|why"),u:ZU[ch.z.id],ok,ms:performance.now()-t0});ok?sfx.good():sfx.bad();const v=ok?"":addVariant(r);feedback(ok,(ok?"Right answer and the right reason! ":"Right answer, but not the best reason. The reason is: ")+r.e+v)})}
@@ -2247,7 +2259,7 @@ function planetTick(){const k=planetAt();if(k!==planetNow){planetNow=k;const el=
 /* ================= Revision thought bubbles ================= */
 const THINK=["Have I read my class notes today?","My review pack has great practice!","I can check key words in my Elevate Science textbook.","10 minutes with my notes before bed!","One more page of my review pack tonight.","The diagrams in my textbook help me remember.","I'll test myself with my notes, then check my answers.","My textbook's lesson summaries are a quick review!"];
 let thinkNext=Date.now()+40000,thinkEl=null,thinkUntil=0,thinkDX=0,thinkLast=-1;
-function thinkTick(){const gc=$("#gchip");if(gc){const h=state!=="play"||planetNow<0;if(gc.hidden!==h)gc.hidden=h}if(state!=="play"||!avatar||ride||coast){if(thinkEl&&Date.now()>thinkUntil){thinkEl.remove();thinkEl=null}return}
+function thinkTick(){const gc=$("#gchip");if(gc){const h=state!=="play"||planetNow<0;if(gc.hidden!==h)gc.hidden=h}if(state!=="play"||!avatar||ride||coast||rocket){if(thinkEl&&Date.now()>thinkUntil){thinkEl.remove();thinkEl=null}return}
  const now=Date.now();if(!thinkEl&&now>thinkNext){let k;do{k=Math.random()*THINK.length|0}while(k===thinkLast&&THINK.length>1);thinkLast=k;thinkEl=document.createElement("div");thinkEl.className="think";thinkEl.setAttribute("role","status");thinkEl.innerHTML=`<span>💭 ${esc(THINK[k])}</span><i></i><i></i>`;document.body.appendChild(thinkEl);thinkDX=(Math.random()<.5?-1:1)*(50+Math.random()*60);thinkUntil=now+7000;thinkNext=now+60000+Math.random()*60000}
  if(thinkEl){if(now>thinkUntil){thinkEl.remove();thinkEl=null;return}const v=new THREE.Vector3(P.pos.x,P.pos.y+4.4,P.pos.z).project(camera),x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight;
   thinkEl.style.left=Math.max(8,Math.min(innerWidth-thinkEl.offsetWidth-8,x+thinkDX-thinkEl.offsetWidth/2))+"px";thinkEl.style.top=Math.max(130,Math.min(innerHeight-200,y-thinkEl.offsetHeight-55))+"px";thinkEl.classList.toggle("r",thinkDX<0)}}
@@ -2267,11 +2279,57 @@ function makeVehicle(id){const g=new THREE.Group(),wh=[],blk=M(0x1d2b3a),grey=M(
   if(id==="supercar"){const glow=mesh(B(2.1,.05,3.6),new THREE.MeshBasicMaterial({color:0x7b6cf6,transparent:true,opacity:.7}),0,.1,0,g,false);g.userData.glow=glow}
   [[-1.15,-1.3],[1.15,-1.3],[-1.15,1.3],[1.15,1.3]].forEach(([x,z])=>wheel(x,.42,z,.42,.35))}
  g.userData.wh=wh;return g}
-function vehOn(){return !!(veh&&!inLab&&!ride&&!coast)}
+function vehOn(){return !!(veh&&!inLab&&!ride&&!coast&&!rocket)}
 function vehTick(dt){if(!veh)return;veh.visible=vehOn();if(!veh.visible)return;veh.position.copy(P.pos);veh.rotation.y=P.head;avatar.position.y+=VEH[save.equip.ride].lift;
  const sp=P.moving?10*VEH[save.equip.ride].spd:0;veh.userData.wh.forEach(w=>{w.p.rotation.x+=sp*dt/w.r});if(veh.userData.glow)veh.userData.glow.material.opacity=.45+Math.sin(T*6)*.25}
 
-document.body.insertAdjacentHTML("beforeend",'<div id="gchip" class="gchip" hidden></div>');
+document.body.insertAdjacentHTML("beforeend",'<div id="gchip" class="gchip" hidden></div><div id="rkp" class="panel rkp" hidden role="status"></div>');
+$("#lv").setAttribute("role","button");$("#lv").setAttribute("tabindex","0");$("#lv").title="See the Super Science Master challenges";$("#lv").addEventListener("click",()=>{if(state==="play")openSSM()});
+
+/* ================= Platinum and Diamond levels (mixed review, harder) ================= */
+function poolFor(z,L){if(L<3)return Q[z][L].mcq;const u=ZU[z],seen=new Set(),out=[];[...Q[z][1].mcq,...Q[z][2].mcq,...PREPA.filter(q=>q.u===u),...DAILY.filter(q=>q.u===u)].forEach(q=>{if(q&&q.e&&!seen.has(q.q)){seen.add(q.q);out.push(q)}});return out}
+/* ================= Super Science Master ================= */
+const SSM_ITEMS=()=>{const zx=save.zx||{},act=["wmquiz","wmsort","wmrocket","iyvars","iymethod","iyfair"].filter(k=>zx[k]).length,dia=ZONES.filter(z=>tier(z.id)>=5).length;return [
+ [`Win the Diamond medal (Level 5) in all 4 zones`,dia>=4,`${dia}/4`],
+ ["Beat the Final Tower",!!save.won,save.won?"done":"not yet"],
+ ["Score 85% or more on a Practice Paper",(save.prep&&save.prep.best||0)>=85,`best ${(save.prep&&save.prep.best)||0}%`],
+ ["Finish all 6 activities in the Weight & Mass Lab and Investigation Yard (including the rocket)",act>=6,`${act}/6`],
+ ["Get 8/8 in a Word Bank round",(save.wb&&save.wb.best||0)>=8,`best ${(save.wb&&save.wb.best)||0}/8`],
+ ["Keep a Daily Challenge streak of 3 days",(save.daily&&save.daily.best||0)>=3,`best ${(save.daily&&save.daily.best)||0} days`]]};
+const rankName=()=>save.ssm?"Super Science Master":rank(plevel());
+function checkSSM(){if(save.ssm||state!=="play")return;if(!SSM_ITEMS().every(x=>x[1]))return;save.ssm=true;award(500);persist();setAvatar();fireworks();sfx.win();toast("🌟 You are a SUPER SCIENCE MASTER! +500 coins");setTimeout(()=>{if(state==="play")openSSM()},1500)}
+function openSSM(){openOverlay("ssm");const it=SSM_ITEMS(),n=it.filter(x=>x[1]).length,d=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+ card.innerHTML=`<div class="ch-head"><div><div class="ch-unit" style="--z:#d49b00"><i></i>The hardest title on Science Island</div><h2>🌟 Super Science Master</h2></div>${quitBtn}</div>
+ ${save.ssm?`<div class="cert" style="margin:8px 0"><h2>Super Science Master</h2><p class="nm">${esc(save.name)}</p><p>completed every challenge on Science Island</p><p class="small">${d} · Show this screen to your teacher!</p></div>`:`<p>Do <b>all 6</b> of these to become a Super Science Master. You get a golden aura, the title on the leaderboard, and ${COIN} 500 coins.</p>`}
+ <ul class="ssm">${it.map(x=>`<li class="${x[1]?"ok":""}"><span>${x[1]?"✅":"⬜"}</span><b>${esc(x[0])}</b><small>${esc(x[2])}</small></li>`).join("")}</ul><p class="small">${n}/6 done</p><div class="row"><button class="big" id="back">Back to the island</button></div>`;
+ bindQuit();$("#back").onclick=closeOverlay}
+/* ================= What's new (shown once after an update) ================= */
+const NEWS=2;
+function whatsNew(){if((save.news||0)>=NEWS)return;openOverlay("news",true);
+ const L=[["🏫","Test Prep Academy","(west, near Mr. Travis): Practice Paper, Skills Gym and Word Bank."],["📅","Daily Challenge","(next to the start): 5 new questions every day. Keep your 🔥 streak going!"],["⚖️","Weight & Mass Lab","(east): planet scales, jump on the Moon, and ride a rocket into space!"],["🔬","Investigation Yard","(south-west): variables and the scientific method."],["💎","Level 4 Platinum and Level 5 Diamond","in every zone. Much harder!"],["🌟","Super Science Master:","the hardest title on the island. Tap your level badge (top left) to see the 6 challenges."],["🛹","Vehicles","in the Lab Shop, from a skateboard to a super car."],["🏅","Class target:","your class earns 100 medals together to set off fireworks."]];
+ card.innerHTML=`<div class="ch-head"><div><div class="ch-unit" style="--z:#ff6b4a"><i></i>Science Island update</div><h2>What's new? 🎉</h2></div>${quitBtn}</div><ul class="news">${L.map(x=>`<li><span aria-hidden="true">${x[0]}</span><div><b>${esc(x[1])}</b> ${esc(x[2])}</div></li>`).join("")}</ul>
+ <p class="small">Tip: use the 🗺️ map to fast-travel to any of these places.</p><div class="row"><button class="big" id="go">Let's go!</button><button class="big alt" id="ssmB">See the Super Science Master challenges</button></div>`;
+ const done=()=>{save.news=NEWS;persist()};bindQuit();$("#quit").addEventListener("click",done);$("#go").onclick=()=>{done();closeOverlay()};$("#ssmB").onclick=()=>{done();openSSM()}}
+/* ================= Rocket to space (Weight & Mass Lab) ================= */
+let rocket=null,rkCam=13;const SKY=new THREE.Color(0x8fd3ff),SPACE=new THREE.Color(0x060a1c);
+const rkStars=(()=>{const n=700,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*2-1,a=Math.random()*6.283,q=Math.sqrt(1-u*u),r=330;pos[i*3]=q*Math.cos(a)*r;pos[i*3+1]=Math.abs(u)*r*.9+40;pos[i*3+2]=q*Math.sin(a)*r}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(pos,3));const p=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.6,fog:false,transparent:true,opacity:0}));p.visible=false;p.frustumCulled=false;scene.add(p);return p})();
+const RKM=40,rkW=h=>RKM*10*Math.pow(6371/(6371+h),2),rkFmt=w=>w>=10?Math.round(w)+"":w.toFixed(1);
+const RKMSG=[[0,"Lift-off! On the ground, Earth pulls on you with 400 N."],[10,"Above the clouds. You are still close to Earth, so your weight is still almost 400 N."],[100,"The edge of space (100 km). Earth's gravity is still strong here!"],[3000,"The further you go from Earth, the weaker its pull."],[30000,"Far from Earth now. Your weight is only a few newtons."],[200000,"Deep space. Earth's pull is tiny, but your mass has not changed at all."]];
+function startRocket(){if(state!=="play"||inLab||ride||coast||rocket)return;rocket={t:0,stage:-1,end:false,q:0,got:0};state="ride";document.body.classList.add("riding");for(const k in keys)keys[k]=false;jx=jy=0;setPL([]);curPad=null;
+ rkCam=camDist;camDist=24;pitch=.18;yaw=Math.PI*.15;rkStars.visible=true;sfx.pop();const el=$("#rkp");el.hidden=false;rkPanel()}
+function rkPanel(){const el=$("#rkp");if(!rocket)return;const h=rocket.h||0,w=rkW(h);
+ if(!rocket.end){el.innerHTML=`<div class="rkh"><b>🚀 Rocket to space</b><span class="small">You: mass ${RKM} kg</span></div><div class="rkg"><div><span>Height</span><b>${h<1?Math.round(h*1000)+" m":Math.round(h).toLocaleString("en-US")+" km"}</b></div><div><span>Mass</span><b>${RKM} kg</b><i style="width:100%;background:#2f8fd0"></i></div><div><span>Weight</span><b>${rkFmt(w)} N</b><i style="width:${Math.max(.5,w/4)}%;background:#ffc93c"></i></div></div><p class="rkm">${esc(RKMSG[Math.max(0,rocket.stage)][1])}</p>`;return}
+ const QS=[{q:`During the trip, what happened to your MASS (${RKM} kg)?`,o:[`It stayed ${RKM} kg`,"It went down to almost 0 kg","It went up","It changed into weight"],a:0,e:"Mass is the amount of matter in you. Flying into space does not change it."},{q:"Why did your WEIGHT get smaller as the rocket flew away from Earth?",o:["Earth's gravity pulls less on things that are further away","You lost matter on the way","The rocket was very fast","Space is very cold"],a:0,e:"Weight is the pull of gravity. Further from Earth, the pull is weaker, so your weight is smaller."}];
+ const r=QS[rocket.q];if(!r){const b=rocket.got===2?zoneDone("wmrocket",30):0;award(rocket.got*10);persist();el.innerHTML=`<div class="rkh"><b>🚀 Mission complete!</b></div><p>On Earth: <b>${RKM} kg, 400 N</b>. In deep space: <b>${RKM} kg, about ${rkFmt(rkW(384000))} N</b>. Mass stays the same. Weight changes with gravity.</p><p><b>${COIN} +${rocket.got*10+b} coins</b>${b?" (first trip bonus +30)":""}${rocket.got<2?" · Get both questions right to complete this activity.":""}</p><div class="row"><button class="big" id="rkBack">Return to Earth</button></div>`;$("#rkBack").onclick=endRocket;return}
+ const ord=shuffle([0,1,2,3]),a=ord.indexOf(r.a);el.innerHTML=`<div class="rkh"><b>🚀 Question ${rocket.q+1} of 2</b></div><div data-norec="1"><p class="q">${esc(r.q)}</p>${optsHTML(ord.map(k=>r.o[k]))}</div><div id="rkfb"></div>`;
+ el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,ok=k===a;markOpts(el,"k",k,a);recordAns({id:qid(r.q),u:0,ok,ms:0});if(ok)rocket.got++;ok?sfx.good():sfx.bad();$("#rkfb").innerHTML=fbHTML(ok,ok?"Correct!":"Not quite.",r.e)+`<div class="next"><button class="big" id="rkNx">Next</button></div>`;$("#rkNx").onclick=()=>{rocket.q++;rkPanel()}})}
+function rocketTick(dt){if(!rocket)return;const D=24;if(!rocket.end){rocket.t=Math.min(D,rocket.t+dt);const f=rocket.t/D;rocket.h=384400*Math.pow(f,5);rkG.position.y=.55*rocket.t*rocket.t;
+  let st=0;RKMSG.forEach((m,i)=>{if(rocket.h>=m[0])st=i});if(st!==rocket.stage){rocket.stage=st;sfx.pop()}if(frame%6===0)rkPanel();if(rocket.t>=D){rocket.end=true;rkPanel()}}
+ rkFire.visible=!rocket.end;rkFire.scale.set(1,.8+Math.random()*.5,1);const k=Math.min(1,Math.max(0,(rkG.position.y-30)/150));scene.background.copy(SKY).lerp(SPACE,k);scene.fog.color.copy(scene.background);rkStars.material.opacity=k;
+ P.pos.set(rkG.position.x,rkG.position.y+2.2,rkG.position.z);P.vy=0}
+function endRocket(){if(!rocket)return;rocket=null;rkG.position.y=0;rkFire.visible=false;rkStars.visible=false;scene.background.copy(SKY);scene.fog.color.copy(SKY);state="play";document.body.classList.remove("riding");$("#rkp").hidden=true;$("#rkp").innerHTML="";camDist=rkCam;pitch=.42;
+ P.pos.set(RKX,0,RKZ-7);P.vy=0;P.head=Math.PI;yaw=0;if(pet)pet.position.copy(P.pos);hud();checkLevel();checkPad(true);toast("Welcome back to Earth! Your mass is still 40 kg, and your weight is 400 N again.");sfx.win()}
 
 /* ================= Mini games ================= */
 let MG=null;
@@ -2382,6 +2440,7 @@ function makePet(){const id=save.equip.pet;if(!id)return null;if(id.startsWith("
 function setAvatar(){if(avatar)scene.remove(avatar);avatar=makeAvatar();avatar.position.copy(P.pos);avatar.rotation.y=P.head;scene.add(avatar);
  if(nameTag)scene.remove(nameTag);nameTag=textSprite(save.name||"Player",null,null,3);scene.add(nameTag);
  if(pet)scene.remove(pet);pet=makePet();
+ if(save.ssm){const a=mesh(new THREE.TorusGeometry(1.4,.09,6,40),new THREE.MeshBasicMaterial({color:0xffd23f}),0,.15,0,avatar,false);a.rotation.x=Math.PI/2;avatar.userData.aura=a;const h=mesh(new THREE.TorusGeometry(.55,.07,6,30),new THREE.MeshBasicMaterial({color:0xffd23f}),0,3.45,0,avatar,false);h.rotation.x=Math.PI/2}
  if(veh)scene.remove(veh);veh=save.equip.ride&&VEH[save.equip.ride]?makeVehicle(save.equip.ride):null;if(veh)scene.add(veh)}
 const sparks=[];{const sg=new THREE.OctahedronGeometry(.16);for(let i=0;i<28;i++){const m=mesh(sg,new THREE.MeshBasicMaterial({color:[0xffc93c,0xef5da8,0x7fc8f8,0xffffff][i%4]}),0,-5,0,scene,false);m.visible=false;sparks.push({m,life:0})}}
 let sparkT=0,sparkI=0;
@@ -2411,7 +2470,7 @@ function jump(){if(state!=="play")return;const v=has("spring")?14:10;if(P.ground
 
 /* ================= HUD ================= */
 const gem=(c,on)=>`<svg width="22" height="24" viewBox="0 0 24 26" aria-hidden="true"><path d="M12 2l8 8-8 13-8-13z" fill="${on?c:"#d5d9e0"}" stroke="#1d2b3a" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
-function hud(){$("#pname").textContent=save.name;{const sk=typeof dailyStreak==="function"?dailyStreak():0,se=$("#streak");if(se){se.hidden=!sk;se.textContent="🔥"+sk}}const l=plevel();$("#lv").textContent=`Lv ${l} · ${rank(l)}`;
+function hud(){$("#pname").textContent=save.name;{const sk=typeof dailyStreak==="function"?dailyStreak():0,se=$("#streak");if(se){se.hidden=!sk;se.textContent="🔥"+sk}}if(typeof checkSSM==="function")checkSSM();const l=plevel();$("#lv").textContent=`Lv ${l} · ${typeof rankName==="function"?rankName():rank(l)}`;
  $("#gems").innerHTML=ZONES.map(z=>gem(z.color,tier(z.id)>=1)).join("");$("#gems").setAttribute("aria-label",`${nCrystals()} of 4 crystals`);
  $("#coinN").textContent=save.bank;$("#sndBtn").innerHTML=sound?SPK:MUTE;$("#bagBtn").innerHTML=BAG;goal();refreshWorld()}
 let infoOpen=!(touch&&Math.min(innerWidth,innerHeight)<520&&innerHeight<520),labFull=false;
@@ -2486,6 +2545,7 @@ function padPrompts(p){const z=p.zone;switch(p.kind){
  case"station":return p.st.prompts().concat([{key:"M",label:"Other benches",fn:openLabTravel}]);
  case"sci":return p.sci.id==="boyle"?[{key:"E",label:`Talk to ${p.sci.name}`,fn:()=>openSci(p.sci)},{key:"Q",label:"Fly in his hot air balloon",fn:startRide}]:[{key:"E",label:`Talk to ${p.sci.name}`,fn:()=>openSci(p.sci)}];
  case"balloon":return [{key:"E",label:"Fly in Robert Boyle's hot air balloon",fn:startRide}];
+ case"wm_rocket":return [{key:"E",label:"Ride the rocket into space 🚀",fn:startRocket}];
  case"wm_scales":return [{key:"E",label:"Open Planet Scales (mass vs weight)",fn:openScales}];
  case"wm_sort":return [{key:"E",label:"Play Mass or Weight? (sorting)",fn:openWMSort}];
  case"iy_vars":return [{key:"E",label:"Open the Variable Sorter",fn:openVars}];
@@ -2519,15 +2579,15 @@ const bindQuit=()=>{const q=$("#quit");if(q)q.onclick=closeOverlay};
 function levelSelect(z){openOverlay("challenge");const t=tier(z.id),best=save.best[z.id]||[0,0,0];
  card.innerHTML=`<div class="ch-head"><div><div class="ch-unit" style="--z:${z.color}"><i></i>${esc(z.unit)}</div><h2>${esc(z.name)}</h2></div>${quitBtn}</div>
  <p class="hint" style="margin-top:8px">Win Level 1 to get the crystal. Each level unlocks the next one. Harder levels pay more coins.</p>
- <div class="levels">${LV.map((L,i)=>{const open=i<=t,done=i<t;return `<button class="lvb" data-l="${i}" ${open?"":"disabled"}><span class="medal" style="background:${open?L.col:"#b9c0c9"}">${i+1}</span><span><b>${L.n} · ${L.medal}</b><small>${L.sub} · ${COIN} ${L.pay} per correct answer</small></span><span class="st">${done?`Won · best ${best[i]}/6`:open?"Play":"Locked"}</span></button>`}).join("")}</div>`;
+ <div class="levels">${LV.map((L,i)=>{const open=i<=t,done=i<t;return `<button class="lvb" data-l="${i}" ${open?"":"disabled"}><span class="medal" style="background:${open?L.col:"#b9c0c9"}">${i+1}</span><span><b>${L.n} · ${L.medal}</b><small>${L.sub} · ${COIN} ${L.pay} per correct answer</small></span><span class="st">${done?`Won · best ${best[i]||0}/${L.nq}`:open?"Play":"Locked"}</span></button>`}).join("")}</div>`;
  bindQuit();card.querySelectorAll(".lvb").forEach(b=>b.onclick=()=>startChallenge(z,+b.dataset.l))}
 function prepMCQ(q){const ord=shuffle(q.o.map((_,i)=>i));return {type:"mcq",q:q.q,e:q.e,pics:q.pics,data:q.data,spot:q.spot,o:ord.map(i=>q.o[i]),a:ord.indexOf(q.a)}}
 function prepSort(s){const it=shuffle(s.items).slice(0,s.n||s.items.length);return {type:"sort",title:s.title,bins:s.bins,left:it.map(([t,b])=>({t,b})),placed:s.bins.map(()=>[]),miss:0,sel:-1}}
 function prepOrder(o){return {type:"order",title:o.title,steps:o.steps,left:shuffle(o.steps),done:[],miss:0}}
 function startChallenge(z,L){if(z.id!=="tower"&&(FAILS[z.id+L]||0)>=2)return studyCard(z,L,MISSED[z.id+L]||[]);let rounds;
  if(z.id==="tower")rounds=BOSS.qs.map(q=>prepMCQ(Object.assign({data:BOSS.data},q)));
- else{const pool=Q[z.id][L],key=z.id+L,seen=RECENT[key]||new Set();const nm=6-(pool.sort?1:0)-(pool.order?1:0);const cand=shuffle(pool.mcq.slice());cand.sort((a,b)=>(seen.has(a.q)?1:0)-(seen.has(b.q)?1:0));rounds=cand.slice(0,nm).map(prepMCQ);RECENT[key]=new Set(rounds.map(r=>r.q));if(pool.sort)rounds.splice(2+(Math.random()*3|0),0,prepSort(pool.sort));if(pool.order)rounds.splice(1+(Math.random()*4|0),0,prepOrder(pool.order))}
- openOverlay("challenge");ch={z,L,rounds,base:rounds.length,extra:0,combo:0,perfect:true,used:new Set(rounds.map(r=>r.q||r.title)),lastPay:0,whyOn:false,i:0,score:0,res:[],pass:z.id==="tower"?BOSS.pass:4,earned:0,hint:false,pay:z.id==="tower"?10:LV[L].pay};render()}
+ else{const pool=L>=3?{mcq:poolFor(z.id,L)}:Q[z.id][L],key=z.id+L,seen=RECENT[key]||new Set();const nm=L>=3?LV[L].nq:6-(pool.sort?1:0)-(pool.order?1:0);const cand=shuffle(pool.mcq.slice());cand.sort((a,b)=>(seen.has(a.q)?1:0)-(seen.has(b.q)?1:0));rounds=cand.slice(0,nm).map(prepMCQ);RECENT[key]=new Set(rounds.map(r=>r.q));if(pool.sort)rounds.splice(2+(Math.random()*3|0),0,prepSort(pool.sort));if(pool.order)rounds.splice(1+(Math.random()*4|0),0,prepOrder(pool.order))}
+ openOverlay("challenge");ch={z,L,rounds,base:rounds.length,extra:0,combo:0,perfect:true,used:new Set(rounds.map(r=>r.q||r.title)),lastPay:0,whyOn:false,i:0,score:0,res:[],pass:z.id==="tower"?BOSS.pass:(LV[L].pass||4),earned:0,hint:false,pay:z.id==="tower"?10:LV[L].pay};render()}
 function head(){const z=ch.z,lvTxt=z.id==="tower"?"":` · ${LV[ch.L].n} ${LV[ch.L].medal}`;return `<div class="ch-head"><div><div class="ch-unit" style="--z:${z.color}"><i></i>${esc(z.unit)}${lvTxt}</div><h2>${esc(z.name)}</h2></div>${quitBtn}</div>
  <div class="dots" aria-label="Question ${ch.i+1} of ${ch.rounds.length}">${ch.rounds.map((r,k)=>`<span class="${k<ch.i?(ch.res[k]?"ok":"no"):k===ch.i?"now":""}"></span>`).join("")}</div>`}
 const spk=()=>canSpeak?`<button class="icon" id="say" aria-label="Read aloud">${SPK}</button>`:"";
@@ -2543,7 +2603,7 @@ function renderMCQ(r){const lens=has("lens")&&!ch.hint&&!r.pics;
  <div class="opts${r.pics?" pics":""}">${r.o.map((t,k)=>`<button class="opt" data-k="${k}"><span class="let">${"ABCD"[k]}</span>${r.pics?picFor(t):`<span>${esc(t)}</span>`}</button>`).join("")}</div><div id="fb"></div>`;
  bindQuit();const say=$("#say");if(say)say.onclick=()=>speak(r.q+". "+(r.pics?"":r.o.map((t,k)=>"ABCD"[k]+": "+t).join(". ")));
  const h=$("#hint");if(h)h.onclick=()=>{ch.hint=true;const wrong=[...card.querySelectorAll(".opt")].filter(o=>+o.dataset.k!==r.a&&!o.disabled);const o=wrong[Math.random()*wrong.length|0];o.disabled=true;o.classList.add("gone");h.remove()};
- card.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(ch.res[ch.i]!==undefined||ch.whyOn)return;const k=+b.dataset.k,ok=k===r.a,two=ok&&ch.L===2&&ch.z.id!=="tower"&&!r.half&&(ch.whyN||0)<1;
+ card.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(ch.res[ch.i]!==undefined||ch.whyOn)return;const k=+b.dataset.k,ok=k===r.a,two=ok&&ch.z.id!=="tower"&&!r.half&&(ch.whyN||0)<(LV[ch.L].why||0);
   card.querySelectorAll(".opt").forEach((o,j)=>{o.disabled=true;if(j===r.a)o.classList.add("right");else if(j===k)o.classList.add("wrong")});const hh=$("#hint");if(hh)hh.remove();
   if(two){ch.whyOn=true;ch.whyN=(ch.whyN||0)+1;sfx.good();return askWhy(r)}
   ch.res[ch.i]=ok;scoreRound(ok,r);ok?sfx.good():sfx.bad();const v=ok?"":addVariant(r);feedback(ok,(ok?"":`The answer is ${"ABCD"[r.a]}. `)+r.e+v)})}
@@ -2561,11 +2621,11 @@ function renderSort(r){card.innerHTML=head()+`<div class="qrow"><p class="q">${e
   else{r.miss++;sfx.bad();const c=pool.querySelector(`[data-i="${r.sel}"]`);if(c){c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake")}toast("Not that box. Try again!")}})}
 const STAR=on=>`<svg width="38" height="38" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.1l1.5-7L2 9.3l7-.8z" fill="${on?"#ffc93c":"#e3e6eb"}" stroke="#1d2b3a" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 function finish(){const z=ch.z,n=ch.base||ch.rounds.length,ok=ch.score>=ch.pass,fkey=z.id+(ch.L||0),perfect=ch.perfect&&ch.extra===0&&ch.res.slice(0,n).every(Boolean),missed=ch.rounds.filter((r,k)=>ch.res[k]===false).map(r=>r.e||r.title).filter(Boolean);FAILS[fkey]=ok?0:(FAILS[fkey]||0)+1;MISSED[fkey]=missed;let msg,bonus=0,btns;if(perfect){bonus+=20;award(20);save.perfect=(save.perfect||0)+1}
- if(z.id!=="tower"){const L=ch.L,b=save.best[z.id]||[0,0,0];b[L]=Math.max(b[L],ch.score);save.best[z.id]=b;const first=ok&&tier(z.id)===L;
+ if(z.id!=="tower"){const L=ch.L,b=save.best[z.id]||[0,0,0];b[L]=Math.max(b[L]||0,ch.score);save.best[z.id]=b;const first=ok&&tier(z.id)===L;
   if(first){save.tiers[z.id]=L+1;bonus+=LV[L].bonus;award(LV[L].bonus)}persist();
-  if(ok){sfx.win();msg=first?(L===0?`You won the ${esc(z.name)} crystal! ${nCrystals()===4&&!save.won?"Now go to the Final Tower.":""} Level 2 is now open.`:L===1?"Silver medal! Level 3 (Gold) is now open.":"GOLD medal! You are an expert in this unit."):"You beat this level again. Great practice!"}
+  if(ok){sfx.win();msg=first?(L===0?`You won the ${esc(z.name)} crystal! ${nCrystals()===4&&!save.won?"Now go to the Final Tower.":""} Level 2 is now open.`:L===1?"Silver medal! Level 3 (Gold) is now open.":L===2?"GOLD medal! Level 4 (Platinum) is now open. It is much harder!":L===3?"PLATINUM medal! Level 5 (Diamond) is now open. Only experts win it!":"💎 DIAMOND medal! You have mastered this unit."):"You beat this level again. Great practice!"}
   else msg=`You need ${ch.pass} out of ${n} to win. Read the feedback and try again!`;
-  btns=ok&&L<2&&tier(z.id)>L+0?`<button class="big" id="nextL">Try ${LV[L+1].n} (${LV[L+1].medal})</button><button class="big alt" id="back">Back to the island</button>`:ok?`<button class="big" id="back">Back to the island</button>`:FAILS[fkey]>=2?`<button class="big" id="study">Read the study card</button><button class="big alt" id="back">Back to the island</button>`:`<button class="big" id="again">Try again</button><button class="big alt" id="back">Back to the island</button>`}
+  btns=ok&&L<LV.length-1&&tier(z.id)>L+0?`<button class="big" id="nextL">Try ${LV[L+1].n} (${LV[L+1].medal})</button><button class="big alt" id="back">Back to the island</button>`:ok?`<button class="big" id="back">Back to the island</button>`:FAILS[fkey]>=2?`<button class="big" id="study">Read the study card</button><button class="big alt" id="back">Back to the island</button>`:`<button class="big" id="again">Try again</button><button class="big alt" id="back">Back to the island</button>`}
  else{save.towerBest=Math.max(save.towerBest,ch.score);if(ok){if(!save.won){save.won=true;bonus+=100;award(100)}persist();sfx.win();return certificate(bonus)}persist();msg=`You need ${ch.pass} out of ${n} to beat the tower. Look at the data table carefully and try again!`;btns=`<button class="big" id="again">Try again</button><button class="big alt" id="back">Back to the island</button>`}
  card.innerHTML=`<div class="result"><div class="ch-unit" style="--z:${z.color};justify-content:center"><i></i>${esc(z.unit)}${z.id==="tower"?"":" · "+LV[ch.L].n}</div><h2>${ok?"Level complete!":"Nearly there!"}</h2>
   <div class="stars">${Array.from({length:n},(_,k)=>STAR(k<Math.floor(ch.score))).join("")}</div><div class="score">${ch.score}/${n}</div>${perfect?`<p><b>⭐ Perfect round! +20 bonus coins</b></p>`:""}<p>${msg}</p><p><b>${COIN} +${ch.earned+bonus} coins</b>${bonus?` (including a ${bonus} coin bonus)`:""}</p><div class="row">${btns}</div></div>`;
@@ -2792,7 +2852,7 @@ const lbMk=()=>{let ok=null,fail=null;const go=pr=>pr.then(r=>r.json()).then(j=>
 const LB_WEB={withSuccessHandler:f=>lbMk().withSuccessHandler(f),withFailureHandler:f=>lbMk().withFailureHandler(f),submitScore:d=>lbMk().submitScore(d),getBoard:()=>lbMk().getBoard()};
 const GAS=(typeof google!=="undefined"&&google.script&&google.script.run)?google.script.run:(typeof fetch==="function"&&(/github\.io$/i.test(location.hostname)||location.protocol==="file:"))?LB_WEB:null;
 let lbSig="",lbLast=0,lbTimer=0;
-const lbStats=()=>({id:save.uid,name:save.name,cls:save.cls,level:plevel(),rank:rank(plevel()),crystals:nCrystals(),medals:ZONES.reduce((a,z)=>a+tier(z.id),0),labs:Object.keys(save.labs).length,cards:SCIS.filter(o=>save.sciQ[o.id]).length,graphs:save.graph.done.length,coins:save.bank,minutes:Math.round(save.time/60),...trackStats()});
+const lbStats=()=>({id:save.uid,name:save.name,cls:save.cls,level:plevel(),rank:save.ssm?"Super Master":rank(plevel()),crystals:nCrystals(),medals:ZONES.reduce((a,z)=>a+tier(z.id),0),labs:Object.keys(save.labs).length,cards:SCIS.filter(o=>save.sciQ[o.id]).length,graphs:save.graph.done.length,coins:save.bank,minutes:Math.round(save.time/60),...trackStats()});
 function lbSend(force){if(tabLocked||!GAS||!save.uid||!save.name)return;const d=lbStats(),sig=[d.level,d.crystals,d.medals,d.labs,d.cards,d.graphs,d.cls,d.name].join("|"),now=Date.now();
  if(!force&&sig===lbSig&&now-lbLast<180000)return;if(!force&&now-lbLast<8000)return;lbSig=sig;lbLast=now;try{GAS.withFailureHandler(()=>{lbSig=""}).submitScore(d)}catch(e){}}
 const lbSort=(a,b)=>b.level-a.level||b.medals-a.medals||b.labs-a.labs||b.cards-a.cards||b.graphs-a.graphs||b.crystals-a.crystals;
@@ -2841,7 +2901,7 @@ function openHelp(){if(state!=="play")return;openOverlay("help");
  card.innerHTML=`<div class="help"><div class="ch-head"><h2>How to play</h2>${quitBtn}</div>
  <h3>Controls</h3><p style="margin:0">${CTRL}</p>
  <h3>Places on the island</h3><ul>${ZONES.map(z=>`<li><b>${esc(z.name)}</b> – ${esc(z.unit)} · ${tier(z.id)?LV[tier(z.id)-1].medal+" won":"not started"}</li>`).join("")}
- <li><b>Final Tower</b> (middle) – a CER challenge. Opens with all 4 crystals.</li><li><b>Graph Yard</b> (north-west) – build bar and line graphs with blocks.</li><li><b>Science Lab</b> (south-east, glass dome) – walk inside. Put on goggles and a lab coat, then do a real experiment at each bench (one per unit). Use the lab computer for spot-the-problem labs.</li><li><b>Mr. Ben</b> walks around the island. Walk up to him and ask him a science question.</li><li><b>Famous scientists</b> walk around the island talking about their discoveries. Talk to them to collect scientist cards. See your cards at the <b>Hall of Scientists</b> (far south-west).</li><li><b>Fast travel:</b> tap or click the round map (top right).</li><li><b>Class leaderboard:</b> the big yellow board near the start shows how classes 6.1 to 6.7 are doing. Tap the trophy button to see every player. It works when you open the game from your class link.</li><li><b>Science Arcade</b> (far south) – play Sort Rush and Memory Match, and spend coins at the Capsule Prize Machine to win squishies and creature pets.</li><li><b>Mr. Travis</b> walks around the island in his Florida Man T-shirt. Talk to him for the Quick-Fire True or False challenge.</li><li><b>Weight & Mass Lab</b> (east) – compare mass and weight on four planets. Stand on the Moon and jump!</li><li><b>Investigation Yard</b> (south-west) – sort variables, build the scientific method and check fair tests.</li><li><b>Vehicles</b> – buy a skateboard, bike, go-kart or even a super car at the Lab Shop to travel faster.</li><li><b>Test Prep Academy</b> (west, near Mr. Travis) – a Practice Paper, a Skills Gym and a Word Bank to get ready for your test.</li><li><b>Daily Challenge</b> (next to the start) – 5 new questions every day. Keep your 🔥 streak going!</li><li><b>Class target:</b> your class earns 100 medals together to set off fireworks over the island.</li><li><b>Particle Zone</b> (north, past Matter Mountain) – see the particles in a solid, a liquid and a gas. Heat and cool the chamber to watch them change state.</li><li><b>Energy Coaster</b> (south-east) – ride it and watch GPE, KE and thermal energy change.</li><li>Explore the <b>Farm</b>, <b>Duck Pond</b>, <b>Forest</b> and <b>Meadow</b> to find animals.</li><li><b>Lab Shop</b> (south-west) – buy upgrades, hats, outfits and pets.</li><li><b>Sky Steps</b> (north-east) – jump to the bonus chest. You need Super Jump or Double Jump for the last step.</li></ul>
+ <li><b>Final Tower</b> (middle) – a CER challenge. Opens with all 4 crystals.</li><li><b>Graph Yard</b> (north-west) – build bar and line graphs with blocks.</li><li><b>Science Lab</b> (south-east, glass dome) – walk inside. Put on goggles and a lab coat, then do a real experiment at each bench (one per unit). Use the lab computer for spot-the-problem labs.</li><li><b>Mr. Ben</b> walks around the island. Walk up to him and ask him a science question.</li><li><b>Famous scientists</b> walk around the island talking about their discoveries. Talk to them to collect scientist cards. See your cards at the <b>Hall of Scientists</b> (far south-west).</li><li><b>Fast travel:</b> tap or click the round map (top right).</li><li><b>Class leaderboard:</b> the big yellow board near the start shows how classes 6.1 to 6.7 are doing. Tap the trophy button to see every player. It works when you open the game from your class link.</li><li><b>Science Arcade</b> (far south) – play Sort Rush and Memory Match, and spend coins at the Capsule Prize Machine to win squishies and creature pets.</li><li><b>Mr. Travis</b> walks around the island in his Florida Man T-shirt. Talk to him for the Quick-Fire True or False challenge.</li><li><b>Weight & Mass Lab</b> (east) – compare mass and weight on four planets, stand on the Moon and jump, and ride the rocket into space.</li><li><b>Level 4 Platinum and Level 5 Diamond</b> – much harder levels in every zone.</li><li><b>Super Science Master</b> – the hardest title on the island. Tap your level badge to see the 6 challenges.</li><li><b>Investigation Yard</b> (south-west) – sort variables, build the scientific method and check fair tests.</li><li><b>Vehicles</b> – buy a skateboard, bike, go-kart or even a super car at the Lab Shop to travel faster.</li><li><b>Test Prep Academy</b> (west, near Mr. Travis) – a Practice Paper, a Skills Gym and a Word Bank to get ready for your test.</li><li><b>Daily Challenge</b> (next to the start) – 5 new questions every day. Keep your 🔥 streak going!</li><li><b>Class target:</b> your class earns 100 medals together to set off fireworks over the island.</li><li><b>Particle Zone</b> (north, past Matter Mountain) – see the particles in a solid, a liquid and a gas. Heat and cool the chamber to watch them change state.</li><li><b>Energy Coaster</b> (south-east) – ride it and watch GPE, KE and thermal energy change.</li><li>Explore the <b>Farm</b>, <b>Duck Pond</b>, <b>Forest</b> and <b>Meadow</b> to find animals.</li><li><b>Lab Shop</b> (south-west) – buy upgrades, hats, outfits and pets.</li><li><b>Sky Steps</b> (north-east) – jump to the bonus chest. You need Super Jump or Double Jump for the last step.</li></ul>
  <h3>Coins and levels</h3><ul><li>Correct answers: Level 1 = 5 coins, Level 2 = 10, Level 3 = 15. Winning a level for the first time gives a bonus.</li><li>Gold coins on the island = ${COINVAL} each. Graphs = 30 coins. Lab reports = 40 coins.</li><li>Your player level goes up each time you win a new zone level. Some shop items need a higher level.</li><li>Tap the speaker button to hear a question read aloud.</li><li>Your progress is saved on this device.</li></ul>
  <h3>Start again</h3><p class="small" style="margin:0 0 8px">This deletes all progress, coins and items on this device.</p><button class="big alt" id="reset">Reset my progress</button></div>`;
  bindQuit();
@@ -2858,7 +2918,7 @@ $("#play").addEventListener("click",()=>{const nm=$("#nm").value.trim().replace(
  save.name=nm.slice(0,16);save.cls=cl;if(!save.uid)save.uid=Math.random().toString(36).slice(2,10)+Date.now().toString(36);persist();setTimeout(()=>lbSend(true),1500);setTimeout(cbFetch,3500);cbNext=performance.now()+45000;
  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}
  setAvatar();$("#title").hidden=true;$("#hud").hidden=false;if(touch){$("#joy").hidden=false;$("#jump").hidden=false}
- state="play";yaw=0;lastLevel=plevel();hud();toast(`Welcome, ${save.name}! Walk to a glowing pad.`)});
+ state="play";yaw=0;lastLevel=plevel();hud();toast(`Welcome, ${save.name}! Walk to a glowing pad.`);setTimeout(()=>{if(state==="play")whatsNew()},900)});
 $("#nm").addEventListener("keydown",e=>{if(e.key==="Enter")$("#play").click()});$("#cls").value=[...G6,"VISIT"].includes(clsNorm(save.cls))?clsNorm(save.cls):"";$("#cls").addEventListener("keydown",e=>{if(e.key==="Enter")$("#play").click()});
 
 /* ================= loop ================= */
@@ -2920,12 +2980,12 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  water.position.y=-.55+Math.sin(T*.8)*.06;
  {const fx=state==="title"?0:P.pos.x,fz=state==="title"?0:P.pos.z;sun.position.set(fx+80,130,fz+50);sun.target.position.set(fx,0,fz);sun.target.updateMatrixWorld()}updateCritters(dt);
  if(state==="title"){const a=T*.06;camera.position.set(Math.sin(a)*240,115,Math.cos(a)*240);camera.lookAt(0,3,0)}
- else if(avatar){avatar.position.copy(P.pos);avatar.rotation.y=P.head;vehTick(dt);thinkTick();nameTag.position.set(P.pos.x,P.pos.y+(save.equip.hat==="wizard"?4.6:3.85)+(vehOn()?VEH[save.equip.ride].lift:0),P.pos.z);
+ else if(avatar){avatar.position.copy(P.pos);avatar.rotation.y=P.head;vehTick(dt);thinkTick();rocketTick(dt);if(avatar.userData.aura)avatar.userData.aura.rotation.z+=dt*2;nameTag.position.set(P.pos.x,P.pos.y+(save.equip.hat==="wizard"?4.6:3.85)+(vehOn()?VEH[save.equip.ride].lift:0),P.pos.z);
   const u=avatar.userData;if(u.cape)u.cape.rotation.x=.12+P.moving*.55+Math.sin(T*9)*.08*(1+P.moving);if(u.wings)u.wings.forEach(w=>w.p.rotation.y=w.s*(.25+Math.sin(T*(P.ground?4:12))*.35));
   updatePet(dt);
-  if(ride)tgt.set(bal2.position.x,bal2.position.y+(camera.aspect<1?1.2:4.2),bal2.position.z);else if(coast)tgt.set(cCar.position.x,cCar.position.y+(camera.aspect<1?1.4:2.8),cCar.position.z);else tgt.set(P.pos.x,P.pos.y+2.4,P.pos.z);const cd=inLab?Math.min(camDist,8):camDist;want.set(tgt.x+Math.sin(yaw)*Math.cos(pitch)*cd,tgt.y+Math.sin(pitch)*cd,tgt.z+Math.cos(yaw)*Math.cos(pitch)*cd);
+  if(ride)tgt.set(bal2.position.x,bal2.position.y+(camera.aspect<1?1.2:4.2),bal2.position.z);else if(coast)tgt.set(cCar.position.x,cCar.position.y+(camera.aspect<1?1.4:2.8),cCar.position.z);else if(rocket)tgt.set(rkG.position.x,rkG.position.y+6,rkG.position.z);else tgt.set(P.pos.x,P.pos.y+2.4,P.pos.z);const cd=inLab?Math.min(camDist,8):camDist;want.set(tgt.x+Math.sin(yaw)*Math.cos(pitch)*cd,tgt.y+Math.sin(pitch)*cd,tgt.z+Math.cos(yaw)*Math.cos(pitch)*cd);
   if(closeSt){const c=closeSt.cam,d0=Math.hypot(c.pos[0]-c.look[0],c.pos[1]-c.look[1],c.pos[2]-c.look[2]),need=(closeSt.hw||3.7)/(Math.tan(camera.fov*Math.PI/360)*Math.min(camera.aspect,1.7)),bk=Math.max(.9,need/d0);want.set(c.look[0]+(c.pos[0]-c.look[0])*bk,c.look[1]+(c.pos[1]-c.look[1])*bk,c.look[2]+(c.pos[2]-c.look[2])*bk);lookTo.set(...c.look);yaw+=(0-yaw)*Math.min(1,dt*4)}else lookTo.copy(tgt);
-  avatar.visible=!closeSt;nameTag.visible=!closeSt;if(pet)pet.visible=!closeSt&&!ride&&!coast;
+  avatar.visible=!closeSt;nameTag.visible=!closeSt;if(pet)pet.visible=!closeSt&&!ride&&!coast&&!rocket;
   camera.position.lerp(want,1-Math.exp(-dt*(closeSt?4:9)));lookV.lerp(lookTo,1-Math.exp(-dt*6));if(inLab){camera.position.x=clamp(camera.position.x,LB.x0+.5,LB.x1-.5);camera.position.z=clamp(camera.position.z,LB.z0+.5,LB.z1-.5);camera.position.y=clamp(camera.position.y,.6,7.5)}camera.lookAt(lookV);
   if(frame%3===0)drawMap();if(frame%60===0)cbTick();if(frame%30===0&&state==="play")goal();if(frame%8===0)graphHud();if(frame%120===0&&state!=="title")lbSend(false)}
  if(inLab||l2on)lab2dTick();renderer.render(scene,camera)}
