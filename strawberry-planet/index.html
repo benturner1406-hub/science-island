@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Strawberry Planet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful storybook adventure for an 11-year-old explorer
+   IDEA: a candy-box game cartridge — sticker-like panels on a pink sky
+   PICTURE: the live voxel world fills the screen; HUD sits on it like stickers
+   COLOUR and TYPE: strawberry red, chocolate brown, mint accent; Fredoka titles, Lexend body
+   LAYOUT: quest top-left, stats top-right, hotbar bottom-centre, dialogue bottom */
+:root{--red:#e2304a;--pink:#ff6f9a;--choc:#4a2516;--mint:#2fbf9b;--paper:#fffdfb;--ink:#2a1219;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#ffc9d6;color:var(--ink);font:16px/1.45 Lexend,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+h1,h2,h3,b.n{font-family:Fredoka,Lexend,sans-serif}
+.panel{background:var(--paper);border:3px solid var(--choc);border-radius:16px;box-shadow:0 5px 0 var(--choc)}
+button{font:600 16px Lexend,sans-serif;min-height:44px;padding:8px 16px;border-radius:12px;border:3px solid var(--choc);background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--choc)}
+button:hover{background:#ffe6ee}button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+button.go{background:var(--red);color:#fff}button.go:hover{background:#c91f3a}
+button:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#sky{position:fixed;inset:0;background:linear-gradient(#ff9fbc 0%,#ffc4d2 45%,#ffe2d8 70%);overflow:hidden;transition:background 2s}
+#sky.snow{background:linear-gradient(#cfd3e6,#eceef6 60%)}
+#sky.cocoa{background:linear-gradient(#c98c86,#e9bfae 60%)}
+#strip{position:absolute;left:-50%;top:4%;width:400%;height:40%}
+#strip svg{position:absolute;overflow:visible}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+</style>
+<div id="sky"><div id="strip">
+<svg style="left:12%;top:8%" width="90" height="90" viewBox="0 0 90 90" aria-hidden="true"><ellipse cx="45" cy="30" rx="36" ry="16" fill="#b9f0d6"/><ellipse cx="45" cy="45" rx="40" ry="8" fill="#fff6e8"/><ellipse cx="45" cy="58" rx="36" ry="16" fill="#9fe6c6"/></svg>
+<svg style="left:37%;top:28%" width="120" height="60" viewBox="0 0 120 60" aria-hidden="true"><ellipse cx="60" cy="30" rx="56" ry="20" fill="none" stroke="#ffd36e" stroke-width="10"/><ellipse cx="60" cy="30" rx="56" ry="20" fill="none" stroke="#ff7fae" stroke-width="5" stroke-dasharray="3 9"/></svg>
+<svg style="left:63%;top:2%" width="70" height="70" viewBox="0 0 90 90" aria-hidden="true"><ellipse cx="45" cy="30" rx="36" ry="16" fill="#ffc0de"/><ellipse cx="45" cy="45" rx="40" ry="8" fill="#fff6e8"/><ellipse cx="45" cy="58" rx="36" ry="16" fill="#f7a3cb"/></svg>
+<svg style="left:87%;top:30%" width="120" height="60" viewBox="0 0 120 60" aria-hidden="true"><ellipse cx="60" cy="30" rx="56" ry="20" fill="none" stroke="#ffd36e" stroke-width="10"/></svg>
+</div></div>
+<canvas id="c"></canvas>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}
+#quest{position:absolute;left:12px;top:12px;width:min(340px,46vw);padding:10px 14px}
+#quest h2{margin:0 0 4px;font-size:19px;line-height:1.1;color:var(--red);display:flex;gap:8px;align-items:center}
+#arrow{width:26px;height:26px;flex:none;margin-left:auto;transition:transform .15s}
+#qo{margin:0;padding:0;list-style:none;font-size:15px}
+#qo li{display:flex;gap:8px;align-items:flex-start;margin:3px 0}
+#qo li::before{content:"";flex:none;width:15px;height:15px;margin-top:3px;border:2px solid var(--choc);border-radius:4px;background:#fff}
+#qo li.ok{color:#7a6a6e;text-decoration:line-through}#qo li.ok::before{background:var(--mint)}
+#stats{position:absolute;right:12px;top:12px;width:min(250px,40vw);padding:10px 14px;font-size:14px}
+#hp{display:flex;gap:2px;flex-wrap:wrap;margin-bottom:6px}
+#hp svg{width:19px;height:17px}
+.lab{display:block;margin:4px 0 2px;font-weight:600}
+.bar{height:12px;border:2px solid var(--choc);border-radius:8px;background:#fff;overflow:hidden}
+.bar i{display:block;height:100%;width:50%;background:linear-gradient(#7ee6ff,#33b6e0)}
+#mess{background:linear-gradient(#a0643c,#5a2e16)}
+#wx,#bio,#town,#sv{margin:6px 0 0;font-size:13px}#sv{color:#6d5b60;font-size:12px}#town{color:#b07a00;font-weight:600}#bio{font-weight:600;color:var(--red)}
+#cross{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px}
+#cross::before,#cross::after{content:"";position:absolute;background:#fff;box-shadow:0 0 0 1.5px var(--choc)}
+#cross::before{left:14px;top:7px;width:2px;height:16px}#cross::after{left:7px;top:14px;width:16px;height:2px}
+#ring{position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(var(--red) calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 15px,#000 16px);mask:radial-gradient(circle,transparent 15px,#000 16px);opacity:.9}
+#bubble{position:absolute;max-width:240px;padding:8px 12px;font-size:15px;transform:translate(-50%,-100%);display:none}
+#bubble::after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-8px;border:8px solid transparent;border-top-color:var(--choc)}
+#bubble b{color:var(--pink);font-family:Fredoka}
+.mk{position:absolute;transform:translate(-50%,-100%);font:600 13px Lexend;color:#fff;background:var(--choc);padding:3px 9px;border-radius:10px;white-space:nowrap}
+.mk::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--choc)}
+#toasts{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center}
+.toast{padding:6px 14px;font-size:15px;animation:tin .25s}
+@keyframes tin{from{transform:translateY(-8px);opacity:0}}
+#barwrap{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);text-align:center}
+#selname{margin:0 0 4px;font-weight:600;color:#fff;text-shadow:0 2px 0 var(--choc),0 0 4px var(--choc)}
+#hotbar{display:inline-flex;gap:5px;padding:6px;pointer-events:auto;border-radius:14px}
+.slot{position:relative;width:48px;height:48px;border:3px solid var(--choc);border-radius:10px;background:#fff;padding:4px;cursor:pointer}
+.slot img{width:100%;height:100%;image-rendering:pixelated;display:block;border-radius:4px}
+.slot span{position:absolute;right:2px;bottom:0;font:700 13px Fredoka;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+.slot.on{border-color:var(--red);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--red)}
+.empty{padding:10px 14px;font-size:14px;color:#6d5b60}
+#hint{position:absolute;left:12px;bottom:12px;margin:0;font-size:13px;color:#fff;text-shadow:0 1px 2px var(--choc),0 0 3px var(--choc)}
+#paused{position:absolute;left:50%;top:58%;transform:translateX(-50%);padding:8px 16px;font-weight:600;display:none}
+@media(max-width:700px){#quest{width:56vw;font-size:13px}#qo{font-size:13px}#stats{width:38vw}.slot{width:40px;height:40px}#hint{display:none}}
+</style>
+<div id="hud">
+  <div id="quest" class="panel"><h2><span id="qt">Act 1 · Crash &amp; Rescue</span><svg id="arrow" viewBox="0 0 26 26" aria-label="direction to goal"><circle cx="13" cy="13" r="12" fill="#fff" stroke="#4a2516" stroke-width="2"/><path d="M13 4l6 12h-4.5v6h-3v-6H7z" fill="#e2304a"/></svg></h2><ul id="qo"></ul></div>
+  <div id="stats" class="panel"><div id="hp"></div><span class="lab">Jetpack fuel</span><div class="bar"><i id="fuel"></i></div><span class="lab">Ted's Mess-O-Meter</span><div class="bar"><i id="mess"></i></div><p id="wx">Weather: Clear</p><p id="bio">Strawberry Fields</p><p id="town" hidden></p><p id="sv"></p></div>
+  <div id="cross"><i id="ring"></i></div>
+  <div id="bubble" class="panel"></div>
+  <div id="markers"></div>
+  <div id="toasts"></div>
+  <div id="barwrap"><p id="selname"></p><div id="hotbar" class="panel"></div></div>
+  <p id="hint">H help · B craft · E talk · C clean Ted · V camera</p>
+  <p id="paused" class="panel">Click the game to keep playing</p>
+</div>
+
+<style>
+#dlg{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);width:min(640px,94vw);padding:14px 18px}
+#who{font-size:20px;color:var(--red)}
+#say{margin:4px 0 6px;font-size:18px;line-height:1.5}
+#tr{margin:0 0 8px;font-size:16px;color:#6b3a52;background:#ffeef4;border-radius:10px;padding:6px 10px}
+#ch{display:flex;flex-direction:column;gap:8px}
+#ch button{text-align:left}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:86vh;overflow:auto;padding:16px 20px}
+.modal h3{margin:0 0 8px;font-size:24px;color:var(--red)}
+.rc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:2px dashed #e9c9d3}
+.rc p{margin:0;font-size:14px;color:#6d5b60}
+.need{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:14px}
+.need span{display:flex;align-items:center;gap:3px;padding:1px 6px;border-radius:8px;background:#f6eef0}
+.need span.no{background:#ffd9de;color:#a3122b}
+.need img{width:20px;height:20px;image-rendering:pixelated}
+#help ul{padding-left:20px;margin:0 0 12px}#help li{margin:3px 0}
+kbd{font:600 13px Lexend;border:2px solid var(--choc);border-radius:6px;padding:0 5px;background:#fff}
+</style>
+<div id="dlg" class="panel" hidden><b id="who" class="n"></b><p id="say"></p><p id="tr" hidden></p><div id="ch"></div></div>
+<div id="craft" class="panel modal" hidden><h3>Multi-tool workbench</h3><p style="margin:0">Combine what you've collected. Press <kbd>B</kbd> or <kbd>Esc</kbd> to close.</p><div id="rlist"></div><button id="cclose">Close</button></div>
+<div id="help" class="panel modal" hidden><h3>How to play</h3>
+<ul>
+<li><kbd>W A S D</kbd> move · mouse looks around (<kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> also look)</li>
+<li><kbd>Space</kbd> jump · hold <kbd>Space</kbd> in the air for the jetpack</li>
+<li>Hold left mouse (or <kbd>F</kbd>) to mine · right mouse (or <kbd>R</kbd>) to place</li>
+<li><kbd>1</kbd>–<kbd>9</kbd> or mouse wheel picks a block · <kbd>B</kbd> crafting</li>
+<li><kbd>E</kbd> talk · <kbd>C</kbd> clean Pink Ted with whipped cream · <kbd>V</kbd> switch camera</li>
+<li>Gummy blocks bounce · whipped cream stops fall damage · hard candy is tough · caramel is sticky · marshmallow pads launch you</li>
+</ul><button id="hclose" class="go">Got it</button></div>
+
+<style>
+#start{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 70% 30%,#ffd6e1,#ff8fb0 60%,#e2507a);padding:16px;overflow:auto}
+#card{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center;width:min(900px,100%);padding:24px}
+#card h1{margin:0;font-size:clamp(36px,6vw,58px);line-height:1;color:var(--red);text-wrap:balance}
+#card .sub{margin:8px 0 14px;font:600 19px Fredoka;color:var(--choc)}
+#card p{margin:0 0 10px}
+#btns{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
+#card small{display:block;color:#6d5b60;font-size:13px}
+#acct{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:0 0 10px}#acct label{display:flex;flex-direction:column;font-weight:600;font-size:14px;gap:3px}#acct input{font:16px Lexend,sans-serif;min-height:44px;padding:6px 10px;border:3px solid var(--choc);border-radius:10px;width:150px;-webkit-user-select:text;user-select:text}#ppin{width:100px!important}
+#err{color:#a3122b;font-weight:600}
+#planet{width:100%;height:auto;animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@media(max-width:640px){#card{grid-template-columns:1fr}#planet{max-width:240px;margin:auto;grid-row:1}}
+#banner{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);width:min(520px,92vw);padding:20px 24px;text-align:center}
+#banner h3{margin:0 0 6px;font-size:30px;color:var(--red)}
+#touch{position:fixed;inset:0;pointer-events:none}
+#joy{position:absolute;left:14px;bottom:84px;width:116px;height:116px;border-radius:50%;background:rgba(255,255,255,.3);border:3px solid rgba(74,37,22,.55);pointer-events:auto;touch-action:none}
+#knob{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#fff;border:3px solid var(--choc)}
+#tbtns{position:absolute;right:12px;bottom:84px;display:grid;grid-template-columns:repeat(2,64px);gap:8px;pointer-events:auto}
+#tbtns button,#tside button{padding:2px;font-size:13px;min-height:56px;background:rgba(255,255,255,.88);touch-action:none}
+#tbtns .big{background:#ffe1ea}
+#tside{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+#tside button{min-height:44px;width:56px;font-size:12px}
+.touch .empty{display:none}
+.touch #hotbar{max-width:94vw;overflow-x:auto}
+.touch .slot{width:42px;height:42px;flex:none}
+.modal{touch-action:pan-y}
+@media(max-width:600px){
+#quest{left:8px;top:8px;width:calc(60vw - 12px);padding:6px 10px;border-width:2px;box-shadow:0 3px 0 var(--choc)}
+#quest h2{font-size:15px}#arrow{width:22px;height:22px}#qo,#qo li{font-size:12px;line-height:1.3}#qo li::before{width:12px;height:12px;margin-top:1px}
+#stats{right:8px;top:8px;width:calc(40vw - 12px);padding:6px 8px;font-size:11px;border-width:2px;box-shadow:0 3px 0 var(--choc)}
+#town,#sv{font-size:11px;margin-top:2px}#hp{gap:1px;margin-bottom:2px}#hp svg{width:11px;height:10px}.lab{font-size:11px;margin:2px 0 1px;line-height:1.2}.bar{height:8px}#wx{display:none}#bio{font-size:11px;margin-top:3px}
+#dlg{bottom:8px;width:calc(100vw - 16px);padding:10px 14px}#who{font-size:17px}#say{font-size:16px}#tr{font-size:14px}
+#bubble{max-width:200px;font-size:13px;padding:6px 10px}
+#tside{top:auto;bottom:220px;transform:none}
+}
+</style>
+<div id="start"><div id="card" class="panel">
+<div>
+<h1>Strawberry Planet</h1>
+<p class="sub">The Great Meltdown · Act 1: Crash &amp; Rescue</p>
+<p>Eve's rocket has crash-landed, and Pink Ted has tumbled into the Fudge Rapids. Chop gummy trees, craft planks, build a bridge and bring Ted home.</p>
+<div id="btns"><button id="play" class="go">Play</button><button id="cont" hidden>Continue</button></div>
+<p id="err"></p>
+<p id="cloudmsg" style="font-weight:600;color:#4a2516">Looking for your saved game…</p>
+<div id="acct" hidden><label>Your name<input id="pname" maxlength="20" autocomplete="off" spellcheck="false"></label><label>4-number PIN<input id="ppin" inputmode="numeric" maxlength="4" autocomplete="off"></label><button id="pfind">Find my game</button></div>
+<small>Best on a laptop or desktop with a mouse. Touch controls appear on tablets.</small>
+</div>
+<svg id="planet" viewBox="0 0 300 260" aria-label="Strawberry Planet with a rocket">
+<circle cx="150" cy="150" r="96" fill="#e2304a"/><path d="M60 120a96 96 0 0 1 180 0" fill="#ff5a72"/>
+<g fill="#ffe08a"><ellipse cx="110" cy="130" rx="5" ry="8"/><ellipse cx="160" cy="112" rx="5" ry="8"/><ellipse cx="200" cy="150" rx="5" ry="8"/><ellipse cx="130" cy="185" rx="5" ry="8"/><ellipse cx="180" cy="200" rx="5" ry="8"/><ellipse cx="90" cy="172" rx="5" ry="8"/><ellipse cx="225" cy="190" rx="5" ry="8"/></g>
+<path d="M150 58c-30-10-55 0-62 14 22-4 40 0 62 10 22-10 40-14 62-10-7-14-32-24-62-14z" fill="#3fbf6a"/><path d="M146 60l4-22 4 22z" fill="#2c9a50"/>
+<path d="M60 160c20 10 50 14 90 6" stroke="#5a2e16" stroke-width="9" fill="none" stroke-linecap="round"/>
+<g transform="translate(236 46) rotate(35)"><rect x="-11" y="-30" width="22" height="46" rx="6" fill="#fff" stroke="#4a2516" stroke-width="3"/><path d="M-11 -24 0 -46 11 -24z" fill="#ff6f9a" stroke="#4a2516" stroke-width="3"/><circle cy="-10" r="6" fill="#7ee6ff" stroke="#4a2516" stroke-width="3"/><path d="M-5 18h10l-5 18z" fill="#ffb347"/></g>
+<g transform="translate(40 70)"><circle r="16" fill="#ff8fb7" stroke="#4a2516" stroke-width="3"/><circle cx="-12" cy="-12" r="6" fill="#ff8fb7" stroke="#4a2516" stroke-width="3"/><circle cx="12" cy="-12" r="6" fill="#ff8fb7" stroke="#4a2516" stroke-width="3"/><circle cx="-5" cy="-3" r="2" fill="#2a1219"/><circle cx="5" cy="-3" r="2" fill="#2a1219"/><ellipse cy="5" rx="6" ry="4" fill="#ffd3e2"/></g>
+</svg>
+</div></div>
+<div id="banner" class="panel" hidden><h3 id="btitle"></h3><p id="btext"></p><button id="bclose" class="go">OK</button></div>
+<div id="touch" hidden><div id="joy"><div id="knob"></div></div>
+<div id="tbtns"><button data-t="mine">Mine</button><button data-t="jump" class="big">Jump</button><button data-t="place">Place</button><button data-t="talk">Talk</button></div><div id="tside"><button data-t="craft">Craft</button><button data-t="clean">Clean</button><button data-t="cam">Cam</button><button data-t="help">Help</button></div></div>
+
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s);
+const W=96,D=96,H=40,CS=16,NCX=W/CS,NCZ=D/CS,RIVER_Y=11;
+const cv=$('#c');
+const gl=cv.getContext('webgl',{antialias:false,alpha:true,premultipliedAlpha:false});
+if(!gl){$('#err').textContent='This device could not start 3D graphics (WebGL). Try Chrome, Edge or Safari on a newer device.';$('#play').disabled=true;}
+else main();
+
+function main(){
+// ---------- noise ----------
+const hsh=(x,z,s)=>{let h=(Math.imul(x|0,374761393)+Math.imul(z|0,668265263)+Math.imul(s|0,982451653))|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return (h>>>0)/4294967296;};
+const sm=t=>t*t*(3-2*t);
+function vn(x,z,s){const xi=Math.floor(x),zi=Math.floor(z),fx=sm(x-xi),fz=sm(z-zi),a=hsh(xi,zi,s),b=hsh(xi+1,zi,s),c=hsh(xi,zi+1,s),d=hsh(xi+1,zi+1,s);return a+(b-a)*fx+(c-a)*fz+(a-b-c+d)*fx*fz;}
+const fbm=(x,z,s)=>vn(x,z,s)*.6+vn(x*2,z*2,s+1)*.3+vn(x*4,z*4,s+2)*.1;
+const riverZ=x=>48+5*Math.sin(x*.09)+2*Math.sin(x*.23);
+
+// ---------- blocks: id, name, tiles [top,side,bottom], physics tags ----------
+const B=[];
+function def(id,n,t,o={}){B[id]=Object.assign({id,n,t:Array.isArray(t)?t:[t,t,t],solid:true,hard:.35,drop:id,tag:'normal'},o);}
+def(0,'Air',0,{solid:false});
+def(1,'Berry Dirt',1);
+def(2,'Berry Grass',[2,3,1],{drop:1});
+def(3,'Whipped Cream',4,{cushion:1,hard:.2,tag:'cushion'});
+def(4,'Sugar Crystal',5,{hard:.9,glow:1,tag:'ore'});
+def(5,'Hard Candy',6,{hard:1.4,tag:'reinforced'});
+def(6,'Gummy Wood',[10,7,10],{bounce:1,tag:'bouncy'});
+def(7,'Green Gummy Wood',[10,8,10],{bounce:1,drop:6,tag:'bouncy'});
+def(8,'Yellow Gummy Wood',[10,9,10],{bounce:1,drop:6,tag:'bouncy'});
+def(9,'Gummy Leaves',11,{bounce:1,hard:.15,tag:'bouncy'});
+def(10,'Fudge',12,{solid:false,fluid:1,tag:'fluid'});
+def(11,'Chocolate Rock',13,{hard:.6});
+def(12,'Waffle',14,{hard:.5});
+def(13,'Caramel',15,{sticky:1,tag:'sticky'});
+def(14,'Mint Chip Ore',16,{hard:.9,tag:'ore'});
+def(15,'Strawberry',17,{hard:.4});
+def(16,'Cocoa Cloud',18,{cushion:1,hard:.2,tag:'cushion'});
+def(17,'Marshmallow Pad',[19,20,19],{launch:1,tag:'launchpad'});
+def(18,'Gummy Planks',21,{hard:.4});
+def(19,'Licorice Bedrock',22,{hard:Infinity,tag:'unbreakable'});
+def(20,'Workbench',[23,24,21],{hard:.5});
+def(21,'Mint Moss',[25,26,1],{drop:1});
+def(22,'Candy Cane Block',27,{hard:1.4,tag:'reinforced'});
+def(23,'Sprinkle Lamp',28,{hard:.3,glow:2,tag:'glowing'});
+def(24,'Super Gummy',29,{bounce:2,tag:'super bouncy'});
+def(25,'Cocoa Glass',30,{hard:.3,tag:'window'});
+def(26,'Licorice Ladder',31,{hard:.3,ladder:1,tag:'climbable'});
+def(27,'Waffle Bricks',32,{hard:.6});
+def(28,'Mint Tiles',33,{hard:.5});
+def(29,'Strawberry Star',34,{hard:.5,glow:2,tag:'glowing'});
+def(30,'Sour Candy',35,{hard:.6,tag:'sour'});
+
+// ---------- procedural pixel-art atlas (16x16 tiles) ----------
+const atlas=document.createElement('canvas');atlas.width=atlas.height=256;
+const ax=atlas.getContext('2d');
+const vr=(c,r,a=18)=>[c[0]+(r-.5)*a,c[1]+(r-.5)*a,c[2]+(r-.5)*a];
+function tile(i,fn){const ox=(i%16)*16,oy=(i/16|0)*16;for(let y=0;y<16;y++)for(let x=0;x<16;x++){const c=fn(x,y,hsh(x+i*97,y,7));ax.fillStyle=`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;ax.fillRect(ox+x,oy+y,1,1);}}
+const DIRT=(x,y,r)=>r<.12?[128,44,46]:vr([176,74,64],r,30);
+const GR=[104,196,84];
+tile(0,()=>[255,255,255]);
+tile(1,DIRT);
+tile(2,(x,y,r)=>r<.022?[236,44,64]:vr(GR,r,38));
+tile(3,(x,y,r)=>y<3+(hsh(x,1,3)*3|0)?vr(GR,r,30):DIRT(x,y,r));
+tile(4,(x,y,r)=>((x*2+y*3)%11===0)?[236,226,216]:vr([252,248,242],r,12));
+tile(5,(x,y,r)=>((x*3+y*5)%11<2&&r<.8)?((x+y)%2?[150,245,255]:[255,170,230]):vr([200,176,222],r,14));
+tile(6,(x,y,r)=>((x+y)%8<2)?vr([238,226,246],r,8):vr([198,172,222],r,12));
+tile(7,(x,y,r)=>vr(x===3||x===4?[255,120,128]:x>11?[200,40,52]:[232,62,74],r,14));
+tile(8,(x,y,r)=>vr(x===3||x===4?[150,240,150]:x>11?[60,160,70]:[92,206,96],r,14));
+tile(9,(x,y,r)=>vr(x===3||x===4?[255,236,140]:x>11?[220,160,30]:[250,200,60],r,14));
+tile(10,(x,y,r)=>vr((Math.hypot(x-7.5,y-7.5)|0)%3===0?[255,190,160]:[242,140,112],r,10));
+tile(11,(x,y)=>{const q=hsh(x>>1,y>>1,4);return vr(q<.62?[255,128,170]:q<.86?[255,176,200]:[255,214,120],hsh(x,y,5),14);});
+tile(12,(x,y,r)=>{const w=(y+Math.round(1.6*Math.sin(x*.785)))&7;return w===0?[196,128,84]:w===1?[124,64,36]:vr([66,28,16],r,8);});
+tile(13,(x,y,r)=>(x%8===0||y%8===0)?[120,72,44]:(x%8===1||y%8===1)?[206,150,104]:vr([170,112,72],r,10));
+tile(14,(x,y,r)=>(x%5===0||y%5===0)?vr([182,120,58],r,10):vr([226,172,98],r,14));
+tile(15,(x,y,r)=>(x+y*2)%13<2?[248,206,116]:vr([216,144,40],r,12));
+tile(16,(x,y,r)=>r<.12?[72,42,30]:vr([176,238,210],r,14));
+tile(17,(x,y,r)=>(x%4===1&&(y+(x>>2))%4===1)?[252,222,96]:vr([224,40,62],r,18));
+tile(18,(x,y,r)=>vr(hsh(x>>2,y>>2,6)<.4?[222,186,156]:[198,156,124],r,16));
+tile(19,(x,y,r)=>(Math.hypot(x-7.5,y-7.5)|0)%4===0?[255,168,200]:vr([255,238,244],r,8));
+tile(20,(x,y,r)=>y>11?vr([255,186,210],r,8):vr([255,238,244],r,8));
+tile(21,(x,y,r)=>(y%4===0||(x===((y>>2)%2?4:11)))?[150,58,40]:vr([226,112,72],r,16));
+tile(22,(x,y,r)=>y%3===0?[96,20,34]:vr([34,22,26],r,10));
+tile(23,(x,y,r)=>(x===0||y===0||x===15||y===15)?[110,52,32]:(x===7||y===7)?[255,140,180]:vr([226,112,72],r,14));
+tile(24,(x,y,r)=>y<3+(hsh(x,2,9)*2|0)?[255,150,190]:(y%4===0?[150,58,40]:vr([226,112,72],r,14)));
+tile(25,(x,y,r)=>r<.07?[255,240,200]:vr([84,204,172],r,30));
+tile(26,(x,y,r)=>y<3+(hsh(x,3,3)*3|0)?vr([84,204,172],r,24):DIRT(x,y,r));
+tile(27,(x,y,r)=>((x+y)%8<4)?vr([226,40,56],r,10):vr([250,246,246],r,6));
+tile(28,(x,y,r)=>(x===0||y===0||x===15||y===15)?[232,178,70]:r<.16?[[255,80,120],[80,200,255],[120,230,120],[255,220,80]][(x+y)%4]:vr([255,246,206],r,8));
+tile(29,(x,y,r)=>(x===0||y===0||x===15||y===15)?[120,50,190]:(x===3||x===4)?[220,170,255]:vr([172,92,240],r,14));
+tile(30,(x,y,r)=>(x<2||y<2||x>13||y>13)?[150,100,66]:(x-y===3||x-y===4)?[255,255,255]:vr([232,218,210],r,6));
+tile(31,(x,y,r)=>(x===2||x===3||x===12||x===13||(y%5===1&&x>2&&x<13))?[34,22,26]:vr([188,40,58],r,10));
+tile(32,(x,y,r)=>(y%4===0||x===((y>>2)%2?3:11))?[176,118,58]:vr([234,186,112],r,12));
+tile(33,(x,y,r)=>(x%8===0||y%8===0)?[120,180,160]:(((x>>3)+(y>>3))%2?vr([150,230,200],r,8):vr([246,252,250],r,6)));
+tile(34,(x,y,r)=>Math.abs(x-7.5)+Math.abs(y-7.5)<5?[255,244,160]:(x%4===1&&y%4===2)?[255,255,255]:vr([244,176,40],r,12));
+tile(35,(x,y,r)=>r<.2?[252,255,236]:vr([190,226,70],r,14));
+const avg=[];{const im=ax.getImageData(0,0,256,256).data;for(const b of B){const i=b.t[1];let r=0,g=0,bl=0;for(let y=0;y<16;y++)for(let x=0;x<16;x++){const k=(((i/16|0)*16+y)*256+(i%16)*16+x)*4;r+=im[k];g+=im[k+1];bl+=im[k+2];}avg[b.id]=[r/65280,g/65280,bl/65280];}}
+const iconCache={};
+function icon(id){if(iconCache[id])return iconCache[id];const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.imageSmoothingEnabled=false;const i=B[id].t[id===2||id===21?0:1];x.drawImage(atlas,(i%16)*16,(i/16|0)*16,16,16,0,0,32,32);return iconCache[id]=c.toDataURL();}
+
+// ---------- world ----------
+const world=new Uint8Array(W*H*D);
+const I=(x,y,z)=>(y*D+z)*W+x;
+const get=(x,y,z)=>(x<0||z<0||x>=W||z>=D||y<0)?19:(y>=H?0:world[I(x,y,z)]);
+const mget=(x,y,z)=>(y<0)?19:(x<0||z<0||x>=W||z>=D||y>=H)?0:world[I(x,y,z)];
+const solidAt=(x,y,z)=>{const id=get(x,y,z);return id!==0&&B[id].solid;};
+function surfH(x,z){
+  const rz=riverZ(x),dz=z-rz,d=Math.abs(dz);let hf;
+  if(dz>0){hf=13+fbm(x*.045,z*.045,1)*8;const hb=Math.hypot(x-14,z-84);if(hb<10)hf+=(10-hb)*1.1;
+    if(x>66){const k=Math.min(1,(x-66)/6),m=fbm(x*.06,z*.06,5),mh=14+(m>.55?9:m>.42?5:0);hf=hf*(1-k)+mh*k;}}
+  else hf=13+fbm(x*.05,z*.05,2)*5;
+  if(d<4.5)return 7;if(d<7)return 11;if(d<12)return Math.round(11+(hf-11)*sm((d-7)/5));return Math.round(hf);
+}
+const TX=36,TZ=Math.round(riverZ(36));
+const GROVE=[[18,65],[22,62],[13,68],[25,67],[16,61]];
+const ISL=[[44,27,80,5],[56,31,88,4],[67,29,73,4.5],[52,34,66,3.5]];
+let CAVE=[],CAVEPTS=[];
+function setRaw(x,y,z,id){if(x>=0&&z>=0&&x<W&&z<D&&y>0&&y<H)world[I(x,y,z)]=id;}
+function tree(x,z,big){const h=surfH(x,z);if(world[I(x,h+1,z)])return;const wood=6+(hsh(x,z,21)*3|0),th=big?7+(hsh(x,z,22)*4|0):5,r=big?3:2.3;
+  for(let y=1;y<=th;y++)setRaw(x,h+y,z,wood);
+  const cy=h+th;for(let dx=-3;dx<=3;dx++)for(let dy=-2;dy<=3;dy++)for(let dz=-3;dz<=3;dz++){if(dx*dx+dz*dz+dy*dy*1.4<r*r+hsh(x+dx,z+dz,dy+30)){const X=x+dx,Y=cy+dy,Z=z+dz;if(X>=0&&Z>=0&&X<W&&Z<D&&Y<H&&!world[I(X,Y,Z)])world[I(X,Y,Z)]=9;}}}
+function generate(){
+  world.fill(0);
+  for(let z=0;z<D;z++)for(let x=0;x<W;x++){
+    const h=surfH(x,z),rz=riverZ(x),d=Math.abs(z-rz),south=z>rz,bad=south&&x>68&&d>=7;
+    world[I(x,0,z)]=19;
+    for(let y=1;y<h;y++){let id=y<h-3?5:1;if(bad&&y>3)id=12;if(d<7)id=y<h-1?5:11;
+      if(id===5&&hsh(x*13+y,z,9)<.03)id=4;if(bad&&y<h-2&&hsh(x*7+y,z,11)<.05)id=14;world[I(x,y,z)]=id;}
+    let top,hh=h;
+    if(d<7)top=11;
+    else if(bad){top=12;if(fbm(x*.15,z*.15,8)>.66){top=13;}}
+    else if(south)top=h>=19?3:2;
+    else top=21;
+    world[I(x,hh,z)]=top;if(top===3)world[I(x,hh-1,z)]=3;
+    if(d<4.5)for(let y=8;y<=RIVER_Y;y++)world[I(x,y,z)]=10;
+  }
+  for(let x=TX;x<=TX+1;x++)for(let z=TZ-1;z<=TZ;z++)for(let y=8;y<=RIVER_Y;y++)world[I(x,y,z)]=5;
+  // sugar-crystal caves
+  CAVE=[];CAVEPTS=[];
+  for(const [sx,sz,s] of [[22,80,1],[50,76,2],[84,62,3]]){let x=sx,z=sz,y=surfH(sx,sz)-1,yaw=hsh(sx,sz,s)*6.28;const pts=[];CAVEPTS.push(pts);
+    for(let i=0;i<70;i++){pts.push([Math.round(x),Math.round(y),Math.round(z)]);for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++)for(let dz=-2;dz<=2;dz++){if(dx*dx+dy*dy+dz*dz<=3){const X=Math.round(x)+dx,Y=Math.round(y)+dy,Z=Math.round(z)+dz;if(X>0&&Z>0&&X<W-1&&Z<D-1&&Y>1&&Y<H){const k=I(X,Y,Z);if(world[k]&&world[k]!==10&&world[k]!==19){world[k]=0;CAVE.push(k);}}}}
+      yaw+=(hsh(i,s,40)-.5)*.7;x+=Math.cos(yaw);z+=Math.sin(yaw);y+=y>5?-.45:0;
+      if(Math.abs(z-riverZ(x))<9)z+=z>riverZ(x)?1.5:-1.5;x=Math.max(3,Math.min(W-4,x));z=Math.max(3,Math.min(D-4,z));}}
+  for(const k of CAVE){const x=k%W,z=(k/W|0)%D,y=k/(W*D)|0;for(const [dx,dy,dz] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){const X=x+dx,Y=y+dy,Z=z+dz;if(Y>1&&Y<H-1&&X>0&&Z>0&&X<W&&Z<D){const id=world[I(X,Y,Z)];if((id===5||id===1||id===12)&&hsh(X*5+Y,Z,44)<.16)world[I(X,Y,Z)]=4;}}}
+  // trees
+  for(const [x,z] of GROVE)tree(x,z,false);
+  for(let z=3;z<D-3;z++)for(let x=3;x<W-3;x++){const d=Math.abs(z-riverZ(x));if(z<riverZ(x)&&d>8&&hsh(x,z,12)<.03)tree(x,z,true);}
+  for(const [sx,sz] of [[40,33],[76,86],[80,88],[18,79],[27,75],[30,72]])for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++){const X=sx+dx,Z=sz+dz;if(X<0||Z<0||X>=W||Z>=D)continue;const h=surfH(X,Z);for(let y=h+1;y<H;y++){const k=I(X,y,Z),id=world[k];if(id>=6&&id<=9)world[k]=0;}}
+  // strawberry boulders
+  for(let z=2;z<D-3;z++)for(let x=2;x<W-3;x++){const d=Math.abs(z-riverZ(x));if(z>riverZ(x)&&d>12&&x<64&&Math.hypot(x-30,z-71)>7&&Math.hypot(x-18,z-79)>5&&Math.hypot(x-27,z-75)>5&&hsh(x,z,13)<.005){const h=surfH(x,z);for(let a=0;a<2;a++)for(let b=0;b<2;b++)for(let c=1;c<3;c++)setRaw(x+a,h+c,z+b,15);}}
+  // floating cocoa-cloud islands (Chocolate Stratosphere)
+  for(const [cx,cy,cz,r] of ISL){for(let dx=-6;dx<=6;dx++)for(let dy=-5;dy<=1;dy++)for(let dz=-6;dz<=6;dz++){const q=(dx*dx+dz*dz)/(r*r)+(dy>0?dy*dy/1.4:dy*dy/(r*r*.45));if(q<1-hsh(cx+dx,cz+dz,dy+50)*.18)setRaw(cx+dx,cy+dy,cz+dz,16);}}
+  setRaw(44,29,80,17);setRaw(67,31,73,17);setRaw(56,33,88,4);setRaw(52,36,66,4);setRaw(57,33,87,4);
+  for(let a=0;a<2;a++)for(let b=0;b<2;b++)setRaw(68+a,31,75+b,15);
+  for(const [cx,cz] of [[80,72],[76,86],[40,33],[18,79],[27,75]]){let sum=0;for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)sum+=surfH(cx+dx,cz+dz);const h0=Math.round(sum/25),top=world[I(cx,surfH(cx,cz),cz)]||2;
+    for(let dx=-4;dx<=4;dx++)for(let dz=-4;dz<=4;dz++){const X=cx+dx,Z=cz+dz;if(X<1||Z<1||X>=W-1||Z>=D-1)continue;const ring=Math.max(Math.abs(dx),Math.abs(dz));const sh=surfH(X,Z);
+      const lo=ring<=2?h0:h0-(ring-2),hi=ring<=2?h0:h0+(ring-2),th=Math.max(lo,Math.min(hi,sh));if(th===sh&&ring>2)continue;
+      for(let y=1;y<H;y++){const k=I(X,y,Z);if(y>th){if(world[k]!==16&&world[k]!==17)world[k]=0;}else if(y===th)world[k]=top;else if(!world[k]||y>sh)world[k]=y<th-3?5:1;}}}
+  setRaw(37,surfH(37,76),76,17);
+  setRaw(32,surfH(32,73)+1,73,20);
+}
+
+// ---------- WebGL ----------
+const VS='attribute vec3 p;attribute vec2 o;attribute vec2 l;attribute vec3 c;attribute float a;uniform mat4 m;varying vec2 vo;varying vec2 vl;varying vec3 vc;varying float va;varying float vd;void main(){gl_Position=m*vec4(p,1.);vo=o;vl=l;vc=c;va=a;vd=gl_Position.w;}';
+const FS='precision mediump float;uniform sampler2D tx;uniform float tm;uniform vec3 fc;uniform vec2 fr;uniform vec4 tn;varying vec2 vo;varying vec2 vl;varying vec3 vc;varying float va;varying float vd;void main(){vec2 q=va>.5?fract(vl+vec2(tm*.6,0.)):clamp(vl,.001,.999);vec3 col=texture2D(tx,vo+q*.0625).rgb*vc;col=mix(col,tn.rgb,tn.a);float f=clamp((vd-fr.x)/(fr.y-fr.x),0.,1.);gl_FragColor=vec4(mix(col,fc,f),1.);}';
+function shd(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x;}
+const pg=gl.createProgram();gl.attachShader(pg,shd(gl.VERTEX_SHADER,VS));gl.attachShader(pg,shd(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pg);gl.useProgram(pg);
+const A={};for(const n of ['p','o','l','c','a']){A[n]=gl.getAttribLocation(pg,n);if(A[n]>=0)gl.enableVertexAttribArray(A[n]);}
+const U={};for(const n of ['m','tx','tm','fc','fr','tn'])U[n]=gl.getUniformLocation(pg,n);
+const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+gl.uniform1i(U.tx,0);gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
+const NOT=new Float32Array([0,0,0,0]);
+function mkBuf(arr,mode){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);return{b,n:arr.length/11,mode:mode||gl.TRIANGLES};}
+function draw(m,mat,tint){if(!m||!m.n)return;gl.uniformMatrix4fv(U.m,false,mat);gl.uniform4fv(U.tn,tint||NOT);gl.bindBuffer(gl.ARRAY_BUFFER,m.b);
+  gl.vertexAttribPointer(A.p,3,gl.FLOAT,false,44,0);gl.vertexAttribPointer(A.o,2,gl.FLOAT,false,44,12);gl.vertexAttribPointer(A.l,2,gl.FLOAT,false,44,20);gl.vertexAttribPointer(A.c,3,gl.FLOAT,false,44,28);gl.vertexAttribPointer(A.a,1,gl.FLOAT,false,44,40);
+  gl.drawArrays(m.mode,0,m.n);}
+// matrices (column-major)
+function mul(a,b){const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s;}return o;}
+const T3=(x,y,z)=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1]);
+const RY=a=>{const c=Math.cos(a),s=Math.sin(a);return new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1]);};
+const RX=a=>{const c=Math.cos(a),s=Math.sin(a);return new Float32Array([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]);};
+const PERSP=(fov,asp,n,f)=>{const t=1/Math.tan(fov/2);return new Float32Array([t/asp,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0]);};
+
+// ---------- chunk meshing ----------
+const FACES=[
+ {d:[1,0,0],c:[[1,0,0],[1,1,0],[1,1,1],[1,0,1]],s:.8,t:1},{d:[-1,0,0],c:[[0,0,1],[0,1,1],[0,1,0],[0,0,0]],s:.8,t:1},
+ {d:[0,1,0],c:[[0,1,0],[0,1,1],[1,1,1],[1,1,0]],s:1,t:0},{d:[0,-1,0],c:[[0,0,0],[1,0,0],[1,0,1],[0,0,1]],s:.55,t:2},
+ {d:[0,0,1],c:[[1,0,1],[1,1,1],[0,1,1],[0,0,1]],s:.68,t:1},{d:[0,0,-1],c:[[0,0,0],[0,1,0],[1,1,0],[1,0,0]],s:.68,t:1}];
+const TRI=[0,1,2,0,2,3];
+function meshChunk(cx,cz){const a=[],f=[];
+  for(let y=0;y<H;y++)for(let z=cz*CS;z<cz*CS+CS;z++)for(let x=cx*CS;x<cx*CS+CS;x++){
+    const id=world[I(x,y,z)];if(!id)continue;const b=B[id],fl=!!b.fluid,out=fl?f:a;
+    const jit=(.93+hsh(x*7+y,z,3)*.09)*(b.glow===2?1.55:b.glow?1.3:1);
+    const top=fl&&mget(x,y+1,z)!==10?.85:1;
+    for(const F of FACES){const n=mget(x+F.d[0],y+F.d[1],z+F.d[2]);
+      if(fl){if(n===10||(n&&B[n].solid))continue;}else if(n&&B[n].solid)continue;
+      const ti=b.t[F.t],ox=(ti%16)/16,oy=(ti/16|0)/16,sh=F.s*jit;
+      for(const k of TRI){const c=F.c[k];const u=F.t===1?(F.d[0]?c[2]:c[0]):c[0],v=F.t===1?1-c[1]:c[2];
+        out.push(x+c[0],y+c[1]*top,z+c[2],ox,oy,u,v,sh,sh,sh,fl?1:0);}}}
+  return [a,f];}
+const CH=[];for(let i=0;i<NCX*NCZ;i++)CH.push({o:null,f:null,dirty:true});
+function rebuild(i){const c=CH[i];const [a,f]=meshChunk(i%NCX,i/NCX|0);if(c.o)gl.deleteBuffer(c.o.b);if(c.f)gl.deleteBuffer(c.f.b);c.o=mkBuf(a);c.f=mkBuf(f);c.dirty=false;}
+function markDirty(x,z){const cx=x>>4,cz=z>>4;const m=(a,b)=>{if(a>=0&&b>=0&&a<NCX&&b<NCZ)CH[b*NCX+a].dirty=true;};m(cx,cz);if(x%CS===0)m(cx-1,cz);if(x%CS===15)m(cx+1,cz);if(z%CS===0)m(cx,cz-1);if(z%CS===15)m(cx,cz+1);}
+let EDITS={};
+function setB(x,y,z,id){if(x<0||z<0||x>=W||z>=D||y<1||y>=H)return;const k=I(x,y,z);world[k]=id;EDITS[k]=id;markDirty(x,z);for(const [dx,dy,dz] of [[0,0,0],[1,0,0],[-1,0,0],[0,1,0],[0,0,1],[0,0,-1]])if(get(x+dx,y+dy,z+dz)===10)flowQ.add(I(x+dx,y+dy,z+dz));}
+
+// ---------- fudge flow (spreads into holes, can be dammed) ----------
+const flowQ=new Set();let flowT=0;
+function flowTick(){let n=0;const list=[...flowQ];flowQ.clear();
+  for(const k of list){if(n>60){flowQ.add(k);continue;}const x=k%W,z=(k/W|0)%D,y=k/(W*D)|0;if(world[k]!==10)continue;
+    if(y>1&&get(x,y-1,z)===0){setFluid(x,y-1,z);n++;continue;}
+    if(y<=RIVER_Y)for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){if(get(x+dx,y,z+dz)===0){setFluid(x+dx,y,z+dz);n++;}}}}
+function setFluid(x,y,z){const k=I(x,y,z);world[k]=10;EDITS[k]=10;markDirty(x,z);flowQ.add(k);}
+
+// ---------- voxel models ----------
+const C=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
+function boxes(list){const a=[];for(const [p,s,c] of list){for(const F of FACES){for(const k of TRI){const q=F.c[k];a.push(p[0]+q[0]*s[0],p[1]+q[1]*s[1],p[2]+q[2]*s[2],0,0,.5,.5,c[0]*F.s,c[1]*F.s,c[2]*F.s,0);}}}return a;}
+const part=(list,pv,sw)=>({m:mkBuf(boxes(list)),pv:pv||[0,0,0],sw:sw||0});
+const WH=C('#f4f2f8'),PK=C('#ff6f9a'),DP=C('#d8336a'),VI=C('#63dcff'),GY=C('#8c8aa0'),BK=C('#2a1219'),RD=C('#e2304a');
+const EVE=[
+ part([[[-.25,.12,-.12],[.22,.58,.24],WH],[[-.26,0,-.15],[.24,.16,.28],DP]],[-.14,.7,0],1),
+ part([[[.03,.12,-.12],[.22,.58,.24],WH],[[.02,0,-.15],[.24,.16,.28],DP]],[.14,.7,0],-1),
+ part([[[-.29,.68,-.17],[.58,.64,.34],WH],[[-.3,.72,-.18],[.6,.08,.36],PK],[[-.08,1.06,-.19],[.16,.14,.03],RD],[[-.22,.78,.17],[.44,.52,.2],GY],[[-.2,.66,.2],[.14,.14,.14],DP],[[.06,.66,.2],[.14,.14,.14],DP]]),
+ part([[[-.45,.72,-.1],[.16,.6,.2],WH],[[-.46,.68,-.11],[.18,.14,.22],PK]],[-.37,1.3,0],-1),
+ part([[[.29,.72,-.1],[.16,.6,.2],WH],[[.28,.68,-.11],[.18,.14,.22],PK],[[.33,.66,-.46],[.08,.08,.38],C('#45d9b5')]],[.37,1.3,0],1),
+ part([[[-.27,1.3,-.25],[.54,.5,.5],WH],[[-.28,1.52,-.26],[.56,.08,.52],PK],[[-.21,1.38,-.27],[.42,.28,.03],VI],[[.15,1.78,-.02],[.04,.2,.04],GY],[[.12,1.96,-.05],[.1,.1,.1],RD]])];
+const TP=C('#ff8fb7'),TL=C('#ffd3e2');
+const TED=[
+ part([[[-.2,0,-.1],[.17,.24,.2],TP]],[-.12,.24,0],1),part([[[.03,0,-.1],[.17,.24,.2],TP]],[.12,.24,0],-1),
+ part([[[-.24,.2,-.17],[.48,.46,.34],TP],[[-.14,.26,-.18],[.28,.3,.02],TL]]),
+ part([[[-.37,.32,-.08],[.13,.32,.16],TP]],[-.3,.62,0],-1),part([[[.24,.32,-.08],[.13,.32,.16],TP]],[.3,.62,0],1),
+ part([[[-.25,.64,-.22],[.5,.42,.42],TP],[[-.28,.98,-.06],[.16,.16,.09],TP],[[.12,.98,-.06],[.16,.16,.09],TP],[[-.24,1.01,-.07],[.08,.08,.02],TL],[[.16,1.01,-.07],[.08,.08,.02],TL],[[-.11,.68,-.25],[.22,.14,.04],TL],[[-.04,.77,-.27],[.08,.05,.02],BK],[[-.16,.88,-.23],[.07,.07,.02],BK],[[.09,.88,-.23],[.07,.07,.02],BK],[[.04,1.02,-.12],[.22,.1,.08],C('#9b5cff')]])];
+const CAP=[part([[[-.22,0,-.1],[.18,.5,.2],C('#d9a45f')],[[.04,0,-.1],[.18,.5,.2],C('#d9a45f')],[[-.3,.5,-.25],[.6,.7,.5],C('#eec57e')],[[-.31,.78,-.26],[.62,.1,.52],WH],[[-.31,.9,-.26],[.62,.06,.52],RD],[[-.24,1.2,-.22],[.48,.4,.44],C('#ffe6c8')],[[-.16,1.32,-.24],[.07,.07,.02],BK],[[.09,1.32,-.24],[.07,.07,.02],BK],[[-.15,1.24,-.25],[.3,.06,.03],WH],[[-.28,1.6,-.26],[.56,.36,.52],RD],[[-.29,1.6,-.27],[.58,.08,.54],C('#26357a')],[[-.2,1.96,-.18],[.4,.08,.36],C('#3fbf6a')],[[-.42,.6,-.08],[.12,.5,.16],C('#eec57e')],[[.3,.6,-.08],[.12,.5,.16],C('#eec57e')]])];
+const PROF=[part([[[-.32,.0,-.3],[.64,1,.6],C('#5a2e16')],[[-.3,1.0,-.28],[.6,.08,.56],C('#8a4e2a')],[[-.22,1.08,-.2],[.44,.4,.4],C('#9b6440')],[[-.18,1.2,-.22],[.36,.08,.03],VI],[[-.26,1.44,-.2],[.52,.1,.4],WH],[[.4,0,-.05],[.06,1.7,.06],GY],[[.34,1.6,-.05],[.18,.04,.06],GY],[[.34,1.6,-.05],[.04,.25,.06],GY],[[.48,1.6,-.05],[.04,.25,.06],GY]])];
+const OR=C('#ff9a3c');
+const ELDER=[part([[[-.26,0,-.14],[.22,.42,.26],OR],[[.04,0,-.14],[.22,.42,.26],OR],[[-.34,.4,-.24],[.68,.72,.48],OR],[[-.2,.48,-.25],[.4,.46,.02],C('#ffc98c')],[[-.3,1.1,-.26],[.6,.5,.5],OR],[[-.34,1.5,-.08],[.18,.18,.12],OR],[[.16,1.5,-.08],[.18,.18,.12],OR],[[-.18,1.3,-.27],[.08,.08,.02],BK],[[.1,1.3,-.27],[.08,.08,.02],BK],[[-.24,.88,-.3],[.48,.32,.06],WH],[[-.16,1.12,-.29],[.32,.08,.04],WH],[[.42,0,-.1],[.08,1.7,.08],C('#3fbf6a')],[[.36,1.62,-.16],[.2,.2,.2],C('#ff5c8a')]])];
+const MAYOR=[part([[[-.22,0,-.1],[.16,.3,.2],WH],[[.06,0,-.1],[.16,.3,.2],WH],[[-.4,.3,-.36],[.8,.9,.72],C('#fffafc')],[[-.41,.62,-.37],[.82,.14,.74],RD],[[-.3,.9,-.38],[.12,.08,.02],BK],[[.18,.9,-.38],[.12,.08,.02],BK],[[-.36,.78,-.38],[.12,.06,.02],C('#ffb3c9')],[[.24,.78,-.38],[.12,.06,.02],C('#ffb3c9')],[[-.08,.72,-.38],[.16,.05,.02],BK],[[-.3,1.2,-.3],[.6,.06,.6],BK],[[-.2,1.26,-.2],[.4,.4,.4],BK],[[-.21,1.3,-.21],[.42,.07,.42],C('#ff6f9a')],[[-.52,.5,-.1],[.12,.36,.14],WH],[[.4,.5,-.1],[.12,.36,.14],WH]])];
+const WF=C('#e2ae62');
+const GRANNY=[part([[[-.2,0,-.1],[.16,.42,.2],C('#7a4a2a')],[[.04,0,-.1],[.16,.42,.2],C('#7a4a2a')],[[-.3,.42,-.22],[.6,.72,.44],WF],[[-.22,.44,-.23],[.44,.56,.02],C('#ff9ec0')],[[-.24,1.14,-.22],[.48,.44,.44],C('#ffdcc0')],[[-.2,1.26,-.24],[.4,.08,.02],C('#6b6b80')],[[-.15,1.27,-.25],[.08,.06,.02],VI],[[.07,1.27,-.25],[.08,.06,.02],VI],[[-.26,1.5,-.2],[.52,.12,.46],C('#d8d8e0')],[[-.12,1.6,-.02],[.24,.22,.24],C('#d8d8e0')],[[-.42,.6,-.08],[.12,.46,.16],WF],[[.3,.6,-.08],[.12,.46,.16],WF]])];
+const SG=C('#b6e04a');
+const SOUR=[part([[[-.2,0,-.1],[.17,.26,.2],SG],[[.03,0,-.1],[.17,.26,.2],SG],[[-.26,.24,-.18],[.52,.5,.36],SG],[[-.27,.74,-.24],[.54,.44,.46],SG],[[-.29,1.08,-.08],[.16,.16,.1],SG],[[.13,1.08,-.08],[.16,.16,.1],SG],[[-.28,.98,-.25],[.56,.1,.48],C('#7b3fd1')],[[-.17,.86,-.26],[.08,.07,.02],BK],[[.09,.86,-.26],[.08,.07,.02],BK],[[-.19,.95,-.26],[.13,.03,.02],BK],[[.07,.95,-.26],[.13,.03,.02],BK],[[-.09,.78,-.26],[.18,.03,.02],BK],[[-.38,.34,-.08],[.12,.34,.16],SG],[[.26,.34,-.08],[.12,.34,.16],SG]])];
+const ROCKET=[part([[[-.7,0,-.7],[1.4,3.2,1.4],WH],[[-.72,1.6,-.72],[1.44,.25,1.44],PK],[[-.5,3.2,-.5],[1,.6,1],PK],[[-.25,3.8,-.25],[.5,.4,.5],PK],[[-.35,2.1,-.72],[.7,.7,.04],VI],[[-1.2,0,-.15],[.5,1,.3],DP],[[.7,0,-.15],[.5,1,.3],DP],[[-.15,0,-1.2],[.3,1,.5],DP],[[-.15,0,.7],[.3,1,.5],DP]])];
+function drawModel(VP,parts,x,y,z,yaw,swing,tint,tilt){let base=mul(VP,mul(T3(x,y,z),RY(yaw)));if(tilt)base=mul(base,RX(tilt));
+  for(const p of parts){let m=base;if(p.sw){m=mul(base,mul(T3(p.pv[0],p.pv[1],p.pv[2]),mul(RX(swing*p.sw),T3(-p.pv[0],-p.pv[1],-p.pv[2]))));}draw(p.m,m,tint);}}
+const HL=(()=>{const a=[],e=1.004,o=-.002;const pts=[[0,0,0],[1,0,0],[1,0,1],[0,0,1],[0,1,0],[1,1,0],[1,1,1],[0,1,1]];for(const [i,j] of [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]])for(const q of [pts[i],pts[j]])a.push(q[0]*e+o,q[1]*e+o,q[2]*e+o,0,0,.5,.5,.18,.06,.1,0);return mkBuf(a,gl.LINES);})();
+const pbuf=gl.createBuffer();
+
+// ---------- game state ----------
+const SPAWN=[29.5,0,71.5];
+const P={x:0,y:0,z:0,vx:0,vy:0,vz:0,hw:.3,h:1.7,ground:false,hp:10,fuel:1,maxFuel:1,face:0,walk:0,inF:false};
+const T={x:0,y:0,z:0,vx:0,vy:0,vz:0,hw:.25,h:.95,ground:false,state:'intro',mess:0,face:0,walk:0,path:null,pt:0};
+const NPC=[{id:'cap',n:'Captain Shortcake',parts:CAP},{id:'prof',n:'Professor Fondue',parts:PROF},{id:'elder',n:'Elder Gumdrop',parts:ELDER},{id:'mayor',n:'Mayor Marshmallow',parts:MAYOR},{id:'granny',n:'Granny Waffle',parts:GRANNY},{id:'sour',n:'Sergeant Sour',parts:SOUR}];
+let PROFY=0;for(const n of NPC){n.x=n.y=n.z=0;n.vis=true;}
+let INV={},order=[],sel=0,stage=0,flags={},yaw=0,pitch=-.25,third=true,dlg=null,craftOpen=false,started=false;
+const keys={},PS=[];let mining=false,mineT=0,mineK=-1,fallback=false,locked=false,drag=null,jx=0,jz=0,regen=0;
+const KEY='strawberry-planet-save-1';
+
+function give(id,n){INV[id]=(INV[id]||0)+n;if(!order.includes(id))order.push(id);hbDirty=true;}
+function take(id,n){INV[id]-=n;if(INV[id]<=0){delete INV[id];order=order.filter(i=>i!==id);if(sel>=order.length)sel=Math.max(0,order.length-1);}hbDirty=true;}
+const have=(id,n)=>(INV[id]||0)>=n;
+
+function save(){if(!started)return;const o={e:EDITS,inv:INV,order,stage,flags,p:[+P.x.toFixed(2),+P.y.toFixed(2),+P.z.toFixed(2)],hp:P.hp,maxFuel:P.maxFuel,mess:Math.round(T.mess),ted:T.state,qi,si,qp,qset};
+  const cmp=JSON.stringify(o);o.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}cloudPush(o,cmp);sheetPush(o,cmp);}
+// ---------- online save to Ben's Google Sheet (used on the GitHub link, by name + PIN) ----------
+const SAVE_URL='__SAVE_URL__'.startsWith('https://')?'__SAVE_URL__':'';
+let sheetOn=false,cred=null,sheetCmp='',sheetBusy=false,sheetNext=null,sheetLast=-99,sheetProg='',sheetMsg='',sheetAuto=false,sheetLastJs='';
+function sheetSetup(){try{const c=JSON.parse(localStorage.getItem('sp-player')||'null');if(c){$('#pname').value=c.name||'';$('#ppin').value=c.pin||'';}}catch(e){}
+  $('#pfind').onclick=sheetFind;$('#ppin').addEventListener('keydown',e=>{if(e.key==='Enter')sheetFind();});}
+async function fetchT(url,opt,ms){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(url,Object.assign({signal:ac.signal},opt||{}));return await r.json();}finally{clearTimeout(t);}}
+async function sheetFind(){const name=$('#pname').value.trim(),pin=$('#ppin').value.trim();
+  if(!name){sheetMsg='Type your name first.';cloudUI();return;}if(!/^\d{4}$/.test(pin)){sheetMsg='The PIN must be exactly 4 numbers.';cloudUI();return;}
+  sheetMsg='Looking for '+name+'’s game…';cloudUI();$('#pfind').disabled=true;
+  try{const r=await fetchT(SAVE_URL+'?action=load&name='+encodeURIComponent(name)+'&pin='+pin,null,20000);
+    if(!r.ok){sheetMsg=r.error==='pin'?'That PIN doesn’t match the name '+name+'. Try again.':(r.error||'Something went wrong. Try again.');}
+    else{cred={name,pin};sheetOn=true;try{localStorage.setItem('sp-player',JSON.stringify(cred));}catch(e){}
+      if(r.found){let c=null;try{c=JSON.parse(r.json);}catch(e){}if(c&&c.e&&(!saved||(c.t||0)>=(saved.t||0)))saved=c;sheetLastJs=r.json||'';sheetMsg='Found '+name+'’s game. Press Continue. Progress saves online, so it carries on from any device.';}
+      else sheetMsg='No game saved for '+name+' yet. Press Play to start one. It will save online under this name and PIN.';}}
+  catch(e){sheetMsg='Couldn’t reach the online save. You can still play, and it saves on this device.';}
+  $('#pfind').disabled=false;cloudUI();}
+function sheetPush(o,cmp){if(!sheetOn||!cred||cmp===sheetCmp)return;const js=JSON.stringify(o);if(js.length>350000)return;
+  const prog=progLabel();sheetNext={js,cmp,prog,force:prog!==sheetProg};sheetPump();}
+async function sheetPump(){if(sheetBusy||!sheetNext)return;if(!sheetNext.force&&clock-sheetLast<12)return;sheetBusy=true;const j=sheetNext;sheetNext=null;
+  try{const r=await fetchT(SAVE_URL,{method:'POST',body:JSON.stringify({action:'save',name:cred.name,pin:cred.pin,json:j.js,progress:j.prog})},25000);
+    if(r.ok){sheetCmp=j.cmp;sheetProg=j.prog;sheetLast=clock;setSv();}
+    else if(r.error==='pin'){sheetOn=false;setSv();toast('Online saving stopped: the PIN doesn’t match. The game still saves on this device.');}
+    else{sheetNext=sheetNext||j;sheetLast=clock;}}
+  catch(e){sheetNext=sheetNext||j;sheetLast=clock;}
+  sheetBusy=false;}
+function sheetBeacon(){if(!sheetOn||!cred||!sheetNext||!navigator.sendBeacon)return;const body=JSON.stringify({action:'save',name:cred.name,pin:cred.pin,json:sheetNext.js,progress:sheetNext.prog});if(body.length<60000)try{navigator.sendBeacon(SAVE_URL,new Blob([body],{type:'text/plain'}));}catch(e){}}
+// ---------- cloud save (follows the signed-in Claude account across devices) ----------
+let cloudRef=null,cloudState='checking',cloudCmp='',cloudBusy=false,cloudNext=null,svT=0;
+function cloudPush(o,cmp){if(!cloudRef||cloudState!=='on'||cmp===cloudCmp)return;
+  const js=JSON.stringify(o);if(js.length>240000){if(!flags.saidBig){flags.saidBig=1;toast('Your world is too big to save online now. It still saves on this device.');}return;}
+  cloudNext={js,cmp,t:o.t};cloudPump();}
+function progLabel(){return stage<4?'Act 1 (step '+stage+')':qi>=QUESTS.length?'All 10 quests done':'Quest '+(qi+1)+': '+QUESTS[qi].name+' (step '+(si+1)+')';}
+async function cloudPump(){if(cloudBusy||!cloudNext||!cloudRef)return;cloudBusy=true;const j=cloudNext;cloudNext=null;
+  try{await cloudRef.set({v:1,t:j.t,json:j.js});cloudCmp=j.cmp;svT=clock;setSv();}
+  catch(e){const c=e&&e.code;
+    if(c==='unavailable'||c==='resource_exhausted'){cloudNext=cloudNext||j;cloudBusy=false;setTimeout(cloudPump,2500+Math.random()*2500);return;}
+    cloudState='off';cloudRef=null;setSv();toast('Online saving is not available here, so the game saves on this device only.');}
+  cloudBusy=false;if(cloudNext)setTimeout(cloudPump,1200);}
+function setSv(){const e=$('#sv');if(!e)return;e.textContent=cloudState==='on'?'Saved to your Claude account':sheetOn&&cred?'Saved online as '+cred.name:cloudState==='off'?'Saving on this device only':'';}
+function cloudUI(){const m=$('#cloudmsg');if(!m)return;
+  const useSheet=cloudState==='off'&&SAVE_URL&&!window.claude;$('#acct').hidden=!useSheet;
+  m.textContent=cloudState==='checking'?'Looking for your saved game…':cloudState==='on'?'Progress saves to your Claude account, so it carries on from any device signed in to it.':useSheet?(sheetMsg||'To save online, type your name and a 4-number PIN, then press Find my game. Use the same name and PIN on every device.'):'Progress saves on this device only. Open the game while signed in to Claude to save online.';
+  if(useSheet&&!sheetAuto){sheetAuto=true;if($('#pname').value&&$('#ppin').value)sheetFind();}
+  const busy=cloudState==='checking';$('#play').disabled=busy;$('#cont').disabled=busy;
+  $('#cont').hidden=!saved;$('#play').textContent=saved?'New game':'Play';newArmed=false;setSv();}
+function cloudInit(){let tries=0;const go=()=>{if(window.claude&&typeof window.claude.use==='function')return start();if(++tries>10){cloudState='off';cloudUI();return;}setTimeout(go,200);};
+  const start=()=>{const timer=setTimeout(()=>{if(cloudState==='checking'){cloudState='off';cloudUI();}},12000);
+    (async()=>{try{const db=await window.claude.use('db'),user=await window.claude.use('user');if(!db||!user)throw 0;const id=await user.id();if(!id)throw 0;
+      const ref=db.doc('data/users/'+id+'/save');const snap=await ref.get();if(cloudState!=='checking')return;clearTimeout(timer);
+      if(snap.exists){const d=snap.data();if(d&&typeof d.json==='string'){try{const c=JSON.parse(d.json);if(c&&c.e&&(!saved||(c.t||0)>(saved.t||0)))saved=c;cloudCmp='';}catch(e){}}}
+      cloudRef=ref;cloudState='on';}catch(e){clearTimeout(timer);if(cloudState==='checking')cloudState='off';}cloudUI();})();};
+  go();}
+let newArmed=false;
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');return s&&s.e?s:null;}catch(e){return null;}}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){save();if(sheetNext)sheetNext.force=true;sheetBeacon();}});addEventListener('pagehide',()=>{save();sheetBeacon();});
+
+// ---------- sound ----------
+let AC=null;
+function snd(f,d=.08,type='square',v=.04,slide=1){if(!AC)return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide!==1)o.frequency.exponentialRampToValueAtTime(f*slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);}catch(e){}}
+
+// ---------- UI helpers ----------
+function toast(t){const e=document.createElement('div');e.className='toast panel';e.textContent=t;$('#toasts').appendChild(e);setTimeout(()=>e.remove(),2600);while($('#toasts').children.length>3)$('#toasts').firstChild.remove();}
+let sayT=0,lastSay=-99,clock=0;
+function say(t,dur=5){const b=$('#bubble');b.innerHTML='<b>Pink Ted</b><br>';b.appendChild(document.createTextNode(t));sayT=dur;lastSay=clock;}
+const HEART='<svg viewBox="0 0 20 18"><path d="M10 17 2 9a5 5 0 0 1 8-6 5 5 0 0 1 8 6z" fill="FILL" stroke="#4a2516" stroke-width="2"/></svg>';
+let hbDirty=true,lastHp=-1,lastObj='';
+function renderHotbar(){const hb=$('#hotbar');hb.style.display=!order.length&&touchMode?'none':'';if(!order.length){hb.innerHTML='<div class="empty">Mine blocks to fill your bag</div>';$('#selname').textContent='';return;}
+  hb.innerHTML=order.slice(0,10).map((id,i)=>`<div class="slot${i===sel?' on':''}" data-i="${i}" title="${B[id].n}"><img alt="" src="${icon(id)}"><span>${INV[id]}</span></div>`).join('');
+  const id=order[sel];$('#selname').textContent=id!=null?B[id].n+(B[id].tag!=='normal'?` · ${B[id].tag}`:''):'';}
+$('#hotbar').addEventListener('pointerdown',e=>{const s=e.target.closest('.slot');if(s){sel=+s.dataset.i;hbDirty=true;e.stopPropagation();}});
+
+// ---------- dialogue trees ----------
+const DLG={
+ intro:{
+  a:{s:'Story',t:"Eve and Pink Ted zoom through the swirling Chocolate Clouds… the rocket sputters… and CRASH-LANDS on Strawberry Planet!",to:'b'},
+  b:{s:'Pink Ted',t:"Eve! Are you okay? My fur is all fluffed up the wrong way!",c:[["I'm fine, Ted. Are you hurt?",'c1'],["That was AMAZING. Let's do it again!",'c2']]},
+  c1:{s:'Pink Ted',t:"Only my pride. And maybe one ear.",to:'d'},
+  c2:{s:'Pink Ted',t:"Absolutely not. My stuffing is still upside down.",to:'d'},
+  d:{s:'Pink Ted',t:"The rocket is smoking. What do we do now?",c:[["Let's look around for spare parts.",'e'],["Scan the planet with my multi-tool.",'d2']]},
+  d2:{s:'Multi-tool',t:"SCAN COMPLETE. Ground: berry-dirt. Trees: gummy. River: … hot fudge. Danger level: delicious.",to:'e'},
+  e:{s:'Pink Ted',t:"A river of FUDGE? I'm just going to take one tiny look—",to:'f'},
+  f:{s:'Story',t:"Ted slips on a strawberry, tumbles down the bank and… SPLOSH! The Fudge Rapids sweep him away!",act:'swept',to:'g'},
+  g:{s:'Pink Ted',t:"EEEVE! I'm stuck on a candy rock in the middle of the river! The fudge is SO sticky!",c:[["Hold on, Ted! I'm coming!",null],["Can't you just swim?",'h']]},
+  h:{s:'Pink Ted',t:"I'm a TEDDY BEAR. I'm basically a sponge! Please hurry!",c:[["On my way!",null]]},
+  end:'quest1'},
+ tedStuck:{
+  a:{s:'Pink Ted',t:"Eve! I can't fly like you, and the fudge makes me too heavy to carry. Build a bridge of Gummy Planks from the shore to my rock!",c:[["How do I make planks?",'p'],["I'm on it!",null]]},
+  p:{s:'Pink Ted',t:"Chop Gummy Wood from the jelly trees (hold the mouse button on the trunk). Then press B and make planks. Aim at the fudge and right-click to place them.",c:[["Got it!",null]]}},
+ tedRescue:{
+  a:{s:'Pink Ted',t:"A bridge! You built me a real bridge!",c:[["Walk carefully, Ted.",'b'],["Race you to the rocket!",'b2']]},
+  b:{s:'Pink Ted',t:"One paw… two paws… here I come! But I'm about 80% fudge now.",to:'c'},
+  b2:{s:'Pink Ted',t:"You know I'm slow when I'm sticky! Here I come… I'm about 80% fudge now.",to:'c'},
+  c:{s:'Pink Ted',t:"Could you clean me off? Whipped cream works best. It sits on top of the tall white hills.",act:'rescued',c:[["I'll find some cream.",null]]}},
+ cap:{
+  a:{s:'Captain Shortcake',t:"Brumbo shortbrix! Crumbla fudgy-wudge?",tr:"Ahoy, space traveller! Is that your bear in the fudge?",c:[["Yes! How do I get him out?",'c'],["Who are you?",'b']]},
+  b:{s:'Captain Shortcake',t:"Flibber Shortcake, crumbo Berry Fleet!",tr:"I'm Captain Shortcake, leader of the Berry Fleet!",to:'c'},
+  c:{s:'Captain Shortcake',t:"Gummy tree chop-chop! Plank-plank! Bridge-bridge!",tr:"Chop the gummy trees, make planks, and build a bridge across!",c:[["Thanks, Captain!",null]]},
+  end:'capDone'},
+ cap2:{
+  a:{s:'Captain Shortcake',t:"Sourzle bandito! Springy-cream blocko! River hotty-hot!",tr:"Sour-Gummy bandits have blocked the Whipped Cream Springs! The Chocolate River is overheating!",c:[["We'll stop them!",'b']]},
+  b:{s:'Story',t:"Act 2: The Sour Patch Rebellion is coming soon. Until then, explore, build and bounce!",c:[["Okay!",null]]}},
+ prof:{
+  a:{s:'Professor Fondue',t:"Bubble-bloop! Mintio chippo deep-deep. Sparkle sugar in caves-caves.",tr:"Mint-chip ore hides under the waffle mesas, and sugar crystals glow in the caves.",c:[["What are sugar crystals for?",'b'],["Bye, Professor!",null]]},
+  b:{s:'Professor Fondue',t:"Boostio jetto! Three sparkle, two cloud-cocoa!",tr:"Three sugar crystals and two cocoa cloud blocks make a Jetpack Booster. Open crafting with B.",c:[["Thanks!",null]]},
+  end:'profDone'}};
+function openDlg(tree,node='a'){dlg={tree,node};unlock();renderDlg(true);}
+function renderDlg(fresh){const n=DLG[dlg.tree][dlg.node];if(fresh&&n.act)ACT[n.act]();
+  $('#dlg').hidden=false;$('#who').textContent=n.s;$('#say').textContent=n.t;
+  const tr=$('#tr');tr.hidden=!n.tr;if(n.tr)tr.textContent=`Ted translates: “${n.tr}”`;
+  const ch=n.c||[['Continue',n.to]];
+  $('#ch').innerHTML=ch.map((c,i)=>`<button data-to="${c[1]||''}">${i+1}. ${c[0].replace(/&/g,'&amp;').replace(/</g,'&lt;')}</button>`).join('');}
+function pick(i){const b=$('#ch').children[i];if(!b)return;const to=b.dataset.to;snd(660,.05);
+  if(to){dlg.node=to;renderDlg(true);}else{const end=DLG[dlg.tree].end;dlg=null;$('#dlg').hidden=true;if(end)ACT[end]();}}
+$('#ch').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick([...$('#ch').children].indexOf(b));});
+const ACT={
+ swept(){T.state='swept';T.pt=0;T.path=[[T.x,T.y,T.z],[TX+1,12.6,TZ+6.5],[TX+1,12,TZ]];snd(300,.4,'sine',.06,.4);},
+ quest1(){stage=1;save();say("Eve! Follow the arrow to the river!");},
+ rescued(){T.state='follow';T.mess=Math.max(T.mess,80);stage=3;save();snd(523,.1);snd(784,.15);},
+ capDone(){flags.cap=1;},profDone(){flags.prof=1;},
+ complete(){stage=4;qi=0;si=0;qp=0;qset=[];save();snd(523,.12);setTimeout(()=>snd(659,.12),120);setTimeout(()=>snd(784,.25),240);
+   showBanner('Act 1 complete!','Pink Ted is safe, clean and fluffy again. Now 10 quests are waiting around Strawberry Planet. Quest 1: A Proper Bridge, for Captain Shortcake.','Start quest 1',startStep);},
+ qTalk(){const st=curStep();if(st&&st.take)for(const [i,k] of st.take)take(i,k);nextStep();},
+ qCheck(){qCheck();}};
+let bannerCb=null;
+function showBanner(t,x,btn,cb){$('#btitle').textContent=t;$('#btext').textContent=x;$('#bclose').textContent=btn||'OK';bannerCb=cb||null;$('#banner').hidden=false;unlock();}
+
+// ---------- crafting ----------
+const RC=[
+ {n:'Gummy Planks ×4',out:18,k:4,need:[[6,1]],note:'Flat blocks for bridges and floors.'},
+ {n:'Marshmallow Pad ×2',out:17,k:2,need:[[3,2],[4,1]],note:'Launchpad: bounces you sky-high.'},
+ {n:'Hard Candy ×4',out:5,k:4,need:[[4,1],[11,2]],note:'Reinforced block. Very slow to break.'},
+ {n:'Caramel ×2',out:13,k:2,need:[[12,1],[15,1]],note:'Sticky block: slows anything standing on it.'},
+ {n:'Whipped Cream ×1',out:3,k:1,need:[[15,2],[16,1]],note:'Cushion block: no fall damage. Cleans Ted.'},
+ {n:'Jetpack Booster',out:'boost',need:[[4,3],[16,2]],note:'+60% jetpack fuel. Only needed once.'},
+ {n:'Strawberry Smoothie',out:'heal',need:[[15,2]],note:'Restores all your hearts.'}];
+RC.push(
+ {n:'Candy Cane Block ×4',out:22,k:4,bp:'cane',need:[[5,2],[15,1]],note:'Stripy reinforced block. Very strong.'},
+ {n:'Super Gummy Trampoline ×2',out:24,k:2,bp:'tramp',need:[[6,2],[13,1]],note:'Bounces you much higher than gummy wood.'},
+ {n:'Sprinkle Lamp ×2',out:23,k:2,bp:'lamp',need:[[4,1],[3,1]],note:'Glowing block for lighting up towns.'},
+ {n:'Cocoa Glass ×4',out:25,k:4,bp:'glass',need:[[16,2],[4,1]],note:'Window block.'},
+ {n:'Waffle Bricks ×4',out:27,k:4,bp:'brick',need:[[12,2]],note:'Neat bricks for walls.'},
+ {n:"Ted's Cream Raincoat",out:'coat',bp:'coat',need:[[3,3],[13,1]],note:"Ted's Mess-O-Meter fills half as fast. Only needed once."},
+ {n:'Licorice Ladder ×3',out:26,k:3,bp:'ladder',need:[[18,3],[13,1]],note:'Place on a wall, then walk into it to climb.'},
+ {n:'Mint Tiles ×4',out:28,k:4,bp:'tile',need:[[14,1]],note:'Fancy floor tiles.'},
+ {n:'Jetpack Mark 2',out:'mk2',bp:'mk2',need:[[4,4],[14,2]],note:'Much more fuel, and it refuels twice as fast. Only needed once.'},
+ {n:'Strawberry Star',out:29,k:1,bp:'star',need:[[4,1],[15,1],[23,1]],note:'A glowing golden star block.'});
+const ONCE={boost:'boost',coat:'coat',mk2:'mk2'};
+function renderCraft(){const list=RC.map((r,i)=>[r,i]).filter(([r])=>!r.bp||flags['bp_'+r.bp]);const locked=RC.length-list.length;
+  $('#rlist').innerHTML=list.map(([r,i])=>{const done=ONCE[r.out]&&flags[r.out];const ok=r.need.every(([id,n])=>have(id,n))&&!done;
+  return `<div class="rc"><div><b>${r.n}</b><p>${r.note}</p><div class="need">${r.need.map(([id,n])=>`<span class="${have(id,n)?'':'no'}"><img alt="" src="${icon(id)}">${n} ${B[id].n} (${INV[id]||0})</span>`).join('')}</div></div><button class="go" data-r="${i}" ${ok?'':'disabled'}>${done?'Done':'Make'}</button></div>`;}).join('')+(locked?`<p style="margin:10px 0">${locked} more blueprints unlock as you finish quests.</p>`:'');}
+const fuelMax=()=>flags.mk2?2.2:flags.boost?1.6:1;
+function toggleCraft(v){craftOpen=v===undefined?!craftOpen:v;$('#craft').hidden=!craftOpen;if(craftOpen){unlock();renderCraft();}}
+$('#rlist').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b||b.disabled)return;const r=RC[+b.dataset.r];
+  for(const [id,n] of r.need)take(id,n);
+  if(r.out==='boost'){flags.boost=1;P.maxFuel=fuelMax();toast('Jetpack Booster fitted! +60% fuel');}
+  else if(r.out==='coat'){flags.coat=1;toast("Ted's Cream Raincoat made!");say("A raincoat! Fudge can't touch me now. Well, it can, but less.",4);}
+  else if(r.out==='mk2'){flags.mk2=1;P.maxFuel=fuelMax();P.fuel=P.maxFuel;toast('Jetpack Mark 2 fitted!');}
+  else if(r.out==='heal'){P.hp=10;toast('Smoothie! Hearts restored');}
+  else{give(r.out,r.k);toast(`Made ${r.n}`);qEvent('craft',r.out,null,r.k);if(r.out===18)flags.planks=1;if(r.out!==18)say("Ooh, crafty!",3);}
+  snd(880,.08,'triangle');renderCraft();save();});
+$('#cclose').onclick=()=>toggleCraft(false);
+
+// ---------- quests (10, unlocked one after another after Act 1) ----------
+const QUESTS=[
+{name:'A Proper Bridge',giver:'cap',bp:'cane',bpName:'Candy-Cane Block',tedDone:"I'd walk across that. Probably. Eventually.",steps:[
+ {t:'talk',npc:'cap',o:'Talk to Captain Shortcake by the river',ted:"The Captain's waving his hat at us. That's either hello or a wasp.",L:[
+  {t:"Crumbo flibber! Plankety-plank bridge wobbly-wob!",tr:"Ahoy! Your plank bridge is far too wobbly for my Berry Fleet!"},
+  {t:"Hard-candy bridgio! Fudgy-side to woodsy-side!",tr:"I need a hard candy bridge all the way across the Fudge Rapids to the Gummy Woods!",c:[
+   ["How do I make hard candy?","Sparkle-sparkle plus choco-rocko!",null,"Sugar crystals from the glowing caves, plus chocolate rock from the shore."],
+   ["Aye aye, Captain!","Ho ho! Splendiddly-doo!",null,"Ho ho! Splendid!"]]}]},
+ {t:'mine',id:11,n:6,o:'Mine 6 Chocolate Rock from the river shore',ted:"Chocolate rock is the brown grid-pattern ground right next to the river.",mk:()=>[...SP.shore,'Chocolate rock']},
+ {t:'have',items:[[4,2]],o:'Find 2 Sugar Crystals in a glowing cave',ted:"There's a cave hole near the big white hill. Sugar crystals are the sparkly blocks inside.",mk:()=>[...SP.cave1,'Glowing cave']},
+ {t:'craft',id:5,n:8,o:'Craft 8 Hard Candy (press B)',ted:"Press B to open crafting. One sugar crystal and two chocolate rock make four hard candy."},
+ {t:'bridge',x0:36,x1:50,id:5,n:8,o:'Build a bridge right across the river near the Captain, using 8 Hard Candy',ted:"All the way to the far side, please. I'll supervise. From here. On dry land.",mk:()=>[...SP.bridge,'Bridge here']},
+ {t:'talk',npc:'cap',o:'Show Captain Shortcake your bridge',L:[
+  {t:"Magnificrumb! Sturdy-wurdy-doo!",tr:"Magnificent! That bridge could hold a whole wedding cake!"},
+  {t:"Candy-cane blueprinto! For you-you!",tr:"Take my secret candy-cane blueprint. Stripy AND strong!"}]}]},
+
+{name:'The Wobbly Test',giver:'elder',bp:'tramp',bpName:'Super Gummy Trampoline',tedDone:"Finally! I aged three birthdays during that sentence.",steps:[
+ {t:'talk',npc:'elder',o:'Cross your bridge and find Elder Gumdrop in the Gummy Bear Woods',ted:"The Gummy Elders live across the river. Good thing someone built a bridge. Hint: it was you.",L:[
+  {t:"Mmm… a visitor… from the sky… mm, wobbly."},
+  {t:"The Gummy Elders… test all newcomers… Can you… bounce?",c:[
+   ["I'm an excellent bouncer!","We shall… see… mm, wobbly."],
+   ["What kind of test?","A bouncy one… obviously… mm."]]}]},
+ {t:'bounce',n:6,o:'Bounce on gummy blocks 6 times',ted:"He talks so slowly I've had time to get dusty. Jump from up high onto gummy wood. Boing!"},
+ {t:'have',items:[[6,4]],o:'Collect 4 Gummy Wood for the Elders',ted:"Any colour of gummy tree counts. The Elders aren't fussy. Well, they're slow. Same thing."},
+ {t:'talk',npc:'elder',take:[[6,4]],o:'Give the Gummy Wood to Elder Gumdrop',L:[
+  {t:"Excellent… bouncing… and fine… wood… mm."},
+  {t:"Take this… recipe… for a… super… bouncy… block… mm, wobbly."}]}]},
+
+{name:'Sparkle Science',giver:'prof',bp:'lamp',bpName:'Sprinkle Lamp',tedDone:"Lamps! Now I can see what I'm stepping in.",steps:[
+ {t:'talk',npc:'prof',o:'Visit Professor Fondue in the Waffle Cone Badlands',ted:"Professor Fondue lives in the badlands. Bring sun cream. Do bears need sun cream?",L:[
+  {t:"Bloop-bloop! Sparkle cave deep-deep! Glowy readings!",tr:"My instruments show a giant glowing cave deep under the badlands!"},
+  {t:"Gooey-go lookio! Bring sparkle and minty!",tr:"Go and look, then bring me sugar crystals and mint-chip ore!",c:[
+   ["Is it dangerous?","Bloop.",null,"Only a little."],
+   ["Science time!","Bloopity-YES!",null,"Exactly!"]]}]},
+ {t:'reach',at:()=>SP.deep,r:4,o:'Find the deep glowing cave under the badlands',ted:"Deep caves? I'll hold the torch. Wait, I'm a bear. I'll hold your hand.",mk:()=>[...SP.deep,'Deep cave']},
+ {t:'have',items:[[4,4],[14,2]],o:'Collect 4 Sugar Crystals and 2 Mint Chip Ore',ted:"Mint chip ore is green with chocolate chips. It hides inside the waffle mesas."},
+ {t:'talk',npc:'prof',take:[[4,4],[14,2]],o:'Bring them to Professor Fondue',L:[
+  {t:"Splendibloop! Sparkle-sparkle lampy-lamp!",tr:"Wonderful! With these I can make Sprinkle Lamps that glow all night long!"}]}]},
+
+{name:'Up, Up and Away',giver:'mayor',bp:'glass',bpName:'Cocoa Glass',tedDone:"Can we go down now? Please? I've seen enough sky.",steps:[
+ {t:'talk',npc:'mayor',o:'Fly up to Mayor Marshmallow on the floating cocoa cloud',ted:"Bounce on the marshmallow pad near the rocket, then hold Space to fly up. I'm not looking down. I looked down.",L:[
+  {t:"Oh my fluff! A visitor on my cloud! Welcome, welcome, WELCOME!"},
+  {t:"I'm Mayor Marshmallow. I'm planning the Floating Festival, but nobody can get up here! We need more launchpads!",c:[
+   ["I'll build some!","Fluff-tastic! I'm puffing up with joy!"],
+   ["How did YOU get up here?","I floated. I'm 98% air."]]}]},
+ {t:'craft',id:17,n:2,o:'Craft 2 Marshmallow Pads (whipped cream + sugar crystal)',ted:"Whipped cream is on the white hilltops. Sugar crystals are in the caves. Pads are in our future."},
+ {t:'place',id:17,n:2,at:()=>SP.mayorIsl,r:8,dy:5,o:"Place 2 Marshmallow Pads on the Mayor's cloud island",ted:"Put them on the cloud so the villagers can bounce up for the festival.",mk:()=>[...SP.mayorIsl,'Mayor\'s cloud']},
+ {t:'talk',npc:'mayor',o:'Tell Mayor Marshmallow the pads are ready',L:[
+  {t:"Bouncy beautiful! Now everyone can come to the festival!"},
+  {t:"Take my blueprint for Cocoa Glass. Perfect for windows. I like to see who's coming!"}]}]},
+
+{name:"Granny's Bakery",giver:'granny',bp:'brick',bpName:'Waffle Bricks',tedDone:"She smiled! I saw it! Quick, someone write it down!",steps:[
+ {t:'talk',npc:'granny',o:'Meet Granny Waffle in the badlands',ted:"Granny Waffle smells of syrup. I like her already.",L:[
+  {s:'Granny Waffle',t:"Hmph. Back in my day we baked waffles in the sun. Now the sun's too hot even for waffles."},
+  {s:'Granny Waffle',t:"I need a proper bakery, dear. Walls, a roof, and windows so I can see who's stealing my cookies.",c:[
+   ["I'll build it!","Good. And don't dawdle."],
+   ["Who steals your cookies?","Sour-Gummy bandits, that's who. Little rascals."]]}]},
+ {t:'mine',id:12,n:10,o:'Mine 10 Waffle blocks',ted:"A bakery? I volunteer as official taste tester. The waffle mesas are all around us."},
+ {t:'craft',id:25,n:2,o:'Craft 2 Cocoa Glass windows (press B)',ted:"Cocoa glass: two cocoa cloud blocks and one sugar crystal. Cocoa clouds float in the sky."},
+ {t:'place',id:25,n:2,at:()=>SP.plot,r:7,o:"Place 2 Cocoa Glass windows at Granny's plot",ted:"Windows first! Then Granny can glare at people through them.",mk:()=>[...SP.plot,'Bakery plot']},
+ {t:'place',id:0,n:18,at:()=>SP.plot,r:7,o:'Place 18 more blocks to finish the bakery',ted:"Walls and a roof! Any blocks you like. Make it cosy.",mk:()=>[...SP.plot,'Bakery plot']},
+ {t:'talk',npc:'granny',o:'Show Granny Waffle her bakery',L:[
+  {s:'Granny Waffle',t:"Well… it's not terrible. It's actually rather lovely. Don't tell anyone I said that."},
+  {s:'Granny Waffle',t:"Here. My secret Waffle Brick recipe. Guard it with your life, dear."}]}]},
+
+{name:'Ted Overboard!',giver:'cap',bp:'coat',bpName:"Ted's Cream Raincoat",tedDone:"A raincoat! Fudge, you have met your match!",steps:[
+ {t:'talk',npc:'cap',o:'Talk to Captain Shortcake',ted:"The Captain wants us again. I hope it's not more rowing.",L:[
+  {t:"Crumbo! Elder Gumdrop wanty-want meet bear-bear!",tr:"Elder Gumdrop wants to meet Ted! But he must arrive looking smart!"},
+  {t:"Bridgio-crossy, fluffy-clean!",tr:"Take him over the bridge to the Elder, and keep his fur clean!",c:[
+   ["Ted, are you ready?","Born ready. Well, sewn ready.",'Pink Ted'],
+   ["Can Ted be trusted near fudge?","Rude. Accurate, but rude.",'Pink Ted']]}]},
+ {t:'escort',o:'Lead Ted to Elder Gumdrop with his Mess-O-Meter under half',ted:"Walk slowly over the bridge so I don't fall in! Clean me with C if I get messy."},
+ {t:'talk',npc:'elder',o:'Introduce Ted to Elder Gumdrop',L:[
+  {t:"Ahh… the famous… pink bear… mm. You are… very… fluffy."},
+  {s:'Pink Ted',t:"Thank you. I moisturise."},
+  {t:"For keeping him clean… a raincoat blueprint… made of cream… mm, wobbly."}]}]},
+
+{name:'The Sour Patch Problem',giver:'elder',bp:'ladder',bpName:'Licorice Ladder',on:null,onDone:'spring',tedDone:"Aww. He's sour on the outside and squishy in the middle. Like me, but sour.",steps:[
+ {t:'talk',npc:'elder',o:'Talk to Elder Gumdrop',ted:"Elder Gumdrop looks worried. Or sleepy. It's hard to tell.",L:[
+  {t:"Bad news… mm. The Sour-Gummy bandits… have blocked… the Whipped Cream Springs."},
+  {t:"Without cream… the river… gets hotter… and hotter… mm. Not wobbly. Bad.",c:[
+   ["Where are the springs?","On top… of the tall… white hill… mm."],
+   ["Who are the bandits?","Sour… grumpy… gummies… They need… a hug… mm."]]}]},
+ {t:'reach',at:()=>SP.spring,r:5,o:'Climb to the Whipped Cream Springs on top of the tall white hill',ted:"Sour bandits? I'll stand behind you. Way behind you.",mk:()=>[...SP.spring,'Whipped Cream Springs']},
+ {t:'mine',id:30,n:8,on:'sourBlock',o:'Break 8 Sour Candy blocks to unblock the springs',ted:"Eww, sour candy! My face is doing a thing. Break the yellow-green blocks!",mk:()=>[...SP.spring,'Sour Candy']},
+ {t:'talk',npc:'sour',o:'Talk to Sergeant Sour',L:[
+  {t:"Hey! That was OUR blockade! It took us ALL morning!"},
+  {t:"…Fine. We only blocked it because nobody ever lets us join in. Everyone says we're too sour.",c:[
+   ["You can join our town!","…Really? Like, actually really?"],
+   ["Why didn't you just ask?","…Nobody ever asks US anything."]]},
+  {t:"…Okay. Here's how Sour-Gummies climb walls. Licorice ladders. Don't tell anyone I was nice."}]}]},
+
+{name:'Sour to Sweet',giver:'sour',bp:'tile',bpName:'Mint Tiles',tedDone:"He's crying. Sour tears. Do not taste them.",steps:[
+ {t:'talk',npc:'sour',o:'Talk to Sergeant Sour',ted:"Sergeant Sour wants something. He's pretending he doesn't.",L:[
+  {t:"If I'm in your town, I want a lookout tower. A tall one. Taller than Granny's bakery."},
+  {t:"Use ladders so I can climb it. Sour-Gummies love climbing.",c:[
+   ["One tower, coming up!","…Cool. I mean. Whatever. Thanks."],
+   ["How tall?","Tall enough to see the Macaron Moon."]]}]},
+ {t:'craft',id:26,n:3,o:'Craft 3 Licorice Ladders (planks + caramel)',ted:"Caramel comes from the sticky pits in the badlands, or craft it from waffle and strawberry."},
+ {t:'place',id:26,n:3,at:()=>SP.sour,r:8,o:"Place 3 Licorice Ladders at Sergeant Sour's tower spot",ted:"Stack ladders against a wall, then walk into them to climb.",mk:()=>[...SP.sour,'Tower spot']},
+ {t:'place',id:0,n:12,at:()=>SP.sour,r:8,o:'Place 12 more blocks to build the tower',ted:"Taller! Taller! Okay, that's tall enough. No, taller!",mk:()=>[...SP.sour,'Tower spot']},
+ {t:'reach',at:()=>SP.sour,minY:()=>SP.sour[1]+6,r:8,o:'Climb to the top of your tower (6 blocks up)',ted:"Climb up! I'll wave from down here. Hello, tiny Eve!",mk:()=>[SP.sour[0],SP.sour[1]+6,SP.sour[2],'Tower top']},
+ {t:'talk',npc:'sour',o:'Talk to Sergeant Sour',L:[
+  {t:"…This is the best tower ever. I'm not crying. It's sugar in my eye."},
+  {t:"Here. Mint tiles. They make floors look fancy."}]}]},
+
+{name:'Jetpack Mark 2',giver:'prof',bp:'mk2',bpName:'Jetpack Mark 2',tedDone:"Mark 2? What happened to Mark 1? …Don't answer that.",steps:[
+ {t:'talk',npc:'prof',o:'Visit Professor Fondue',ted:"Professor Fondue is bubbling with excitement. Literally. He's a fondue pot.",L:[
+  {t:"Bloop! Jetto-boosto! Skyyyy-high!",tr:"I want to test a new jetpack, but first you must reach the highest cloud island!"},
+  {t:"Boosty-fitty first!",tr:"Fit a Jetpack Booster first, or you'll never make it up there!",c:[
+   ["Let's go higher!","Bloopity-bloop!",null,"That's the spirit!"],
+   ["Is it safe?","Bloop… mostly-bloop.",null,"Mostly."]]}]},
+ {t:'flag',f:'boost',o:'Craft a Jetpack Booster (3 Sugar Crystals + 2 Cocoa Cloud)',ted:"If we're flying higher, I'm holding on to your antenna."},
+ {t:'reach',at:()=>SP.isl4,minY:()=>35,r:5,o:'Land on the highest cloud island',ted:"The highest island is the little one. Hold Space and steer. Don't think about gravity.",mk:()=>[...SP.isl4,'Highest island']},
+ {t:'talk',npc:'prof',o:'Report back to Professor Fondue',L:[
+  {t:"Bloopendous! Data-data! Jetto Mark Two!",tr:"Incredible! With your flight data I've designed the Jetpack Mark 2!"}]}]},
+
+{name:'Festival of Lights',giver:'mayor',bp:'star',bpName:'Strawberry Star',onDone:'festival',tedDone:"My one dance move! Ta-daaa! …Was that spectacular? Tell me it was spectacular.",steps:[
+ {t:'talk',npc:'mayor',o:'Find Mayor Marshmallow in Strawberry Village, by the rocket',ted:"The Mayor floated down to the village! Party time?",L:[
+  {t:"It's time! The Festival of Lights! But Strawberry Village is far too dark!"},
+  {t:"Light it up with Sprinkle Lamps, then invite all our friends!",c:[
+   ["Party time!","Fluff-tastic!"],
+   ["Can Ted dance?","I have exactly one move. It's spectacular.",'Pink Ted']]}]},
+ {t:'craft',id:23,n:6,o:'Craft 6 Sprinkle Lamps',ted:"Sprinkle lamps: one sugar crystal and one whipped cream make two."},
+ {t:'place',id:23,n:6,at:()=>SP.village,r:12,o:'Place 6 Sprinkle Lamps around the rocket',ted:"Put them all around the village. Ooh, sparkly!",mk:()=>[...SP.village,'Strawberry Village']},
+ {t:'talkMany',npcs:['cap','granny','sour'],o:'Invite Captain Shortcake, Granny Waffle and Sergeant Sour',ted:"Invitations! Tell everyone. Especially the ones with cookies.",inv:{
+  cap:{t:"Festy-westy? Crumbo-YES!",tr:"A festival? I'll bring my finest crumbs!"},
+  granny:{s:'Granny Waffle',t:"A party? Fine. I'll bring cookies. Nobody touch them until I say."},
+  sour:{t:"…I'm coming. Not because I want to. I just happen to be free."}}},
+ {t:'talk',npc:'mayor',o:'Start the festival with Mayor Marshmallow',L:[
+  {t:"Look at it! Lights, friends, music. The best festival in Strawberry Planet history!"},
+  {s:'Story',t:"Everyone dances. Even Granny. Even Sergeant Sour (a little)."},
+  {s:'Story',t:"Captain Shortcake points at the sky. The Macaron Moon is rising… Act 3: The Rocket Rebuild is coming soon!"}]}]}];
+const IDLE={cap:{t:"Fine-weathery sailio!",tr:"Fine weather for sailing the fudge!"},prof:{t:"Bloop! Busy-busy science!",tr:"Bloop! Very busy with science!"},elder:{t:"…mm… wobbly…"},mayor:{t:"Have you tried bouncing? It's FLUFF-tastic!"},granny:{s:'Granny Waffle',t:"Wipe your boots before you come near my waffles, dear."},sour:{t:"What? I'm not sulking. YOU'RE sulking."}};
+let qi=0,si=0,qp=0,qset=[];
+const SP={};
+const npc=id=>NPC.find(n=>n.id===id);
+const curStep=()=>(stage<4||qi>=QUESTS.length)?null:QUESTS[qi].steps[si];
+function computeSpots(){const ty=(x,z)=>topY(x,z);
+  const cp=(CAVEPTS[2]||[]).filter(p=>p[0]>66&&p[2]>riverZ(p[0])+7);SP.deep=cp.length?cp.reduce((a,b)=>b[1]<a[1]?b:a):[84,6,62];
+  const c0=CAVEPTS[0]||[];SP.cave1=c0[6]||[22,15,80];
+  SP.spring=[14,ty(14,84),84];SP.elder=[40.5,ty(40,33),33.5];SP.granny=[76.5,ty(76,86),86.5];SP.plot=[80,ty(80,88),88];
+  SP.sour=[18.5,ty(18,79),79.5];SP.mayorIsl=[42.5,ty(42,80),80.5];SP.village=[30,ty(30,72),72];SP.mayorV=[27.5,ty(27,75),75.5];
+  SP.isl4=[52,ty(52,66),66];SP.bridge=[43,12,Math.round(riverZ(43))];SP.shore=[40,12,Math.round(riverZ(40)+5.5)];}
+function placeNPCs(){const set=(id,p)=>{const n=npc(id);n.x=p[0];n.y=p[1];n.z=p[2];};
+  set('cap',[42.5,12,Math.ceil(riverZ(42)+5)+.5]);set('prof',[80.5,PROFY,72.5]);set('elder',SP.elder);set('granny',SP.granny);set('sour',SP.sour);
+  set('mayor',stage>=4&&qi>=9?SP.mayorV:SP.mayorIsl);
+  for(const n of NPC)n.vis=n.id!=='sour'||(stage>=4&&(qi>6||(qi===6&&si>=2)));}
+function treeFrom(lines,who){const tr={};lines.forEach((ln,i)=>{const id='n'+i,next=i+1<lines.length?'n'+(i+1):null,sp=ln.s||who;
+  const node={s:sp,t:ln.t,tr:ln.tr};
+  if(ln.c)node.c=ln.c.map((c,j)=>{const rid=id+'r'+j;tr[rid]={s:c[2]||sp,t:c[1],tr:c[3],c:[[next?'Continue':'Okay!',next]]};return[c[0],rid];});
+  else node.c=[[next?'Continue':'Okay!',next]];tr[id]=node;});return tr;}
+function openLines(lines,who,end){DLG._q=treeFrom(lines,who);DLG._q.end=end||null;openDlg('_q','n0');}
+const inR=(c,p,r,dy)=>Math.hypot(c[0]+.5-p[0],c[2]+.5-p[2])<=r&&Math.abs(c[1]-p[1])<(dy||14);
+function qEvent(type,id,c,k){const st=curStep();if(!st)return;
+  if(type==='place'&&st.t==='bridge'&&id===st.id&&c[0]>=st.x0-2&&c[0]<=st.x1+2&&Math.abs(c[2]-riverZ(c[0]))<8)qp++;
+  if(st.t!==type)return;
+  if(type==='mine'&&st.id===id)qp++;
+  else if(type==='craft'&&st.id===id)qp+=k||1;
+  else if(type==='bounce')qp++;
+  else if(type==='place'&&(!st.id||st.id===id)&&inR(c,st.at(),st.r,st.dy))qp++;
+  qCheck();}
+function bridgeAcross(x0,x1){const seen=new Set(),q=[];
+  for(let x=x0;x<=x1;x++)for(let z=0;z<D;z++){const d=z-riverZ(x);if(d>=4.5&&d<7){const h=standH(x,z);if(h>0){q.push([x,z,h]);seen.add(x+','+z);}}}
+  while(q.length){const [x,z,h]=q.shift();if(riverZ(x)-z>=4.5)return true;
+    for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,nz=z+dz,k=nx+','+nz;if(nx<x0-3||nx>x1+3||nz<0||nz>=D||seen.has(k))continue;if(Math.abs(nz-riverZ(nx))>8)continue;seen.add(k);const nh=standH(nx,nz);if(nh>0&&Math.abs(nh-h)<=1)q.push([nx,nz,nh]);}}
+  return false;}
+function qCheck(){const st=curStep();if(!st)return;let done=false;
+  switch(st.t){
+   case 'mine':case 'craft':case 'bounce':case 'place':done=qp>=st.n;break;
+   case 'have':done=st.items.every(([i,n])=>have(i,n));break;
+   case 'flag':done=!!flags[st.f];break;
+   case 'reach':{const p=st.at();done=Math.hypot(P.x-p[0],P.z-p[2])<=st.r&&(st.minY?P.y>=st.minY():Math.abs(P.y-p[1])<6);break;}
+   case 'bridge':done=qp>=st.n&&bridgeAcross(st.x0,st.x1);break;
+   case 'escort':{const e=npc('elder');if(T.state==='follow'&&Math.hypot(T.x-e.x,T.z-e.z)<5){if(T.mess<50)done=true;else if(!T._e){T._e=1;say("I can't meet an Elder looking like a fudge cake! Clean me first (press C).",5);}}break;}
+   case 'talkMany':done=st.npcs.every(n=>qset.includes(n));break;}
+  if(done)nextStep();}
+function startStep(){placeNPCs();const st=curStep();if(!st)return;if(st.on)QACT[st.on]();if(st.ted)say(st.ted,6);}
+function nextStep(){const q=QUESTS[qi];si++;qp=0;qset=[];T._e=0;
+  if(si<q.steps.length){snd(660,.08,'triangle');startStep();save();return;}
+  flags['bp_'+q.bp]=1;qi++;si=0;if(q.onDone)QACT[q.onDone]();placeNPCs();save();
+  snd(523,.12);setTimeout(()=>snd(659,.12),120);setTimeout(()=>snd(784,.25),240);
+  if(qi>=QUESTS.length)showBanner('All 10 quests complete!',"The Festival of Lights is glowing, the Sour-Gummies have joined the town, and the Macaron Moon is rising. Blueprint unlocked: "+q.bpName+". Act 3, The Rocket Rebuild, is on its way.",'Keep exploring',()=>say(q.tedDone,6));
+  else showBanner('Quest complete: '+q.name,'Blueprint unlocked: '+q.bpName+'. Press B to craft it. Next quest: '+QUESTS[qi].name+'.','Next quest',()=>{say(q.tedDone,5);setTimeout(startStep,5200);});}
+const QACT={
+ sourBlock(){const [x,y,z]=SP.spring;for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(let dy=0;dy<2;dy++){const X=x+dx,Y=y+dy,Z=z+dz;if(get(X,Y,Z)===0)setB(X,Y,Z,30);}placeNPCs();},
+ spring(){flags.spring=1;},festival(){flags.fest=1;}};
+function stepLabel(st,active){let s=st.o;if(!active)return s;
+  if(['mine','craft','bounce','place','bridge'].includes(st.t))s+=` (${Math.min(qp,st.n)}/${st.n})`;
+  else if(st.t==='have')s+=' ('+st.items.map(([i,n])=>`${Math.min(INV[i]||0,n)}/${n}`).join(', ')+')';
+  else if(st.t==='talkMany')s+=` (${qset.length}/${st.npcs.length})`;return s;}
+function questTalk(n){const st=curStep();
+  if(st&&st.t==='talk'&&st.npc===n.id){
+    if(st.take&&!st.take.every(([i,k])=>have(i,k))){openLines([{t:IDLE[n.id].t,tr:IDLE[n.id].tr,s:IDLE[n.id].s},{s:'Pink Ted',t:'We still need: '+st.take.map(([i,k])=>`${k} ${B[i].n} (you have ${INV[i]||0})`).join(', ')+'.'}],n.n);return true;}
+    openLines(st.L,n.n,'qTalk');return true;}
+  if(st&&st.t==='talkMany'&&st.npcs.includes(n.id)&&!qset.includes(n.id)){qset.push(n.id);openLines([st.inv[n.id]],n.n,'qCheck');return true;}
+  return false;}
+
+// ---------- physics ----------
+function onLadder(b){const x0=Math.floor(b.x-b.hw-.15),x1=Math.floor(b.x+b.hw+.15),z0=Math.floor(b.z-b.hw-.15),z1=Math.floor(b.z+b.hw+.15),y0=Math.floor(b.y),y1=Math.floor(b.y+b.h);for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)if(get(x,y,z)===26)return true;return false;}
+function hits(b){const x0=Math.floor(b.x-b.hw),x1=Math.floor(b.x+b.hw),y0=Math.floor(b.y),y1=Math.floor(b.y+b.h),z0=Math.floor(b.z-b.hw),z1=Math.floor(b.z+b.hw);
+  for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)if(solidAt(x,y,z))return true;return false;}
+function phys(b,dt,g){const ev={land:0,wall:0};const st=Math.max(1,Math.ceil(Math.max(Math.abs(b.vx),Math.abs(b.vy),Math.abs(b.vz))*dt/.35));const h=dt/st;b.ground=false;
+  for(let i=0;i<st;i++){b.vy-=g*h;
+    b.x+=b.vx*h;if(hits(b)){b.x=b.vx>0?Math.floor(b.x+b.hw)-b.hw-.001:Math.floor(b.x-b.hw)+1+b.hw+.001;b.vx=0;ev.wall=1;}
+    b.z+=b.vz*h;if(hits(b)){b.z=b.vz>0?Math.floor(b.z+b.hw)-b.hw-.001:Math.floor(b.z-b.hw)+1+b.hw+.001;b.vz=0;ev.wall=1;}
+    b.y+=b.vy*h;if(hits(b)){if(b.vy<0){ev.land=Math.max(ev.land,-b.vy);b.y=Math.floor(b.y)+1;b.ground=true;}else b.y=Math.floor(b.y+b.h)-b.h-.001;b.vy=0;}}
+  return ev;}
+const under=b=>get(Math.floor(b.x),Math.floor(b.y-.05),Math.floor(b.z));
+const fluidAt=b=>get(Math.floor(b.x),Math.floor(b.y+.3),Math.floor(b.z))===10;
+function topY(x,z){for(let y=H-1;y>0;y--)if(solidAt(x,y,z))return y+1;return 1;}
+function standH(x,z){for(let y=H-1;y>=0;y--){const id=get(x,y,z);if(id)return B[id].fluid?-1:y+1;}return -1;}
+function bridgeOK(){const seen=new Set();const q=[[TX+1,TZ,standH(TX+1,TZ)]];seen.add((TX+1)+','+TZ);
+  while(q.length){const [x,z,h]=q.shift();if(Math.abs(z-riverZ(x))>=4.5&&h>0)return true;
+    for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,nz=z+dz,k=nx+','+nz;if(seen.has(k)||Math.abs(nx-TX)>16||Math.abs(nz-TZ)>16)continue;seen.add(k);const nh=standH(nx,nz);if(nh>0&&Math.abs(nh-h)<=1)q.push([nx,nz,nh]);}}
+  return false;}
+
+// ---------- particles ----------
+function burst(x,y,z,c,n=10,sp=3,g=14,life=.7,w=.07){for(let i=0;i<n&&PS.length<1200;i++)PS.push({x,y,z,vx:(Math.random()-.5)*sp,vy:Math.random()*sp,vz:(Math.random()-.5)*sp,g,life:life*(.6+Math.random()*.6),c,w,h:w});}
+
+// ---------- weather ----------
+const WX=[['Clear',40],['Sprinkles Shower',25],['Clear',35],['Warm Cocoa Rain',25],['Clear',35],['Powdered Sugar Blizzard',20]];
+let wi=0,wt=0;const wxName=()=>WX[wi][0];
+const SPR=[C('#ff4f7b'),C('#ffd84f'),C('#4fd1ff'),C('#7dff8a'),C('#b47dff'),C('#ffffff')];
+function weather(dt){wt+=dt;if(wt>WX[wi][1]){wt=0;wi=(wi+1)%WX.length;const n=wxName();$('#wx').textContent='Weather: '+n;
+    $('#sky').className=n.startsWith('Powdered')?'snow':n.startsWith('Warm')?'cocoa':'';
+    if(started)say({'Sprinkles Shower':"Sprinkles Shower! It's raining decorations!",'Warm Cocoa Rain':"Warm Cocoa Rain! It softens the ground — digging is twice as fast!",'Powdered Sugar Blizzard':"Powdered Sugar Blizzard! I can hardly see. Stay close!",Clear:"The sky's clearing up."}[n],4);}
+  const n=wxName();if(n==='Clear')return;const rate={'Sprinkles Shower':140,'Warm Cocoa Rain':220,'Powdered Sugar Blizzard':170}[n]*dt;
+  for(let i=0;i<rate&&PS.length<1200;i++){const x=P.x+(Math.random()-.5)*30,z=P.z+(Math.random()-.5)*30,y=P.y+8+Math.random()*8;
+    if(n[0]==='S')PS.push({x,y,z,vx:0,vy:-6,vz:0,g:0,life:4,c:SPR[Math.random()*6|0],w:.05,h:.14,wx:1});
+    else if(n[0]==='W')PS.push({x,y,z,vx:0,vy:-15,vz:0,g:0,life:3,c:C('#8a4e2a'),w:.025,h:.3,wx:1});
+    else PS.push({x,y,z,vx:2.5,vy:-2.4,vz:.6,g:0,life:6,c:WH,w:.07,h:.07,wx:1});}}
+
+// ---------- input ----------
+function lock(){if(fallback||locked||dlg||craftOpen||!started||!$('#help').hidden||!$('#banner').hidden)return;try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(e){}
+  setTimeout(()=>{if(document.pointerLockElement!==cv&&!fallback&&!touchMode){fallback=true;toast('Drag the mouse to look around. Hold still and press to mine.');}},500);}
+function unlock(){if(document.pointerLockElement)try{document.exitPointerLock();}catch(e){}mining=false;}
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;});
+document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0026;pitch-=e.movementY*.0026;pitch=Math.max(-1.5,Math.min(1.5,pitch));}});
+const busy=()=>dlg||craftOpen||!$('#help').hidden||!$('#banner').hidden||!started;
+let lookId=null,lx=0,ly=0;
+cv.addEventListener('pointerdown',e=>{if(busy())return;
+  if(e.pointerType==='touch'){lookId=e.pointerId;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId);return;}
+  if(!locked&&!fallback){lock();return;}
+  if(e.button===0){mining=true;if(fallback){drag={x:e.clientX,y:e.clientY,moved:false};cv.setPointerCapture(e.pointerId);}}
+  if(e.button===2)place();});
+cv.addEventListener('pointermove',e=>{if(e.pointerId===lookId){yaw-=(e.clientX-lx)*.006;pitch-=(e.clientY-ly)*.006;pitch=Math.max(-1.5,Math.min(1.5,pitch));lx=e.clientX;ly=e.clientY;return;}
+  if(drag){if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5){drag.moved=true;mining=false;}if(drag.moved){yaw-=(e.clientX-drag.x)*.005;pitch-=(e.clientY-drag.y)*.005;pitch=Math.max(-1.5,Math.min(1.5,pitch));drag.x=e.clientX;drag.y=e.clientY;}}});
+const endPtr=e=>{if(e.pointerId===lookId)lookId=null;if(e.pointerType!=='touch'){mining=false;drag=null;}};
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('wheel',e=>{if(order.length){sel=(sel+(e.deltaY>0?1:-1)+Math.min(order.length,10))%Math.min(order.length,10);hbDirty=true;}},{passive:true});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright','tab'].includes(k))e.preventDefault();
+  if(dlg){if(k>='1'&&k<='4')pick(+k-1);else if(k===' '||k==='enter')pick(0);return;}
+  if(k==='escape'){if(craftOpen)toggleCraft(false);$('#help').hidden=true;return;}
+  if(k==='b'){if(started)toggleCraft();return;}
+  if(k==='h'){$('#help').hidden=!$('#help').hidden;if(!$('#help').hidden)unlock();return;}
+  if(busy())return;
+  keys[k]=true;
+  if(k>='1'&&k<='9'&&+k<=order.length){sel=+k-1;hbDirty=true;}
+  if(k==='0'&&order.length>=10){sel=9;hbDirty=true;}
+  if(k==='e')talk();if(k==='c')clean();if(k==='v')third=!third;if(k==='r')place();if(k==='f')mining=true;});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=false;if(k==='f')mining=false;});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mining=false;});
+$('#hclose').onclick=()=>{$('#help').hidden=true;};
+$('#bclose').onclick=()=>{$('#banner').hidden=true;const cb=bannerCb;bannerCb=null;if(cb)cb();};
+// touch
+const touchMode=matchMedia('(pointer:coarse)').matches;
+if(touchMode){document.body.classList.add('touch');$('#hint').hidden=true;$('#barwrap').style.bottom='8px';}
+{const j=$('#joy'),kn=$('#knob');let jid=null;
+ j.addEventListener('pointerdown',e=>{jid=e.pointerId;j.setPointerCapture(jid);mv(e);});
+ const mv=e=>{if(e.pointerId!==jid)return;const r=j.getBoundingClientRect();let dx=(e.clientX-r.left-r.width/2)/(r.width/2),dy=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l;}jx=dx;jz=dy;kn.style.transform=`translate(${dx*40}px,${dy*40}px)`;};
+ j.addEventListener('pointermove',mv);
+ const up=e=>{if(e.pointerId!==jid)return;jid=null;jx=jz=0;kn.style.transform='';};j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up);
+ for(const b of document.querySelectorAll('#tbtns button,#tside button')){const t=b.dataset.t;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();if(t==='help'){$('#help').hidden=false;return;}if(t==='craft'){toggleCraft();return;}if(busy())return;
+    if(t==='jump')keys[' ']=true;if(t==='mine')mining=true;if(t==='place')place();if(t==='talk')talk();if(t==='clean')clean();if(t==='cam')third=!third;});
+  const off=()=>{if(t==='jump')keys[' ']=false;if(t==='mine')mining=false;};b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);}}
+
+// ---------- camera & ray ----------
+let eye=[0,0,0],dir=[0,0,-1],target=null,camDist=4.5;
+function ray(o,d,max){let x=Math.floor(o[0]),y=Math.floor(o[1]),z=Math.floor(o[2]);const sx=Math.sign(d[0]),sy=Math.sign(d[1]),sz=Math.sign(d[2]);
+  const td=v=>v===0?Infinity:Math.abs(1/v);const tdx=td(d[0]),tdy=td(d[1]),tdz=td(d[2]);
+  let tx=sx===0?Infinity:(sx>0?x+1-o[0]:o[0]-x)*tdx,ty=sy===0?Infinity:(sy>0?y+1-o[1]:o[1]-y)*tdy,tz=sz===0?Infinity:(sz>0?z+1-o[2]:o[2]-z)*tdz;
+  let t=0,n=[0,0,0],fl=null;
+  for(let i=0;i<200&&t<=max;i++){const id=get(x,y,z);
+    if(x<0||z<0||x>=W||z>=D||y<0||y>=H)return{fl};
+    if(id&&B[id].solid)return{x,y,z,n,t,fl};if(id===10&&!fl)fl={x,y,z,t};
+    if(tx<ty&&tx<tz){x+=sx;t=tx;tx+=tdx;n=[-sx,0,0];}else if(ty<tz){y+=sy;t=ty;ty+=tdy;n=[0,-sy,0];}else{z+=sz;t=tz;tz+=tdz;n=[0,0,-sz];}}
+  return{fl};}
+function updateCam(){dir=[-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)];const head=[P.x,P.y+1.55,P.z];
+  if(third){head[0]+=Math.cos(yaw)*.55;head[2]-=Math.sin(yaw)*.55;head[1]+=.45;let d=0;while(d<4.8){const q=[head[0]-dir[0]*(d+.3),head[1]-dir[1]*(d+.3),head[2]-dir[2]*(d+.3)];if(solidAt(Math.floor(q[0]),Math.floor(q[1]),Math.floor(q[2])))break;d+=.1;}camDist+=(d-camDist)*.3;if(d<camDist)camDist=d;eye=[head[0]-dir[0]*camDist,head[1]-dir[1]*camDist,head[2]-dir[2]*camDist];}
+  else{camDist=0;eye=head;}
+  const r=ray(eye,dir,camDist+6);target=null;
+  if(r.n){const hx=r.x+.5-P.x,hy=r.y+.5-(P.y+1.55),hz=r.z+.5-P.z;if(Math.hypot(hx,hy,hz)<7)target=r;}
+  if(r.fl&&(!target||r.fl.t<target.t)&&r.fl.t<camDist+6)target={...(target||{}),fl:r.fl,flOnly:!target};}
+
+// ---------- actions ----------
+function place(){if(!target||!order.length)return;const id=order[sel];if(B[id].fluid)return;
+  let c;if(target.fl&&(target.flOnly||target.fl.t<target.t)){const f=target.fl;c=[f.x,f.y,f.z];
+    const dx=f.x+.5-P.x,dz=f.z+.5-P.z,n=Math.ceil(Math.hypot(dx,dz)*3);for(let i=1;i<=n;i++){const X=Math.floor(P.x+dx*i/n),Z=Math.floor(P.z+dz*i/n);if(get(X,f.y,Z)===10){c=[X,f.y,Z];break;}}}else if(target.n)c=[target.x+target.n[0],target.y+target.n[1],target.z+target.n[2]];else return;
+  const g=get(c[0],c[1],c[2]);if(g!==0&&g!==10)return;if(c[1]<1||c[1]>=H||c[0]<0||c[2]<0||c[0]>=W||c[2]>=D)return;
+  const box=(b)=>c[0]+1>b.x-b.hw&&c[0]<b.x+b.hw&&c[1]+1>b.y&&c[1]<b.y+b.h&&c[2]+1>b.z-b.hw&&c[2]<b.z+b.hw;
+  if(box(P)||(T.state!=='swept'&&box(T)))return;
+  setB(c[0],c[1],c[2],id);take(id,1);qEvent('place',id,c);snd(180,.06,'triangle',.06);burst(c[0]+.5,c[1]+.5,c[2]+.5,avg[id],5,1.5);
+  flags.placed=(flags.placed||0)+1;if(flags.placed===10)say("Ooh, that's lovely building!",4);if(flags.placed===30)say("Eve, you're a master builder! The villagers will want to live here.",5);
+  if(id===9||id===6)if(!flags.saidG){flags.saidG=1;say("Gummy blocks are bouncy. Boing!",4);}}
+function mine(dt){if(!mining||!target||target.flOnly||!target.n){mineT=0;mineK=-1;$('#ring').style.setProperty('--p',0);return;}
+  const k=I(target.x,target.y,target.z),id=world[k],b=B[id];if(k!==mineK){mineK=k;mineT=0;}
+  if(b.hard===Infinity){if(!flags.saidL){flags.saidL=1;say("That's licorice bedrock. Nothing can break it!",3);}return;}
+  const need=b.hard*(wxName()==='Warm Cocoa Rain'?.5:1);mineT+=dt;$('#ring').style.setProperty('--p',Math.min(1,mineT/need));
+  if(Math.random()<.3)burst(target.x+.5,target.y+.5,target.z+.5,avg[id],1,2,10,.4,.05);
+  if(mineT>=need){setB(target.x,target.y,target.z,0);burst(target.x+.5,target.y+.5,target.z+.5,avg[id],12,3.5);snd(420,.07,'square',.035,.5);
+    let dr=b.drop;if(id===9&&Math.random()<.6)dr=0;if(dr){give(dr,1);toast(`+1 ${B[dr].n}`);}qEvent('mine',id);
+    if(dr===6&&(INV[6]||0)>=2)flags.wood=1;if(id===5&&!flags.saidH){flags.saidH=1;say("Hard candy is reinforced — strong enough for walls!",4);}
+    mineT=0;mineK=-1;}}
+function near(o,r){return Math.hypot(o.x-P.x,o.y-P.y,o.z-P.z)<r;}
+function talk(){
+  if(stage===2&&near(T,8)){openDlg(bridgeOK()?'tedRescue':'tedStuck');return;}
+  let best=null,bd=4.5;for(const n of NPC){if(!n.vis)continue;const d=Math.hypot(n.x-P.x,n.y-P.y,n.z-P.z);if(d<bd){bd=d;best=n;}}
+  if(best){
+    if(stage<4&&best.id==='cap'){openDlg('cap');return;}
+    if(stage<4&&best.id==='prof'){openDlg('prof');return;}
+    if(questTalk(best))return;
+    openLines([IDLE[best.id]],best.n);return;}
+  if(T.state!=='swept'&&near(T,4.5)){
+    if(stage>=3&&T.mess>=100){say("I'm too sticky to move! Clean me with whipped cream (C).",4);return;}
+    hint(true);return;}
+  toast('Walk up close to someone, then press E');}
+function clean(){if(!near(T,4.5)||T.state==='swept'){toast('Stand next to Pink Ted to clean him');return;}
+  if(stage===2){say("Get me off this rock first!",3);return;}
+  if(T.mess<5){say("I'm already squeaky clean!",3);return;}
+  if(!have(3,1)){say("I need whipped cream for that. It's on top of the tall white hills.",4);return;}
+  take(3,1);T.mess=Math.max(0,T.mess-60);burst(T.x,T.y+.6,T.z,WH,24,3,4,1,.09);burst(T.x,T.y+.6,T.z,PK,10,3,4,1,.07);snd(988,.12,'sine',.05);
+  say(T.mess<30?"Ahh! Fresh, fluffy and pink again!":"Better! A bit more cream, please.",4);
+  if(stage===3&&T.mess<30){flags.cleaned=1;ACT.complete();}save();}
+const HINTS={1:["Eve! Follow the arrow to the river!"],2:[],3:["Whipped cream sits on top of the tall white hills. Follow the arrow!"],
+ 4:["Gummy blocks are bouncy. Try jumping on a gummy tree!","Marshmallow pads launch you up to the floating cocoa clouds!","Warm cocoa rain makes digging faster.","Hard candy is tough — it takes ages to break.","Caramel is SO sticky. Walk around it!","I can see the Macaron Moon from here… one day we'll fly there.","Glowing sugar crystals hide in the caves. Professor Fondue knows what they're for!"]};
+function hint(force){let t;if(stage>=4){const st=curStep();t=st?(st.hint||st.ted||st.o):(HINTS[4][Math.random()*HINTS[4].length|0]);if(t&&(force||clock-lastSay>22))say(t,5);return;}if(stage===2)t=!flags.wood?"The jelly trees are near the rocket. Hold the mouse button on a trunk to chop gummy wood!":!flags.planks?"Press B and make Gummy Planks!":!flags.bridge?"Aim at the fudge and right-click to place planks. Make a path all the way to me!":"The bridge reaches me! Come close and press E!";
+  else{const h=HINTS[Math.min(stage,4)]||[];t=h[Math.random()*h.length|0];}if(t&&(force||clock-lastSay>22))say(t,5);}
+
+// ---------- biomes ----------
+const inSky=(x,y,z)=>y>24&&y>surfH(Math.floor(x),Math.floor(z))+4;
+function biome(x,y,z){if(inSky(x,y,z))return'Chocolate Stratosphere';const rz=riverZ(x),d=Math.abs(z-rz);if(d<7)return'Fudge Rapids';if(z<rz)return'Gummy Bear Woods';if(x>68)return'Waffle Cone Badlands';return'Strawberry Fields';}
+let curBio='';const BIO_SAY={'Gummy Bear Woods':"The Gummy Bear Woods! Every colour of tree is a different gummy wood.",'Waffle Cone Badlands':"Waffle Cone Badlands. It's hot here — watch out for caramel pits!",'Chocolate Stratosphere':"We're up in the Chocolate Stratosphere! Gravity's lighter up here."};
+
+// ---------- update ----------
+let saveT=0,bridgeT=0,smokeT=0,qT=0;
+function update(dt){
+  clock+=dt;weather(dt);
+  if(busy()){P.vx=P.vz=0;}
+  // input
+  let fx=0,fz=0;if(!busy()){if(keys.w)fz-=1;if(keys.s)fz+=1;if(keys.a)fx-=1;if(keys.d)fx+=1;fx+=jx;fz+=jz;
+    const ls=1.8*dt;if(keys.arrowleft)yaw+=ls;if(keys.arrowright)yaw-=ls;if(keys.arrowup)pitch=Math.min(1.5,pitch+ls*.7);if(keys.arrowdown)pitch=Math.max(-1.5,pitch-ls*.7);}
+  const l=Math.hypot(fx,fz);if(l>1){fx/=l;fz/=l;}
+  const sx=Math.sin(yaw),cx=Math.cos(yaw);let mx=fx*cx+fz*sx,mz=-fx*sx+fz*cx;
+  P.inF=fluidAt(P);const ub=B[under(P)];const sticky=P.ground&&ub.sticky;
+  let sp=5.2*(P.inF?.42:1)*(sticky?.32:1);
+  if(P.inF){mx+=.35;}
+  const acc=P.ground||P.inF?12:4;P.vx+=(mx*sp-P.vx)*Math.min(1,acc*dt);P.vz+=(mz*sp-P.vz)*Math.min(1,acc*dt);
+  if(Math.hypot(mx,mz)>.1)P.face=Math.atan2(-mx,-mz);
+  const sp_=keys[' '];let g=inSky(P.x,P.y,P.z)?11:25;
+  if(P.inF){g=6;if(sp_)P.vy=2.8;P.vy=Math.max(P.vy,-2.2);if(!flags.saidF){flags.saidF=1;say("Careful! Fudge slows you right down. Swim up with Space!",4);}}
+  else if(P.ground){P.fuel=Math.min(P.maxFuel,P.fuel+dt*(flags.mk2?1.2:.6));if(sp_&&!P._jh){P.vy=sticky?5:8.6;P._jh=1;snd(300,.08,'sine',.03,1.6);}}
+  else if(sp_&&P.fuel>0&&P.vy<5){P.vy=Math.min(P.vy+38*dt,6.5);P.fuel=Math.max(0,P.fuel-dt*.32);if(Math.random()<.8){const bx=P.x+Math.sin(P.face)*.25,bz=P.z+Math.cos(P.face)*.25;PS.push({x:bx,y:P.y+.6,z:bz,vx:(Math.random()-.5),vy:-4,vz:(Math.random()-.5),g:0,life:.3,c:Math.random()<.5?C('#ffb347'):C('#ff6f6f'),w:.09,h:.09});}if(Math.random()<.15)snd(90,.06,'sawtooth',.02);}
+  if(!sp_)P._jh=0;
+  const onL=onLadder(P);if(onL&&!busy()&&(l>.1||sp_)){P.vy=Math.max(P.vy,4.2);if(!flags.saidLad){flags.saidLad=1;say("Ladder! Walk into it to climb.",3);}}
+  const ev=phys(P,dt,g);if(onL)ev.land=Math.min(ev.land,5);
+  if(ev.wall&&P.ground&&!P.inF)P.vy=sticky?5:8.6;
+  if(ev.wall&&P.inF)P.vy=6.5;
+  if(ev.land){const u=B[under(P)];
+    if(u.launch){P.vy=27;P.ground=false;snd(200,.4,'sine',.06,4);if(!flags.saidM){flags.saidM=1;say("Wheee! Marshmallow launchpad! Hold Space to steer with the jetpack!",4);}}
+    else if(u.bounce===2&&ev.land>2){P.vy=Math.max(ev.land*.95,16);P.ground=false;snd(220,.2,'sine',.06,2.5);qEvent('bounce');}
+    else if(u.bounce&&ev.land>5){P.vy=Math.min(ev.land*.8,18);P.ground=false;snd(250,.15,'sine',.05,2);qEvent('bounce');if(!flags.saidB){flags.saidB=1;say("Boing! Gummy blocks are bouncy!",3);}}
+    else if(ev.land>18&&!u.cushion){const dmg=Math.round((ev.land-18)/2.5)+1;P.hp-=dmg;snd(110,.2,'square',.05,.5);toast(`Ouch! −${dmg} heart${dmg>1?'s':''}. Land on whipped cream or gummy blocks.`);}}
+  if(P.ground&&B[under(P)].launch&&!ev.land){P.vy=27;P.ground=false;snd(200,.4,'sine',.06,4);}
+  if(sticky&&!flags.saidC){flags.saidC=1;say("Ew, caramel! It's so sticky you can barely walk.",3);}
+  if(P.y<-5)P.hp=0;
+  regen+=dt;if(regen>6){regen=0;if(P.hp<10&&P.hp>0)P.hp++;}
+  if(P.hp<=0){P.hp=10;P.x=SPAWN[0];P.z=SPAWN[2];P.y=topY(29,71);P.vx=P.vy=P.vz=0;toast("Eve's suit beamed her back to the rocket!");}
+  if(Math.hypot(P.vx,P.vz)>.5&&P.ground)P.walk+=dt*9;else P.walk*=.8;
+  // Ted
+  tedUpdate(dt);
+  // quest
+  if(stage===1&&Math.hypot(P.x-(TX+1),P.z-TZ)<11){stage=2;save();say("Eve! Over here! I can't get off this rock!",5);}
+  if(stage===2){bridgeT+=dt;if(bridgeT>1){bridgeT=0;if((INV[6]||0)>=2)flags.wood=1;const ok=bridgeOK();if(ok&&!flags.bridge){flags.bridge=1;say("A bridge! It reaches me! Come close and press E!",6);snd(660,.1);}else if(!ok)flags.bridge=0;}}
+  if(clock-lastSay>28&&started)hint();
+  // biome
+  const bi=biome(P.x,P.y,P.z);if(bi!==curBio){curBio=bi;$('#bio').textContent=bi;if(clock>2&&BIO_SAY[bi]&&!flags['b'+bi]){flags['b'+bi]=1;say(BIO_SAY[bi],5);}}
+  // mining, flow
+  updateCam();mine(dt);
+  flowT+=dt;if(flowT>.2){flowT=0;if(flowQ.size)flowTick();}
+  // rocket smoke
+  smokeT+=dt;if(smokeT>.18){smokeT=0;PS.push({x:34.6+Math.random()*.4,y:ROCK.y+3.3,z:76.6,vx:(Math.random()-.5)*.3,vy:1.2,vz:(Math.random()-.5)*.3,g:-.2,life:2.6,c:[.55,.5,.55],w:.18,h:.18});}
+  // particles
+  for(let i=PS.length-1;i>=0;i--){const p=PS[i];p.life-=dt;p.vy-=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.life<=0||(p.wx&&solidAt(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z))))PS.splice(i,1);}
+  if(flags.spring&&Math.random()<.6){const [x,y,z]=SP.spring;PS.push({x:x+.5+(Math.random()-.5)*.6,y:y+.2,z:z+.5+(Math.random()-.5)*.6,vx:(Math.random()-.5)*2,vy:5+Math.random()*2,vz:(Math.random()-.5)*2,g:9,life:1.3,c:WH,w:.1,h:.1});}
+  if(flags.fest&&Math.random()<.5){const [x,y,z]=SP.village;PS.push({x:x+(Math.random()-.5)*16,y:y+5+Math.random()*3,z:z+(Math.random()-.5)*16,vx:0,vy:-2,vz:0,g:0,life:3,c:SPR[Math.random()*6|0],w:.06,h:.14,wx:1});}
+  qT+=dt;if(qT>.5){qT=0;if(stage>=4)qCheck();}
+  saveT+=dt;if(saveT>8){saveT=0;save();sheetPump();}
+  if(sayT>0)sayT-=dt;
+}
+function tedUpdate(dt){
+  if(T.state==='intro'){T.face=Math.atan2(-(P.x-T.x),-(P.z-T.z));T.walk=0;return;}
+  if(T.state==='swept'){T.pt+=dt/2.6;const t=Math.min(1,T.pt),p=T.path;const seg=t<.45?0:1,u=seg?(t-.45)/.55:t/.45;const a=p[seg],b=p[seg+1];
+    T.x=a[0]+(b[0]-a[0])*u;T.z=a[2]+(b[2]-a[2])*u;T.y=a[1]+(b[1]-a[1])*u+Math.sin(u*Math.PI)*(seg?.4:1.2);T.walk+=dt*14;if(seg)T.mess=Math.min(60,T.mess+dt*40);
+    if(t>=1){T.state='stranded';T.y=12;}return;}
+  if(T.state==='stranded'){T.mess=Math.min(90,T.mess+dt*1.2);T.face=Math.atan2(-(P.x-T.x),-(P.z-T.z));T.walk+=dt*(Math.sin(clock*2)>0?6:0);return;}
+  const dx=P.x-T.x,dz=P.z-T.z,d=Math.hypot(dx,dz);
+  if((d>26||T.y<0)&&P.ground&&!P.inF){T.x=P.x-Math.sin(P.face)*-1.2;T.z=P.z-Math.cos(P.face)*-1.2;T.y=P.y;if(hits(T)){T.x=P.x;T.z=P.z;}T.vy=0;}
+  const inF=fluidAt(T);if(inF){T.mess=Math.min(100,T.mess+dt*(flags.coat?6:12));if(!T._f){T._f=1;say("Eeek! I fell in the fudge again!",3);}}else T._f=0;
+  if(B[under(T)].sticky)T.mess=Math.min(100,T.mess+dt*5);
+  const stuck=T.mess>=100;
+  if(d>2.6&&!stuck){const sp=3.9*(inF?.4:1);T.vx=dx/d*sp;T.vz=dz/d*sp;T.face=Math.atan2(-dx,-dz);T.walk+=dt*10;}else{T.vx*=.7;T.vz*=.7;T.walk*=.8;}
+  if(stuck&&!T._s){T._s=1;say("I'm stuck solid! Clean me with whipped cream (C)!",5);}if(!stuck)T._s=0;
+  let g=inSky(T.x,T.y,T.z)?11:25;if(inF){g=5;T.vy=Math.max(T.vy,-1.5);if(d>2.6&&!stuck)T.vy=2.2;}
+  const ev=phys(T,dt,g);if(ev.wall&&(T.ground||inF))T.vy=inF?6.5:7.6;
+  if(ev.land&&B[under(T)].bounce&&ev.land>5)T.vy=ev.land*.7;}
+
+// ---------- render ----------
+let VPc=null,dpr=1;const ROCK={y:0};
+function resize(){dpr=Math.min(devicePixelRatio||1,touchMode?1.25:1.5);const w=innerWidth,h=innerHeight;if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}}
+function toScr(x,y,z){const m=VPc,cx=m[0]*x+m[4]*y+m[8]*z+m[12],cy=m[1]*x+m[5]*y+m[9]*z+m[13],cw=m[3]*x+m[7]*y+m[11]*z+m[15];if(cw<.2)return null;return[(cx/cw*.5+.5)*innerWidth,(1-(cy/cw*.5+.5))*innerHeight,cw];}
+function render(){resize();gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  let n=0;for(let i=0;i<CH.length;i++)if(CH[i].dirty&&n<4){rebuild(i);n++;}
+  const proj=PERSP(1.22,cv.width/cv.height,.08,170);
+  const view=mul(RX(-pitch),mul(RY(-yaw),T3(-eye[0],-eye[1],-eye[2])));const VP=mul(proj,view);VPc=VP;
+  const wn=wxName();gl.uniform1f(U.tm,clock%1000);
+  gl.uniform3fv(U.fc,wn.startsWith('Powdered')?[.92,.93,.97]:wn.startsWith('Warm')?[.9,.74,.68]:[1,.8,.83]);gl.uniform2fv(U.fr,wn.startsWith('Powdered')?[6,38]:[34,78]);
+  for(const c of CH)draw(c.o,VP);for(const c of CH)draw(c.f,VP);
+  if(third||!started)drawModel(VP,EVE,P.x,P.y,P.z,P.face,Math.sin(P.walk)*.7*Math.min(1,Math.hypot(P.vx,P.vz)/3));
+  const tt=T.mess/100*.75;drawModel(VP,TED,T.x,T.y,T.z,T.face,Math.sin(T.walk)*.6,[.36,.19,.09,tt]);
+  for(const q of NPC)if(q.vis)drawModel(VP,q.parts,q.x,q.y+Math.max(0,Math.sin(clock*2.4))*.05,q.z,Math.atan2(-(P.x-q.x),-(P.z-q.z)),0);
+  drawModel(VP,ROCKET,34.6,ROCK.y-.6,75.4,2.2,0,null,.5);
+  if(target&&target.n&&!busy())draw(HL,mul(VP,T3(target.x,target.y,target.z)));
+  if(PS.length){const rx=view[0],ry=view[4],rz=view[8],ux=view[1],uy=view[5],uz=view[9],a=new Float32Array(PS.length*66);let o=0;
+    for(const p of PS){const cs=[[-1,-1],[1,-1],[1,1],[-1,1]];for(const k of TRI){const [i,j]=cs[k];a[o++]=p.x+rx*p.w*i+ux*p.h*j;a[o++]=p.y+ry*p.w*i+uy*p.h*j;a[o++]=p.z+rz*p.w*i+uz*p.h*j;a[o++]=0;a[o++]=0;a[o++]=.5;a[o++]=.5;a[o++]=p.c[0];a[o++]=p.c[1];a[o++]=p.c[2];a[o++]=0;}}
+    gl.bindBuffer(gl.ARRAY_BUFFER,pbuf);gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW);draw({b:pbuf,n:PS.length*6,mode:gl.TRIANGLES},VP);}
+  $('#strip').style.transform=`translate(${((yaw/(Math.PI*2))%1)*-50}%,${pitch*60}px)`;
+}
+function hud(){
+  if(lastHp!==P.hp){lastHp=P.hp;$('#hp').innerHTML=Array.from({length:10},(_,i)=>HEART.replace('FILL',i<P.hp?'#e2304a':'#f3dbe1')).join('');}
+  $('#fuel').style.width=(P.fuel/P.maxFuel*100)+'%';$('#mess').style.width=T.mess+'%';
+  if(hbDirty){hbDirty=false;renderHotbar();}
+  const ob=objectives(),s=JSON.stringify(ob);if(s!==lastObj){lastObj=s;$('#qt').textContent=stage>=4?(qi>=QUESTS.length?'Strawberry Planet · Free play':`Quest ${qi+1} of 10 · ${QUESTS[qi].name}`):'Act 1 · Crash & Rescue';const tw=$('#town');tw.hidden=stage<4;tw.textContent='Town rating: '+'★'.repeat(Math.round(qi/2))+'☆'.repeat(5-Math.round(qi/2));$('#qo').innerHTML='';for(const [t,ok] of ob){const li=document.createElement('li');li.textContent=t;if(ok)li.className='ok';$('#qo').appendChild(li);}}
+  // markers
+  const mk=markers();const box=$('#markers');let html='';let first=null;
+  for(const m of mk){if(!first)first=m;const s=toScr(m.x,m.y,m.z);if(!s)continue;const dd=Math.round(Math.hypot(m.x-P.x,m.y-P.y,m.z-P.z));if(dd<3)continue;html+=`<div class="mk" style="left:${s[0]|0}px;top:${(s[1]|0)-6}px">${m.n} · ${dd} m</div>`;}
+  box.innerHTML=html;
+  const ar=$('#arrow');if(first){ar.style.display='';const dx=first.x-P.x,dz=first.z-P.z;const f=-Math.sin(yaw)*dx-Math.cos(yaw)*dz,r=Math.cos(yaw)*dx-Math.sin(yaw)*dz;ar.style.transform=`rotate(${Math.atan2(r,f)}rad)`;}else ar.style.display='none';
+  // bubble
+  const bb=$('#bubble');const ts=toScr(T.x,T.y+1.35,T.z);if(sayT>0&&ts&&ts[0]>-50&&ts[0]<innerWidth+50){bb.style.display='block';bb.style.left=Math.max(130,Math.min(innerWidth-130,ts[0]))+'px';bb.style.top=Math.max(120,ts[1]-30)+'px';}else bb.style.display='none';
+  if(touchMode)$('#touch').style.display=busy()?'none':'';
+  $('#paused').style.display=started&&!locked&&!fallback&&!touchMode&&!busy()?'block':'none';
+  const cr=$('#cross');cr.style.display=busy()?'none':'';}
+function objectives(){switch(stage){
+  case 0:return[['Listen to Pink Ted',false]];
+  case 1:return[['Run to the Fudge Rapids where Ted fell in',false]];
+  case 2:return[[`Chop Gummy Wood from a jelly tree (${Math.min(INV[6]||0,2)}/2)`,!!flags.wood],['Craft Gummy Planks (press B)',!!flags.planks],["Build a plank bridge to Ted's rock",!!flags.bridge],['Talk to Ted (press E)',false],['Optional: ask Captain Shortcake for advice',!!flags.cap]];
+  case 3:return[['Collect Whipped Cream from a white hilltop',have(3,1)||!!flags.cleaned],['Clean Ted (press C next to him)',!!flags.cleaned]];
+  default:{if(qi>=QUESTS.length)return[['All 10 quests complete!',true],['Free play: build, explore and bounce',false]];
+    const sm=innerWidth<600;return QUESTS[qi].steps.map((st,i)=>[stepLabel(st,i===si),i<si]).filter((_,i)=>sm?(i>=si&&i<=si+1):i>=si-1);}}}
+function markers(){const m=[];const ted={n:'Pink Ted',x:T.x,y:T.y+1.6,z:T.z};
+  if(stage===1)m.push(ted);
+  if(stage===2){if(!flags.wood)m.push({n:'Gummy trees',x:20,y:topY(20,64)+4,z:64});m.push(ted);if(!flags.cap)m.push({n:'Captain Shortcake',x:NPC[0].x,y:NPC[0].y+2.4,z:NPC[0].z});}
+  if(stage===3){if(!have(3,1))m.push({n:'Whipped cream hill',x:14,y:topY(14,84)+1,z:84});else m.push(ted);}
+  const st=curStep();if(st){const nm=id=>{const n=npc(id);m.push({n:n.n,x:n.x,y:n.y+2.4,z:n.z});};
+    if(st.t==='talk')nm(st.npc);else if(st.t==='talkMany'){for(const id of st.npcs)if(!qset.includes(id))nm(id);}else if(st.t==='escort')nm('elder');
+    if(st.mk){const p=st.mk();m.unshift({n:p[3],x:p[0]+.5,y:p[1]+1.6,z:p[2]+.5});}}
+  return m;}
+
+// ---------- start ----------
+generate();
+let saved=load();
+sheetSetup();
+cloudUI();cloudInit();
+PROFY=topY(80,72);computeSpots();placeNPCs();
+ROCK.y=topY(34,75);
+function begin(s){
+  if(s){for(const k in s.e)world[k]=s.e[k];EDITS=s.e;INV=s.inv||{};for(const k in INV)INV[k]=+INV[k];order=(s.order||[]).map(Number).filter(i=>INV[i]);stage=s.stage||0;flags=s.flags||{};P.hp=s.hp||10;qi=s.qi||0;si=s.si||0;qp=s.qp||0;qset=s.qset||[];P.maxFuel=fuelMax();
+    [P.x,P.y,P.z]=s.p;T.mess=s.mess||0;T.state=s.ted==='swept'||s.ted==='intro'&&stage>=1?'stranded':s.ted||'intro';
+    if(T.state==='stranded'){T.x=TX+1;T.y=12;T.z=TZ;}else{T.x=P.x+1;T.y=P.y;T.z=P.z+1;}
+    if(stage===0)stage=1;}
+  else{try{localStorage.removeItem(KEY);}catch(e){}P.x=SPAWN[0];P.z=SPAWN[2];P.y=topY(29,71);T.x=30.9;T.z=72.8;T.y=topY(30,72);}
+  for(const c of CH)c.dirty=true;
+  placeNPCs();started=true;$('#start').hidden=true;hbDirty=true;if(touchMode)$('#touch').hidden=false;
+  try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
+  if(!s){yaw=-.25;openDlg('intro');}else{say("Welcome back, Eve!",3);lock();if(stage>=4)setTimeout(()=>{const st=curStep();if(st&&st.ted)say(st.ted,6);},3500);}
+}
+$('#play').onclick=()=>{if(saved&&!newArmed){newArmed=true;$('#play').textContent='Tap again to start over (your save will be replaced)';return;}begin(null);setTimeout(save,500);};
+$('#cont').onclick=()=>begin(saved);
+P.x=SPAWN[0];P.z=SPAWN[2];P.y=topY(29,71);T.x=30.9;T.z=72.8;T.y=topY(30,72);yaw=.4;pitch=-.18;
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  try{if(started){update(dt);if(P.y>27&&!flags.sky){flags.sky=1;}hud();}else{clock+=dt;yaw+=dt*.05;updateCam();}render();}catch(err){console.error(err);}
+  requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+window.__game={Q:{get qi(){return qi},set qi(v){qi=v},get si(){return si},set si(v){si=v},get qp(){return qp},nextStep,qCheck,qEvent,startStep,SP,QUESTS,npc,bridgeAcross,get stage(){return stage}},P,T,get stage(){return stage},set stage(v){stage=v},get INV(){return INV},give,flags,setB,bridgeOK,world,I,TX,TZ,get dlg(){return dlg},pick,talk,clean,topY,get target(){return target},place,setYaw(y,p){yaw=y;pitch=p;},keys};
+}
+}
+</script>
+</body>
+</html>
