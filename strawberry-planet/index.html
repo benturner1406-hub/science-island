@@ -172,7 +172,8 @@ kbd{font:600 13px Lexend;border:2px solid var(--choc);border-radius:6px;padding:
 <p id="err"></p>
 <p id="cloudmsg" style="font-weight:600;color:#4a2516">Looking for your saved game…</p>
 <div id="acct" hidden><label>Your name<input id="pname" maxlength="20" autocomplete="off" spellcheck="false"></label><label>4-number PIN<input id="ppin" inputmode="numeric" maxlength="4" autocomplete="off"></label><button id="pfind">Find my game</button></div>
-<small>Best on a laptop or desktop with a mouse. Touch controls appear on tablets.</small>
+<small>Best on a laptop or desktop with a mouse. Touch controls appear on phones and tablets.</small>
+<small id="ver">Version 10 · 4 Dec 11:55</small>
 </div>
 <svg id="planet" viewBox="0 0 300 260" aria-label="Strawberry Planet with a rocket">
 <circle cx="150" cy="150" r="96" fill="#e2304a"/><path d="M60 120a96 96 0 0 1 180 0" fill="#ff5a72"/>
@@ -862,14 +863,20 @@ document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockEl
 document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0026;pitch-=e.movementY*.0026;pitch=Math.max(-1.5,Math.min(1.5,pitch));}});
 const busy=()=>dlg||craftOpen||!$('#help').hidden||!$('#banner').hidden||!started;
 let lookId=null,lx=0,ly=0,btnLook=false;
+// phones/tablets: look around with plain touch events (most reliable on every browser)
+let lookTouch=null;
+cv.addEventListener('touchstart',e=>{if(busy())return;e.preventDefault();if(lookTouch!==null)return;const t=e.changedTouches[0];lookTouch=t.identifier;lookId=-1;lx=t.clientX;ly=t.clientY;},{passive:false});
+cv.addEventListener('touchmove',e=>{e.preventDefault();if(lookTouch===null||busy())return;for(const t of e.changedTouches){if(t.identifier!==lookTouch)continue;yaw-=(t.clientX-lx)*.006;pitch-=(t.clientY-ly)*.006;pitch=Math.max(-1.5,Math.min(1.5,pitch));lx=t.clientX;ly=t.clientY;}},{passive:false});
+const endTouch=e=>{for(const t of e.changedTouches)if(t.identifier===lookTouch){lookTouch=null;lookId=null;}};
+cv.addEventListener('touchend',endTouch);cv.addEventListener('touchcancel',endTouch);
 cv.addEventListener('pointerdown',e=>{if(busy())return;
-  if(e.pointerType==='touch'){lookId=e.pointerId;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId);return;}
+  if(e.pointerType==='touch')return;
   if(!locked&&!fallback){lock();return;}
   if(e.button===0){mining=true;if(fallback){drag={x:e.clientX,y:e.clientY,moved:false};cv.setPointerCapture(e.pointerId);}}
   if(e.button===2)place();});
-cv.addEventListener('pointermove',e=>{if(e.pointerId===lookId){yaw-=(e.clientX-lx)*.006;pitch-=(e.clientY-ly)*.006;pitch=Math.max(-1.5,Math.min(1.5,pitch));lx=e.clientX;ly=e.clientY;return;}
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;
   if(drag){if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5){drag.moved=true;mining=false;}if(drag.moved){yaw-=(e.clientX-drag.x)*.005;pitch-=(e.clientY-drag.y)*.005;pitch=Math.max(-1.5,Math.min(1.5,pitch));drag.x=e.clientX;drag.y=e.clientY;}}});
-const endPtr=e=>{if(e.pointerId===lookId)lookId=null;if(e.pointerType!=='touch'){mining=false;drag=null;}};
+const endPtr=e=>{if(e.pointerType!=='touch'){mining=false;drag=null;}};
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{if(order.length){sel=(sel+(e.deltaY>0?1:-1)+Math.min(order.length,10))%Math.min(order.length,10);hbDirty=true;}},{passive:true});
