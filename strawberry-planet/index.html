@@ -450,7 +450,7 @@ function give(id,n){INV[id]=(INV[id]||0)+n;if(!order.includes(id))order.push(id)
 function take(id,n){INV[id]-=n;if(INV[id]<=0){delete INV[id];order=order.filter(i=>i!==id);if(sel>=order.length)sel=Math.max(0,order.length-1);}hbDirty=true;}
 const have=(id,n)=>(INV[id]||0)>=n;
 
-function save(){if(!started)return;const o={e:EDITS,inv:INV,order,stage,flags,p:[+P.x.toFixed(2),+P.y.toFixed(2),+P.z.toFixed(2)],hp:P.hp,maxFuel:P.maxFuel,mess:Math.round(T.mess),ted:T.state,qi,si,qp,qset};
+function save(){if(!started)return;const o={e:EDITS,inv:INV,order,stage,flags,p:[+P.x.toFixed(3),+P.y.toFixed(3),+P.z.toFixed(3)],hp:P.hp,maxFuel:P.maxFuel,mess:Math.round(T.mess),ted:T.state,qi,si,qp,qset};
   const cmp=JSON.stringify(o);o.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}cloudPush(o,cmp);sheetPush(o,cmp);}
 // ---------- online save to Ben's Google Sheet (used on the GitHub link, by name + PIN) ----------
 const SAVE_URL='https://script.google.com/macros/s/AKfycbwQZuQh67FLbQwRNgOYqABPA0IoCTKOX0bjLcl-HU5e6U8MBdJBQ5O6SFBfD213ix25/exec'.startsWith('https://')?'https://script.google.com/macros/s/AKfycbwQZuQh67FLbQwRNgOYqABPA0IoCTKOX0bjLcl-HU5e6U8MBdJBQ5O6SFBfD213ix25/exec':'';
@@ -458,7 +458,7 @@ let sheetOn=false,cred=null,sheetCmp='',sheetBusy=false,sheetNext=null,sheetLast
 function sheetSetup(){try{const c=JSON.parse(localStorage.getItem('sp-player')||'null');if(c){$('#pname').value=c.name||'';$('#ppin').value=c.pin||'';}}catch(e){}
   $('#pfind').onclick=sheetFind;$('#ppin').addEventListener('keydown',e=>{if(e.key==='Enter')sheetFind();});}
 async function fetchT(url,opt,ms){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(url,Object.assign({signal:ac.signal},opt||{}));return await r.json();}finally{clearTimeout(t);}}
-async function sheetFind(){const name=$('#pname').value.trim(),pin=$('#ppin').value.trim();
+async function sheetFind(){try{document.activeElement&&document.activeElement.blur();}catch(e){}const name=$('#pname').value.trim(),pin=$('#ppin').value.replace(/\D/g,'').slice(0,4);$('#ppin').value=pin;
   if(!name){sheetMsg='Type your name first.';cloudUI();return;}if(!/^\d{4}$/.test(pin)){sheetMsg='The PIN must be exactly 4 numbers.';cloudUI();return;}
   sheetMsg='Looking for '+name+'’s game…';cloudUI();$('#pfind').disabled=true;
   try{const r=await fetchT(SAVE_URL+'?action=load&name='+encodeURIComponent(name)+'&pin='+pin,null,20000);
@@ -496,7 +496,8 @@ function cloudUI(){const m=$('#cloudmsg');if(!m)return;
   m.textContent=cloudState==='checking'?'Looking for your saved game…':cloudState==='on'?'Progress saves to your Claude account, so it carries on from any device signed in to it.':useSheet?(sheetMsg||'To save online, type your name and a 4-number PIN, then press Find my game. Use the same name and PIN on every device.'):'Progress saves on this device only. Open the game while signed in to Claude to save online.';
   if(useSheet&&!sheetAuto){sheetAuto=true;if($('#pname').value&&$('#ppin').value)sheetFind();}
   const busy=cloudState==='checking';$('#play').disabled=busy;$('#cont').disabled=busy;
-  $('#cont').hidden=!saved;$('#play').textContent=saved?'New game':'Play';newArmed=false;setSv();}
+  $('#cont').hidden=!saved;$('#play').textContent=saved?'New game':'Play';$('#play').className=saved?'':'go';$('#cont').className=saved?'go':'';
+  const b=$('#btns');if(saved&&b.firstChild.id!=='cont')b.insertBefore($('#cont'),b.firstChild);newArmed=false;setSv();}
 function cloudInit(){let tries=0;const go=()=>{if(window.claude&&typeof window.claude.use==='function')return start();if(++tries>10){cloudState='off';cloudUI();return;}setTimeout(go,200);};
   const start=()=>{const timer=setTimeout(()=>{if(cloudState==='checking'){cloudState='off';cloudUI();}},12000);
     (async()=>{try{const db=await window.claude.use('db'),user=await window.claude.use('user');if(!db||!user)throw 0;const id=await user.id();if(!id)throw 0;
@@ -816,11 +817,17 @@ function questTalk(n){const st=curStep();
 function onLadder(b){const x0=Math.floor(b.x-b.hw-.15),x1=Math.floor(b.x+b.hw+.15),z0=Math.floor(b.z-b.hw-.15),z1=Math.floor(b.z+b.hw+.15),y0=Math.floor(b.y),y1=Math.floor(b.y+b.h);for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)if(get(x,y,z)===26)return true;return false;}
 function hits(b){const x0=Math.floor(b.x-b.hw),x1=Math.floor(b.x+b.hw),y0=Math.floor(b.y),y1=Math.floor(b.y+b.h),z0=Math.floor(b.z-b.hw),z1=Math.floor(b.z+b.hw);
   for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)if(solidAt(x,y,z))return true;return false;}
-function phys(b,dt,g){const ev={land:0,wall:0};const st=Math.max(1,Math.ceil(Math.max(Math.abs(b.vx),Math.abs(b.vy),Math.abs(b.vz))*dt/.35));const h=dt/st;b.ground=false;
-  for(let i=0;i<st;i++){b.vy-=g*h;
-    b.x+=b.vx*h;if(hits(b)){b.x=b.vx>0?Math.floor(b.x+b.hw)-b.hw-.001:Math.floor(b.x-b.hw)+1+b.hw+.001;b.vx=0;ev.wall=1;}
-    b.z+=b.vz*h;if(hits(b)){b.z=b.vz>0?Math.floor(b.z+b.hw)-b.hw-.001:Math.floor(b.z-b.hw)+1+b.hw+.001;b.vz=0;ev.wall=1;}
-    b.y+=b.vy*h;if(hits(b)){if(b.vy<0){ev.land=Math.max(ev.land,-b.vy);b.y=Math.floor(b.y)+1;b.ground=true;}else b.y=Math.floor(b.y+b.h)-b.h-.001;b.vy=0;}}
+function inWorld(b){return isFinite(b.x)&&isFinite(b.y)&&isFinite(b.z)&&b.x>=b.hw&&b.x<=W-b.hw&&b.z>=b.hw&&b.z<=D-b.hw&&b.y>=1&&b.y<H+30;}
+function unstick(b){if(!hits(b))return false;const y0=b.y;for(let y=Math.floor(y0)+1;y<H+2;y++){b.y=y;if(!hits(b)){b.vy=0;return true;}}b.y=y0;return false;}
+function phys(b,dt,g){const ev={land:0,wall:0};unstick(b);const st=Math.max(1,Math.min(40,Math.ceil(Math.max(Math.abs(b.vx),Math.abs(b.vy),Math.abs(b.vz))*dt/.35)));const h=dt/st;b.ground=false;
+  for(let i=0;i<st;i++){b.vy-=g*h;let o;
+    // each axis: move, and if that overlaps a block, step back to the block's face (or, if already overlapping, undo the move)
+    o=b.x;b.x+=b.vx*h;if(hits(b)){const nx=b.x;b.x=o;const was=hits(b);b.x=was?o:(b.vx>0?Math.floor(nx+b.hw)-b.hw-.001:Math.floor(nx-b.hw)+1+b.hw+.001);if(!was&&hits(b))b.x=o;b.vx=0;ev.wall=1;}
+    o=b.z;b.z+=b.vz*h;if(hits(b)){const nz=b.z;b.z=o;const was=hits(b);b.z=was?o:(b.vz>0?Math.floor(nz+b.hw)-b.hw-.001:Math.floor(nz-b.hw)+1+b.hw+.001);if(!was&&hits(b))b.z=o;b.vz=0;ev.wall=1;}
+    o=b.y;b.y+=b.vy*h;if(hits(b)){const ny=b.y;b.y=o;const was=hits(b);
+      if(b.vy<0){ev.land=Math.max(ev.land,-b.vy);b.ground=true;if(!was){b.y=Math.floor(ny)+1;if(hits(b))b.y=o;}}
+      else if(!was){b.y=Math.floor(ny+b.h)-b.h-.001;if(hits(b))b.y=o;}
+      b.vy=0;}}
   return ev;}
 const under=b=>get(Math.floor(b.x),Math.floor(b.y-.05),Math.floor(b.z));
 const fluidAt=b=>get(Math.floor(b.x),Math.floor(b.y+.3),Math.floor(b.z))===10;
@@ -866,7 +873,7 @@ const endPtr=e=>{if(e.pointerId===lookId)lookId=null;if(e.pointerType!=='touch')
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{if(order.length){sel=(sel+(e.deltaY>0?1:-1)+Math.min(order.length,10))%Math.min(order.length,10);hbDirty=true;}},{passive:true});
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright','tab'].includes(k))e.preventDefault();
+addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;const k=(e.key||'').toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright','tab'].includes(k))e.preventDefault();
   if(dlg){if(k>='1'&&k<='4')pick(+k-1);else if(k===' '||k==='enter')pick(0);return;}
   if(k==='escape'){if(craftOpen)toggleCraft(false);$('#help').hidden=true;return;}
   if(k==='b'){if(started)toggleCraft();return;}
@@ -991,7 +998,7 @@ function update(dt){
     else if(ev.land>18&&!u.cushion){const dmg=Math.round((ev.land-18)/2.5)+1;P.hp-=dmg;snd(110,.2,'square',.05,.5);toast(`Ouch! −${dmg} heart${dmg>1?'s':''}. Land on whipped cream or gummy blocks.`);}}
   if(P.ground&&B[under(P)].launch&&!ev.land){P.vy=27;P.ground=false;snd(200,.4,'sine',.06,4);}
   if(sticky&&!flags.saidC){flags.saidC=1;say("Ew, caramel! It's so sticky you can barely walk.",3);}
-  if(P.y<-5)P.hp=0;
+  if(!inWorld(P)){P.x=SPAWN[0];P.z=SPAWN[2];P.y=topY(29,71);P.vx=P.vy=P.vz=0;toast("Eve's suit beamed her back to the rocket!");}
   regen+=dt;if(regen>6){regen=0;if(P.hp<10&&P.hp>0)P.hp++;}
   if(P.hp<=0){P.hp=10;P.x=SPAWN[0];P.z=SPAWN[2];P.y=topY(29,71);P.vx=P.vy=P.vz=0;toast("Eve's suit beamed her back to the rocket!");}
   if(Math.hypot(P.vx,P.vz)>.5&&P.ground)P.walk+=dt*9;else P.walk*=.8;
@@ -1023,7 +1030,7 @@ function tedUpdate(dt){
     if(t>=1){T.state='stranded';T.y=12;}return;}
   if(T.state==='stranded'){T.mess=Math.min(90,T.mess+dt*1.2);T.face=Math.atan2(-(P.x-T.x),-(P.z-T.z));T.walk+=dt*(Math.sin(clock*2)>0?6:0);return;}
   const dx=P.x-T.x,dz=P.z-T.z,d=Math.hypot(dx,dz);
-  if((d>26||T.y<0)&&P.ground&&!P.inF){T.x=P.x-Math.sin(P.face)*-1.2;T.z=P.z-Math.cos(P.face)*-1.2;T.y=P.y;if(hits(T)){T.x=P.x;T.z=P.z;}T.vy=0;}
+  if((d>26||!inWorld(T))&&P.ground&&!P.inF){T.x=P.x-Math.sin(P.face)*-1.2;T.z=P.z-Math.cos(P.face)*-1.2;T.y=P.y;if(hits(T)){T.x=P.x;T.z=P.z;}T.vy=0;}
   const inF=fluidAt(T);if(inF){T.mess=Math.min(100,T.mess+dt*(flags.coat?6:12));if(!T._f){T._f=1;say("Eeek! I fell in the fudge again!",3);}}else T._f=0;
   if(B[under(T)].sticky)T.mess=Math.min(100,T.mess+dt*5);
   const stuck=T.mess>=100;
@@ -1093,8 +1100,10 @@ cloudUI();cloudInit();
 PROFY=topY(80,72);computeSpots();placeNPCs();
 ROCK.y=topY(34,75);
 function begin(s){
+  if(started)return;
   if(s){for(const k in s.e)world[k]=s.e[k];EDITS=s.e;INV=s.inv||{};for(const k in INV)INV[k]=+INV[k];order=(s.order||[]).map(Number).filter(i=>INV[i]);stage=s.stage||0;flags=s.flags||{};P.hp=s.hp||10;qi=s.qi||0;si=s.si||0;qp=s.qp||0;qset=s.qset||[];P.maxFuel=fuelMax();
     [P.x,P.y,P.z]=s.p;T.mess=s.mess||0;T.state=s.ted==='swept'||s.ted==='intro'&&stage>=1?'stranded':s.ted||'intro';
+    if(!inWorld(P)){P.x=SPAWN[0];P.z=SPAWN[2];P.y=topY(29,71);}unstick(P);
     if(T.state==='stranded'){T.x=TX+1;T.y=12;T.z=TZ;}else{T.x=P.x+1;T.y=P.y;T.z=P.z+1;}
     if(stage===0)stage=1;}
   else{try{localStorage.removeItem(KEY);}catch(e){}P.x=SPAWN[0];P.z=SPAWN[2];P.y=topY(29,71);T.x=30.9;T.z=72.8;T.y=topY(30,72);}
@@ -1104,7 +1113,7 @@ function begin(s){
   if(!s){yaw=-.25;openDlg('intro');}else{say("Welcome back, Eve!",3);lock();if(stage>=4)setTimeout(()=>{const st=curStep();if(st&&st.ted)say(st.ted,6);},3500);}
 }
 $('#play').onclick=()=>{if(saved&&!newArmed){newArmed=true;$('#play').textContent='Tap again to start over (your save will be replaced)';return;}begin(null);setTimeout(save,500);};
-$('#cont').onclick=()=>begin(saved);
+$('#cont').onclick=()=>{try{document.activeElement&&document.activeElement.blur();}catch(e){}begin(saved);};
 P.x=SPAWN[0];P.z=SPAWN[2];P.y=topY(29,71);T.x=30.9;T.z=72.8;T.y=topY(30,72);yaw=.4;pitch=-.18;
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
