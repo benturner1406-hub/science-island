@@ -144,11 +144,12 @@ kbd{font:600 13px Lexend;border:2px solid var(--choc);border-radius:6px;padding:
 #touch{position:fixed;inset:0;pointer-events:none}
 #joy{position:absolute;left:14px;bottom:84px;width:116px;height:116px;border-radius:50%;background:rgba(255,255,255,.3);border:3px solid rgba(74,37,22,.55);pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#fff;border:3px solid var(--choc)}
-#tbtns{position:absolute;right:12px;bottom:84px;display:grid;grid-template-columns:repeat(2,64px);gap:8px;pointer-events:auto}
-#tbtns button,#tside button{padding:2px;font-size:13px;min-height:56px;background:rgba(255,255,255,.88);touch-action:none}
+#tbtns{position:absolute;right:12px;bottom:84px;display:grid;grid-template-columns:repeat(2,62px);gap:10px;pointer-events:none}
+#tbtns button,#tside button{padding:2px;font-size:13px;min-height:54px;background:rgba(255,255,255,.88);touch-action:none;pointer-events:auto}
+#c,#touch,#joy,#tbtns,#tside{touch-action:none}
 #tbtns .big{background:#ffe1ea}
-#tside{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;pointer-events:auto}
-#tside button{min-height:44px;width:56px;font-size:12px}
+#tside{position:absolute;right:8px;top:140px;display:flex;flex-direction:row;gap:6px;pointer-events:none}
+#tside button{min-height:40px;width:52px;font-size:12px;padding:0}
 .touch .empty{display:none}
 .touch #hotbar{max-width:94vw;overflow-x:auto}
 .touch .slot{width:42px;height:42px;flex:none}
@@ -160,7 +161,6 @@ kbd{font:600 13px Lexend;border:2px solid var(--choc);border-radius:6px;padding:
 #town,#sv{font-size:11px;margin-top:2px}#hp{gap:1px;margin-bottom:2px}#hp svg{width:11px;height:10px}.lab{font-size:11px;margin:2px 0 1px;line-height:1.2}.bar{height:8px}#wx{display:none}#bio{font-size:11px;margin-top:3px}
 #dlg{bottom:8px;width:calc(100vw - 16px);padding:10px 14px}#who{font-size:17px}#say{font-size:16px}#tr{font-size:14px}
 #bubble{max-width:200px;font-size:13px;padding:6px 10px}
-#tside{top:auto;bottom:220px;transform:none}
 }
 </style>
 <div id="start"><div id="card" class="panel">
@@ -861,7 +861,7 @@ function unlock(){if(document.pointerLockElement)try{document.exitPointerLock();
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;});
 document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0026;pitch-=e.movementY*.0026;pitch=Math.max(-1.5,Math.min(1.5,pitch));}});
 const busy=()=>dlg||craftOpen||!$('#help').hidden||!$('#banner').hidden||!started;
-let lookId=null,lx=0,ly=0;
+let lookId=null,lx=0,ly=0,btnLook=false;
 cv.addEventListener('pointerdown',e=>{if(busy())return;
   if(e.pointerType==='touch'){lookId=e.pointerId;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId);return;}
   if(!locked&&!fallback){lock();return;}
@@ -896,9 +896,13 @@ if(touchMode){document.body.classList.add('touch');$('#hint').hidden=true;$('#ba
  j.addEventListener('pointermove',mv);
  const up=e=>{if(e.pointerId!==jid)return;jid=null;jx=jz=0;kn.style.transform='';};j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up);
  for(const b of document.querySelectorAll('#tbtns button,#tside button')){const t=b.dataset.t;
+  if(t==='mine'||t==='jump'||t==='place'){let bid=null,bx=0,by=0;
+    b.addEventListener('pointerdown',e=>{bid=e.pointerId;bx=e.clientX;by=e.clientY;try{b.setPointerCapture(e.pointerId);}catch(err){}});
+    b.addEventListener('pointermove',e=>{if(e.pointerId!==bid||busy())return;btnLook=true;yaw-=(e.clientX-bx)*.006;pitch-=(e.clientY-by)*.006;pitch=Math.max(-1.5,Math.min(1.5,pitch));bx=e.clientX;by=e.clientY;});
+    const end=e=>{if(e.pointerId===bid){bid=null;btnLook=false;}};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);}
   b.addEventListener('pointerdown',e=>{e.preventDefault();if(t==='help'){$('#help').hidden=false;return;}if(t==='craft'){toggleCraft();return;}if(busy())return;
     if(t==='jump')keys[' ']=true;if(t==='mine')mining=true;if(t==='place')place();if(t==='talk')talk();if(t==='clean')clean();if(t==='cam')third=!third;});
-  const off=()=>{if(t==='jump')keys[' ']=false;if(t==='mine')mining=false;};b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);}}
+  const off=()=>{if(t==='jump')keys[' ']=false;if(t==='mine')mining=false;};b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);if(t!=='mine'&&t!=='jump'&&t!=='place')b.addEventListener('pointerleave',off);}}
 
 // ---------- camera & ray ----------
 let eye=[0,0,0],dir=[0,0,-1],target=null,camDist=4.5;
@@ -983,7 +987,7 @@ function update(dt){
   const acc=P.ground||P.inF?12:4;P.vx+=(mx*sp-P.vx)*Math.min(1,acc*dt);P.vz+=(mz*sp-P.vz)*Math.min(1,acc*dt);
   if(Math.hypot(mx,mz)>.1)P.face=Math.atan2(-mx,-mz);
   // phone/tablet: steering with the joystick turns the camera to follow Eve (not when walking backwards or while dragging to look)
-  if(touchMode&&lookId===null&&Math.hypot(jx,jz)>.25&&!busy()){let df=P.face-yaw;df=Math.atan2(Math.sin(df),Math.cos(df));if(Math.abs(df)<2.3)yaw+=df*Math.min(1,dt*2.4);}
+  if(touchMode&&lookId===null&&!btnLook&&Math.hypot(jx,jz)>.25&&!busy()){let df=P.face-yaw;df=Math.atan2(Math.sin(df),Math.cos(df));if(Math.abs(df)<2.3)yaw+=df*Math.min(1,dt*2.4);}
   const sp_=keys[' '];let g=inSky(P.x,P.y,P.z)?11:25;
   if(P.inF){g=6;if(sp_)P.vy=2.8;P.vy=Math.max(P.vy,-2.2);if(!flags.saidF){flags.saidF=1;say("Careful! Fudge slows you right down. Swim up with Space!",4);}}
   else if(P.ground){P.fuel=Math.min(P.maxFuel,P.fuel+dt*(flags.mk2?1.2:.6));if(sp_&&!P._jh){P.vy=sticky?5:8.6;P._jh=1;snd(300,.08,'sine',.03,1.6);}}
@@ -1075,7 +1079,7 @@ function hud(){
   const ar=$('#arrow');if(first){ar.style.display='';const dx=first.x-P.x,dz=first.z-P.z;const f=-Math.sin(yaw)*dx-Math.cos(yaw)*dz,r=Math.cos(yaw)*dx-Math.sin(yaw)*dz;ar.style.transform=`rotate(${Math.atan2(r,f)}rad)`;}else ar.style.display='none';
   // bubble
   const bb=$('#bubble');const ts=toScr(T.x,T.y+1.35,T.z);if(sayT>0&&ts&&ts[0]>-50&&ts[0]<innerWidth+50){bb.style.display='block';bb.style.left=Math.max(130,Math.min(innerWidth-130,ts[0]))+'px';bb.style.top=Math.max(120,ts[1]-30)+'px';}else bb.style.display='none';
-  if(touchMode)$('#touch').style.display=busy()?'none':'';
+  if(touchMode){$('#touch').style.display=busy()?'none':'';const sb=$('#stats').getBoundingClientRect().bottom;$('#tside').style.top=Math.round(sb+8)+'px';}
   $('#paused').style.display=started&&!locked&&!fallback&&!touchMode&&!busy()?'block':'none';
   const cr=$('#cross');cr.style.display=busy()?'none':'';}
 function objectives(){switch(stage){
