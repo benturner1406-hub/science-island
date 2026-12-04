@@ -982,6 +982,8 @@ function update(dt){
   if(P.inF){mx+=.35;}
   const acc=P.ground||P.inF?12:4;P.vx+=(mx*sp-P.vx)*Math.min(1,acc*dt);P.vz+=(mz*sp-P.vz)*Math.min(1,acc*dt);
   if(Math.hypot(mx,mz)>.1)P.face=Math.atan2(-mx,-mz);
+  // phone/tablet: steering with the joystick turns the camera to follow Eve (not when walking backwards or while dragging to look)
+  if(touchMode&&lookId===null&&Math.hypot(jx,jz)>.25&&!busy()){let df=P.face-yaw;df=Math.atan2(Math.sin(df),Math.cos(df));if(Math.abs(df)<2.3)yaw+=df*Math.min(1,dt*2.4);}
   const sp_=keys[' '];let g=inSky(P.x,P.y,P.z)?11:25;
   if(P.inF){g=6;if(sp_)P.vy=2.8;P.vy=Math.max(P.vy,-2.2);if(!flags.saidF){flags.saidF=1;say("Careful! Fudge slows you right down. Swim up with Space!",4);}}
   else if(P.ground){P.fuel=Math.min(P.maxFuel,P.fuel+dt*(flags.mk2?1.2:.6));if(sp_&&!P._jh){P.vy=sticky?5:8.6;P._jh=1;snd(300,.08,'sine',.03,1.6);}}
@@ -1110,6 +1112,7 @@ function begin(s){
   for(const c of CH)c.dirty=true;
   placeNPCs();started=true;$('#start').hidden=true;hbDirty=true;if(touchMode)$('#touch').hidden=false;
   try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
+  if(touchMode)setTimeout(()=>toast('Tip: steer with the joystick. Drag anywhere on the screen to look around.'),s?1500:400);
   if(!s){yaw=-.25;openDlg('intro');}else{say("Welcome back, Eve!",3);lock();if(stage>=4)setTimeout(()=>{const st=curStep();if(st&&st.ted)say(st.ted,6);},3500);}
 }
 $('#play').onclick=()=>{if(saved&&!newArmed){newArmed=true;$('#play').textContent='Tap again to start over (your save will be replaced)';return;}begin(null);setTimeout(save,500);};
