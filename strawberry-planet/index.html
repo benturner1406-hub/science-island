@@ -453,7 +453,7 @@ const have=(id,n)=>(INV[id]||0)>=n;
 function save(){if(!started)return;const o={e:EDITS,inv:INV,order,stage,flags,p:[+P.x.toFixed(2),+P.y.toFixed(2),+P.z.toFixed(2)],hp:P.hp,maxFuel:P.maxFuel,mess:Math.round(T.mess),ted:T.state,qi,si,qp,qset};
   const cmp=JSON.stringify(o);o.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}cloudPush(o,cmp);sheetPush(o,cmp);}
 // ---------- online save to Ben's Google Sheet (used on the GitHub link, by name + PIN) ----------
-const SAVE_URL='__SAVE_URL__'.startsWith('https://')?'__SAVE_URL__':'';
+const SAVE_URL='https://script.google.com/macros/s/AKfycbwQZuQh67FLbQwRNgOYqABPA0IoCTKOX0bjLcl-HU5e6U8MBdJBQ5O6SFBfD213ix25/exec'.startsWith('https://')?'https://script.google.com/macros/s/AKfycbwQZuQh67FLbQwRNgOYqABPA0IoCTKOX0bjLcl-HU5e6U8MBdJBQ5O6SFBfD213ix25/exec':'';
 let sheetOn=false,cred=null,sheetCmp='',sheetBusy=false,sheetNext=null,sheetLast=-99,sheetProg='',sheetMsg='',sheetAuto=false,sheetLastJs='';
 function sheetSetup(){try{const c=JSON.parse(localStorage.getItem('sp-player')||'null');if(c){$('#pname').value=c.name||'';$('#ppin').value=c.pin||'';}}catch(e){}
   $('#pfind').onclick=sheetFind;$('#ppin').addEventListener('keydown',e=>{if(e.key==='Enter')sheetFind();});}
