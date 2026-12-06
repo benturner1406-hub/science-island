@@ -238,7 +238,7 @@ ul.mrules{font-size:16px;line-height:1.5;padding-left:20px;margin:8px 0}.mwin{ba
 .mlife{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.mbars{display:flex;gap:16px;justify-content:center;align-items:flex-end;margin:8px 0}.mbars>div{display:flex;flex-direction:column;align-items:center;gap:2px}.mb{display:flex;align-items:flex-end;width:36px;height:90px;background:#ede9fe;border-radius:6px;overflow:hidden}.mb i{display:block;width:100%;background:#7c3aed}
 .mphone{background:#ede9fe;border:2px solid #7c3aed;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:17px}
 #wkg{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) scale(.6);opacity:0;z-index:30;pointer-events:none;background:linear-gradient(135deg,#7c3aed,#ff6b4a);color:#fff;font-weight:800;font-size:clamp(22px,5vw,40px);line-height:1.25;text-align:center;padding:18px 26px;border-radius:22px;border:4px solid #1d2b3a;box-shadow:0 8px 0 rgba(0,0,0,.25);width:max-content;max-width:88vw;transition:opacity .5s,transform .6s cubic-bezier(.2,1.6,.4,1)}#wkg.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-ul.news li{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:start;font-size:16px;line-height:1.4}ul.news li>span{font-size:24px}#lv{cursor:pointer}
+ol.krules{margin:6px 0 12px 22px;padding:0}ol.krules li{font-size:18px;font-weight:700;line-height:1.5;margin:4px 0}ul.news li{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:start;font-size:16px;line-height:1.4}ul.news li>span{font-size:24px}#lv{cursor:pointer}
 .gchip{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);top:120px;z-index:20;background:#fff;border:2.5px solid #1d2b3a;border-radius:14px;padding:6px 12px;font-size:14px;max-width:min(92vw,520px);text-align:center}
 .wmrow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:8px 0}.wmbox{border:2px solid #e3e7ec;border-radius:14px;padding:8px 12px;text-align:center;min-width:170px}
 ol.mstep{font-size:17px;line-height:1.6;min-height:24px}
@@ -2369,6 +2369,18 @@ function openSSM(){openOverlay("ssm");const it=SSM_ITEMS(),n=it.filter(x=>x[1]).
 function weekendGreet(){const d=sgDate(),wd=new Date(d+"T12:00:00Z").getUTCDay();if((wd!==0&&wd!==6)||save.greetDay===d)return false;save.greetDay=d;persist();
  setTimeout(()=>{if(state!=="play")return;fireworks();setTimeout(()=>{if(state==="play")fireworks()},1800);let b=$("#wkg");if(!b){b=document.createElement("div");b.id="wkg";b.setAttribute("role","status");document.body.appendChild(b)}
   b.innerHTML="🎆 Happy Weekend and Good Luck with Your Reviewing! 🎆";requestAnimationFrame(()=>b.classList.add("on"));setTimeout(()=>b.classList.remove("on"),4800)},350);return true}
+/* ================= Kindness rules (shown once on each device) ================= */
+const KIND=1;
+function kindNotice(){if((save.kind||0)>=KIND)return false;openOverlay("news",true);
+ const R=["Be kind to everyone.","Only use kind names in the game.","Never use a name to make fun of another person."];
+ card.innerHTML=`<div class="ch-head"><div><div class="ch-unit" style="--z:#16a34a"><i></i>Please read</div><h2>Science Island rules 💚</h2></div></div>
+ <p style="font-size:17px;line-height:1.5">Science Island is for learning and having fun together. Please remember our game rules:</p>
+ <ol class="krules">${R.map(x=>`<li>${x}</li>`).join("")}</ol>
+ <p style="font-size:16px;line-height:1.5">Mr. Turner can see every player name. Unkind names will be removed.</p>
+ <p style="font-size:16px;line-height:1.5"><b>If anyone is unkind in the game, Mr. Turner will turn off Science Island for everyone.</b></p>
+ <p style="font-size:16px;line-height:1.5">Please help keep the game a safe and happy place for all students.</p>
+ <div class="row"><button class="big" id="kok">I agree. Let's play!</button></div>`;
+ $("#kok").onclick=()=>{save.kind=KIND;persist();closeOverlay();setTimeout(()=>{if(state==="play")whatsNew()},400)};return true}
 /* ================= What's new (shown once after an update) ================= */
 const NEWS=3;
 function whatsNew(){if((save.news||0)>=NEWS)return;openOverlay("news",true);
@@ -3240,7 +3252,7 @@ $("#play").addEventListener("click",()=>{const nm=$("#nm").value.trim().replace(
  save.name=nm.slice(0,16);save.cls=cl;if(!save.uid)save.uid=Math.random().toString(36).slice(2,10)+Date.now().toString(36);persist();setTimeout(()=>lbSend(true),1500);setTimeout(cbFetch,3500);cbNext=performance.now()+45000;
  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}
  setAvatar();$("#title").hidden=true;$("#hud").hidden=false;if(touch){$("#joy").hidden=false;$("#jump").hidden=false}
- state="play";yaw=0;lastLevel=plevel();hud();toast(`Welcome, ${save.name}! Walk to a glowing pad.`);const gw=weekendGreet();setTimeout(()=>{if(state==="play")whatsNew()},gw?5600:900)});
+ state="play";yaw=0;lastLevel=plevel();hud();toast(`Welcome, ${save.name}! Walk to a glowing pad.`);const gw=weekendGreet();setTimeout(()=>{if(state==="play"&&!kindNotice())whatsNew()},gw?5600:900)});
 $("#nm").addEventListener("keydown",e=>{if(e.key==="Enter")$("#play").click()});$("#cls").value=[...G6,"VISIT"].includes(clsNorm(save.cls))?clsNorm(save.cls):"";$("#cls").addEventListener("keydown",e=>{if(e.key==="Enter")$("#play").click()});
 
 /* ================= loop ================= */
