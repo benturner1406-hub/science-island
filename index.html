@@ -48,6 +48,7 @@ body.touch #prompts{bottom:186px}
 @keyframes pop{from{transform:translate(-50%,-14px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 @media(max-width:600px){#goal{font-size:15px}}
 /* Title */
+#closed{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:16px;overflow:auto;background:rgba(15,30,45,.88)}#closed .tcard{text-align:center}
 #title{position:fixed;inset:0;display:grid;place-items:center;padding:16px;overflow:auto;background:linear-gradient(180deg,rgba(143,211,255,.15),rgba(29,43,58,.35))}
 .tcard{width:min(560px,100%);padding:clamp(20px,4vw,32px);user-select:text}
 .tcard h1{font-size:clamp(40px,8vw,56px);line-height:1.02;margin:2px 0 8px;font-weight:700;text-wrap:balance}
@@ -3255,6 +3256,15 @@ $("#play").addEventListener("click",()=>{const nm=$("#nm").value.trim().replace(
  state="play";yaw=0;lastLevel=plevel();hud();toast(`Welcome, ${save.name}! Walk to a glowing pad.`);const gw=weekendGreet();setTimeout(()=>{if(state==="play"&&!kindNotice())whatsNew()},gw?5600:900)});
 $("#nm").addEventListener("keydown",e=>{if(e.key==="Enter")$("#play").click()});$("#cls").value=[...G6,"VISIT"].includes(clsNorm(save.cls))?clsNorm(save.cls):"";$("#cls").addEventListener("keydown",e=>{if(e.key==="Enter")$("#play").click()});
 
+/* ================= Closing time: 12:00 noon Tuesday 8 December 2026 (Vietnam time) ================= */
+const CLOSE_AT=Date.UTC(2026,11,8,5,0,0);
+function isClosed(){return Date.now()>=CLOSE_AT}
+function showClosed(){if($("#closed"))return;if(state!=="title"){try{persist()}catch(e){}try{lbSend(true)}catch(e){}}state="closed";
+ const d=document.createElement("div");d.id="closed";d.innerHTML=`<div class="tcard panel"><p class="kicker">Grade 6 Science</p><h1>Science Island is closed</h1><p class="lede">Thank you for playing and practicing so hard!</p><p class="lede">The game is closed now.</p><p class="lede">Your progress is saved on this device. 💚</p></div>`;
+ document.body.appendChild(d);["#hud","#joy","#jump"].forEach(q=>{const e=$(q);if(e)e.hidden=true})}
+if(isClosed())showClosed();
+setInterval(()=>{if(isClosed())showClosed()},15000);
+
 /* ================= loop ================= */
 const clock=new THREE.Clock();let T=0,saveT=0,frame=0;
 const tgt=new THREE.Vector3(),want=new THREE.Vector3(),lookTo=new THREE.Vector3(),lookV=new THREE.Vector3(0,3,0);
@@ -3296,8 +3306,8 @@ function updateBen(dt){const near=avatar&&state==="play"&&Math.hypot(P.pos.x-ben
 let tLast=performance.now(),tInput=performance.now(),tSave=0;
 ["pointerdown","pointermove","keydown","touchstart","touchmove","wheel"].forEach(e=>addEventListener(e,()=>{tInput=performance.now()},{capture:true,passive:true}));
 function playClock(){const n=performance.now(),r=Math.min((n-tLast)/1000,1);tLast=n;
- if(state!=="title"&&!document.hidden&&n-tInput<120000){save.time+=r;tSave+=r;if(tSave>15){tSave=0;persist()}}}
-const leaveSave=()=>{if(state==="title"||tabLocked)return;persist();lbSend(true)};
+ if(state!=="title"&&state!=="closed"&&!document.hidden&&n-tInput<120000){save.time+=r;tSave+=r;if(tSave>15){tSave=0;persist()}}}
+const leaveSave=()=>{if(state==="title"||state==="closed"||tabLocked)return;persist();lbSend(true)};
 document.getElementById("tabLockBtn").onclick=()=>location.reload();
 document.addEventListener("visibilitychange",()=>{if(document.hidden)leaveSave()});addEventListener("pagehide",leaveSave);
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);T+=dt;frame++;playClock();
@@ -3321,7 +3331,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
   if(closeSt){const c=closeSt.cam,d0=Math.hypot(c.pos[0]-c.look[0],c.pos[1]-c.look[1],c.pos[2]-c.look[2]),need=(closeSt.hw||3.7)/(Math.tan(camera.fov*Math.PI/360)*Math.min(camera.aspect,1.7)),bk=Math.max(.9,need/d0);want.set(c.look[0]+(c.pos[0]-c.look[0])*bk,c.look[1]+(c.pos[1]-c.look[1])*bk,c.look[2]+(c.pos[2]-c.look[2])*bk);lookTo.set(...c.look);yaw+=(0-yaw)*Math.min(1,dt*4)}else lookTo.copy(tgt);
   avatar.visible=!closeSt;nameTag.visible=!closeSt;if(pet)pet.visible=!closeSt&&!ride&&!coast&&!rocket;
   camera.position.lerp(want,1-Math.exp(-dt*(closeSt?4:9)));lookV.lerp(lookTo,1-Math.exp(-dt*6));if(inLab){camera.position.x=clamp(camera.position.x,LB.x0+.5,LB.x1-.5);camera.position.z=clamp(camera.position.z,LB.z0+.5,LB.z1-.5);camera.position.y=clamp(camera.position.y,.6,7.5)}camera.lookAt(lookV);
-  if(frame%3===0)drawMap();if(frame%60===0)cbTick();if(frame%30===0&&state==="play")goal();if(frame%8===0)graphHud();if(frame%120===0&&state!=="title")lbSend(false)}
+  if(frame%3===0)drawMap();if(frame%60===0)cbTick();if(frame%30===0&&state==="play")goal();if(frame%8===0)graphHud();if(frame%120===0&&state!=="title"&&state!=="closed")lbSend(false)}
  if(inLab||l2on)lab2dTick();renderer.render(scene,camera)}
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?72:60;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 refreshWorld();loop();
