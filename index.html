@@ -3737,10 +3737,10 @@ $("#nm").addEventListener("keydown",e=>{if(e.key==="Enter")$("#play").click()});
 
 /* ================= Closing time =================
    0 = the game is open. To close the whole game at a set time, use for example Date.UTC(2026,11,8,5,0,0) (that was 12:00 noon on 8 December 2026, Vietnam time). */
-const CLOSE_AT=0;
+const CLOSE_AT=1;// 1 = closed now (Ben, 17 Dec). Set back to 0 to open the game again.
 function isClosed(){return CLOSE_AT>0&&Date.now()>=CLOSE_AT}
 function showClosed(){if($("#closed"))return;if(state!=="title"){try{persist()}catch(e){}try{lbSend(true)}catch(e){}}state="closed";
- const d=document.createElement("div");d.id="closed";d.innerHTML=`<div class="tcard panel"><p class="kicker">Grade 6 Science</p><h1>Science Island is closed</h1><p class="lede">Thank you for playing and practicing so hard!</p><p class="lede">The game is closed now.</p><p class="lede">Your progress is saved on this device. 💚</p></div>`;
+ const d=document.createElement("div");d.id="closed";d.innerHTML=`<div class="tcard panel"><p class="kicker">Grade 6 Science</p><h1>Science Island is closed for now</h1><p class="lede">Thank you for playing and practicing so hard!</p><p class="lede">Your teacher will tell you when it opens again.</p><p class="lede">Your progress is saved on this device. 💚</p></div>`;
  document.body.appendChild(d);["#hud","#joy","#jump"].forEach(q=>{const e=$(q);if(e)e.hidden=true})}
 if(isClosed())showClosed();
 setInterval(()=>{if(isClosed())showClosed()},15000);

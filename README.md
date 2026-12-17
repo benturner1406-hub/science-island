@@ -40,7 +40,7 @@ Weeks follow the Semester 2 calendar:
 Each question has a week tag (`w:`). A question only appears once its week is open, in the levels, Quick-Fire, Sort Rush, Memory Match and Mr. Ben. A locked area shows a glass dome and a sign with its opening week.
 
 ## Closing the whole game
-Search for `CLOSE_AT`. `0` means open. Put a time there, for example `Date.UTC(2026,11,8,5,0,0)`, to close the game at that moment.
+Search for `CLOSE_AT`. `0` means open, `1` means closed right now (set on 17 Dec). Put a time there, for example `Date.UTC(2026,11,8,5,0,0)`, to close the game at that moment.
 
 ## Private answer tracking
 Answers go only to the teacher's Google Sheet. Semester 2 answers use new columns (Y to AG).
