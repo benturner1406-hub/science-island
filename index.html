@@ -888,7 +888,7 @@ const SEM1_OPEN=false;
    0 = all three Semester 2 areas closed.
    Weather Station (Unit 4) opens in week 1, Rock Canyon (Unit 5) in week 4, Quake Ridge (Unit 6) in week 9.
    Inside an area, each question opens in the week its lesson is taught. Levels 4 and 5 open in the last week of the unit. */
-const UNLOCKED_WEEK=1;
+const UNLOCKED_WEEK=0;
 const S2WEEK_DATES=["","Mon 4 Jan","Mon 11 Jan","Mon 18 Jan","Mon 25 Jan","Mon 1 Feb","Mon 8 Feb","Mon 15 Feb","Mon 22 Feb","Mon 1 Mar","Mon 8 Mar","Mon 15 Mar"];
 const ZWEEKS={weather:[1,3],rocks:[4,8],plates:[9,11]};
 const wkOpen=w=>!w||w<=UNLOCKED_WEEK;
@@ -3285,7 +3285,7 @@ function graphHud(){const el=$("#ghud");let title=null,body="";
 function goal(){const n=nCrystals();let t;
  if(!SEM1_OPEN&&!inLab){const n2=nCrystals2(),near=zs=>zs.map(z=>pads.find(q=>q.zone===z)).sort((a,b)=>Math.hypot(a.x-P.pos.x,a.z-P.pos.z)-Math.hypot(b.x-P.pos.x,b.z-P.pos.z))[0];
   const oz=ZONES2.filter(z=>zoneOpen(z.id)),soon=ZONES2.find(z=>!zoneOpen(z.id));
-  if(!oz.length)t=`Units 4–6 open in ${wkName(1)}. Try the Science Arcade for now!`;
+  if(!oz.length)t=`Unit 4 opens in ${wkName(1)}. See you then!`;
   else if(oz.some(z=>!tier(z.id)))t=`Semester 2 crystals: ${n2}/${oz.length} · Next: ${near(oz.filter(z=>!tier(z.id))).zone.name} (tap the map to travel)`;
   else{const z=oz.filter(z=>tier(z.id)<LV.length&&lvOpen(z.id,tier(z.id))).sort((a,b)=>tier(a.id)-tier(b.id))[0];
    if(z)t=`Next: ${LV[tier(z.id)].medal} level at ${z.name}`;

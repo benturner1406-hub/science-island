@@ -18,7 +18,7 @@ While `SEM1_OPEN` is `false`, the Semester 1 buildings, signs, pads and map mark
 Search for `UNLOCKED_WEEK`. It is the one number to change each week:
 
 ```js
-const UNLOCKED_WEEK=1;
+const UNLOCKED_WEEK=0;
 ```
 
 Weeks follow the Semester 2 calendar:
